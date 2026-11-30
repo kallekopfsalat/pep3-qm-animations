@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Elektronen-Doppelspalt (Einzelklick-Aufbau)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Elektronen-Doppelspalt (Bach et al. 2013)</h1>
+          <p class="subtitle">Verschiebbare Piezo-Maske, Einzelklick-Akkumulation und Aufbau des Interferenzmusters</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 2.8</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="card">
+          <div class="card-title">
+            <span>Piezo-Maske &amp; 2D-MCP-Detektorschirm (Leuchtpunkte)</span>
+            <span id="mask-tag" style="font-size:0.8rem;color:var(--cyan);">Maske: Beide Spalte offen</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="screenCanvas" width="760" height="230"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Ortsverteilung: Gemessenes Histogramm vs. Theoriekurve</span>
+            <span id="theo-tag" style="font-size:0.8rem;color:var(--emerald);">P₁₂(x) = |φ₁ + φ₂|²</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="histCanvas" width="760" height="230"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Detektierte Elektronen (Histogramm)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Theorie P(x)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Klassische Summe P₁ + P₂ (Referenz)</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Piezo-Maske Position</span></div>
+          <div class="btn-row">
+            <button class="btn" type="button" id="m-slit1">Nur Spalt 1</button>
+            <button class="btn active" type="button" id="m-both">Beide Spalte</button>
+            <button class="btn" type="button" id="m-slit2">Nur Spalt 2</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Elektronen-Klicks auslösen</span></div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-c1">+1 Klick</button>
+            <button class="btn primary" type="button" id="btn-c10">+10</button>
+            <button class="btn primary" type="button" id="btn-c100">+100</button>
+            <button class="btn primary" type="button" id="btn-c1000">+1000</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn emerald" type="button" id="btn-cont">Dauerfeuer</button>
+            <button class="btn" type="button" id="btn-reset">Schirm leeren</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Zählrate im Dauerfeuer (Elektronen/s)</span>
+            <span class="control-val" id="rate-val">60 /s</span>
+          </div>
+          <input id="sl-rate" type="range" min="2" max="400" step="2" value="60">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Experimentelle Statistik</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Detektierte Elektronen N</div>
+              <div class="metric-val cyan" id="m-n">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Aktiver Modus</div>
+              <div class="metric-val emerald" id="m-mode">Beide Spalte</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <strong>Feynmans Doppelspalt-Befund:</strong><br>
+          Jedes Elektron landet als einzelner, punktförmiger „Klick“ auf dem Detektor – zu jeder Zeit befindet sich höchstens ein Elektron in der Apparatur. Erst über tausende Einzelereignisse formt sich exakt die Interferenzverteilung <strong>P₁₂(x) = |φ₁ + φ₂|² ≠ P₁ + P₂</strong>.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const screenCanvas = document.getElementById("screenCanvas");
+    const histCanvas = document.getElementById("histCanvas");
+
+    const NUM_BINS = 90;
+    const X_RANGE = 4.0; // -4 .. +4
+    const state = {
+      mask: "both", // "slit1" | "both" | "slit2"
+      bins: new Float64Array(NUM_BINS),
+      dots: [],
+      total: 0,
+      continuous: false,
+      rate: 60,
+      rateAccum: 0,
+    };
+
+    function syncCanvasSize(canvas, aspectW, aspectH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.round(w * (aspectH / aspectW));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function sinc(u) {
+      return Math.abs(u) < 1e-6 ? 1 : Math.sin(u) / u;
+    }
+
+    function evalDist(x, mode) {
+      // Single-slit envelope & double-slit interference matching Bach et al. visibility
+      const beta = 1.45;
+      const delta = 3.9;
+      const env1 = Math.pow(sinc(beta * (x + 0.12)), 2);
+      const env2 = Math.pow(sinc(beta * (x - 0.12)), 2);
+      if (mode === "slit1") return env1 * 0.5;
+      if (mode === "slit2") return env2 * 0.5;
+      const vis = 0.88;
+      return 0.5 * (env1 + env2) + vis * Math.sqrt(env1 * env2) * Math.cos(delta * x);
+    }
+
+    function samplePosition() {
+      const maxP = 1.95;
+      while (true) {
+        const x = (Math.random() * 2 - 1) * X_RANGE;
+        const y = Math.random() * maxP;
+        if (y < evalDist(x, state.mask)) return x;
+      }
+    }
+
+    function addClicks(count) {
+      for (let i = 0; i < count; i++) {
+        const x = samplePosition();
+        const normX = (x + X_RANGE) / (2 * X_RANGE);
+        const bin = Math.min(NUM_BINS - 1, Math.max(0, Math.floor(normX * NUM_BINS)));
+        state.bins[bin]++;
+        state.total++;
+        if (state.dots.length < 3500) {
+          state.dots.push({ normX, yFrac: 0.12 + Math.random() * 0.76, age: 0 });
+        } else {
+          // Replace oldest randomly so fresh clicks flash visibly
+          const idx = Math.floor(Math.random() * state.dots.length);
+          state.dots[idx] = { normX, yFrac: 0.12 + Math.random() * 0.76, age: 0 };
+        }
+      }
+      document.getElementById("m-n").textContent = String(state.total);
+    }
+
+    function clearHistogram() {
+      state.bins.fill(0);
+      state.dots = [];
+      state.total = 0;
+      document.getElementById("m-n").textContent = "0";
+    }
+
+    function setMask(mode) {
+      state.mask = mode;
+      clearHistogram();
+      document.getElementById("m-slit1").classList.toggle("active", mode === "slit1");
+      document.getElementById("m-both").classList.toggle("active", mode === "both");
+      document.getElementById("m-slit2").classList.toggle("active", mode === "slit2");
+      const labels = { slit1: "Nur Spalt 1", both: "Beide Spalte", slit2: "Nur Spalt 2" };
+      const formulas = {
+        slit1: "P₁(x) = |φ₁(x)|²",
+        both: "P₁₂(x) = |φ₁ + φ₂|²",
+        slit2: "P₂(x) = |φ₂(x)|²",
+      };
+      document.getElementById("mask-tag").textContent = "Maske: " + labels[mode];
+      document.getElementById("m-mode").textContent = labels[mode];
+      document.getElementById("theo-tag").textContent = formulas[mode];
+    }
+
+    document.getElementById("m-slit1").addEventListener("click", () => setMask("slit1"));
+    document.getElementById("m-both").addEventListener("click", () => setMask("both"));
+    document.getElementById("m-slit2").addEventListener("click", () => setMask("slit2"));
+
+    document.getElementById("btn-c1").addEventListener("click", () => addClicks(1));
+    document.getElementById("btn-c10").addEventListener("click", () => addClicks(10));
+    document.getElementById("btn-c100").addEventListener("click", () => addClicks(100));
+    document.getElementById("btn-c1000").addEventListener("click", () => addClicks(1000));
+    document.getElementById("btn-reset").addEventListener("click", clearHistogram);
+
+    const btnCont = document.getElementById("btn-cont");
+    btnCont.addEventListener("click", () => {
+      state.continuous = !state.continuous;
+      btnCont.textContent = state.continuous ? "Dauerfeuer Stopp" : "Dauerfeuer";
+      btnCont.classList.toggle("active", state.continuous);
+    });
+
+    const slRate = document.getElementById("sl-rate");
+    slRate.addEventListener("input", () => {
+      state.rate = parseInt(slRate.value, 10);
+      document.getElementById("rate-val").textContent = state.rate + " /s";
+    });
+
+    function drawScreen() {
+      const { w, h, ctx } = syncCanvasSize(screenCanvas, 760, 230);
+      ctx.clearRect(0, 0, w, h);
+
+      // Left side: miniature schematic of double slit + piezo mask
+      const boxW = w * 0.22;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(10, 12, boxW - 14, h - 24);
+      ctx.strokeStyle = "#334155";
+      ctx.strokeRect(10, 12, boxW - 14, h - 24);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Doppelspalt + Maske", 10 + (boxW - 14) / 2, 30);
+
+      const sx = 10 + (boxW - 14) * 0.42;
+      const mx = sx + 18;
+      const cy = h * 0.54;
+      // Double slit wall
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sx, 48); ctx.lineTo(sx, cy - 28);
+      ctx.moveTo(sx, cy - 12); ctx.lineTo(sx, cy + 12);
+      ctx.moveTo(sx, cy + 28); ctx.lineTo(sx, h - 24);
+      ctx.stroke();
+
+      // Movable red piezo mask opening
+      const openCenter = state.mask === "slit1" ? cy - 20 : (state.mask === "slit2" ? cy + 20 : cy);
+      const halfOpen = state.mask === "both" ? 30 : 12;
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(mx, 48); ctx.lineTo(mx, openCenter - halfOpen);
+      ctx.moveTo(mx, openCenter + halfOpen); ctx.lineTo(mx, h - 24);
+      ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText("Spalt 1", sx - 24, cy - 17);
+      ctx.fillText("Spalt 2", sx - 24, cy + 23);
+
+      // Right side: 2D MCP Detector Screen
+      const scrX = boxW + 10;
+      const scrW = w - scrX - 16;
+      const scrY = 14;
+      const scrH = h - 28;
+      ctx.fillStyle = "#050911";
+      ctx.fillRect(scrX, scrY, scrW, scrH);
+      ctx.strokeStyle = "#1e293b";
+      ctx.strokeRect(scrX, scrY, scrW, scrH);
+
+      for (const d of state.dots) {
+        const px = scrX + d.normX * scrW;
+        const py = scrY + d.yFrac * scrH;
+        const fresh = Math.max(0, 1 - d.age * 2.5);
+        ctx.fillStyle = fresh > 0.1 ? `rgba(255, 255, 255, ${0.7 + 0.3 * fresh})` : "rgba(56, 189, 248, 0.72)";
+        const r = fresh > 0.1 ? 2.8 : 1.7;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawHist() {
+      const { w, h, ctx } = syncCanvasSize(histCanvas, 760, 230);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 36, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const yBase = padT + ph;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.beginPath();
+      ctx.moveTo(padL, yBase);
+      ctx.lineTo(padL + pw, yBase);
+      ctx.stroke();
+
+      // Compute integral of theory curve over [-X_RANGE, X_RANGE] for exact normalization
+      const dxBin = (2 * X_RANGE) / NUM_BINS;
+      let area = 0;
+      for (let i = 0; i < 400; i++) {
+        const x = -X_RANGE + ((i + 0.5) / 400) * (2 * X_RANGE);
+        area += evalDist(x, state.mask) * ((2 * X_RANGE) / 400);
+      }
+
+      // Vertical scale factor in density units
+      const peakTheoryDensity = (state.mask === "both" ? 1.9 : 0.55) / area;
+      let maxBinDensity = peakTheoryDensity;
+      if (state.total > 0) {
+        for (let b = 0; b < NUM_BINS; b++) {
+          const dens = state.bins[b] / (state.total * dxBin);
+          if (dens > maxBinDensity) maxBinDensity = dens;
+        }
+      }
+
+      // Draw histogram bars
+      const barW = pw / NUM_BINS;
+      if (state.total > 0) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+        ctx.lineWidth = 0.8;
+        for (let b = 0; b < NUM_BINS; b++) {
+          const dens = state.bins[b] / (state.total * dxBin);
+          const bh = (dens / (maxBinDensity * 1.08)) * ph;
+          const bx = padL + b * barW;
+          if (bh > 0.5) {
+            ctx.fillRect(bx + 0.5, yBase - bh, Math.max(1, barW - 1), bh);
+          }
+        }
+      }
+
+      // Classical reference P1 + P2 when both slits open
+      if (state.mask === "both") {
+        let areaSum = 0;
+        for (let i = 0; i < 400; i++) {
+          const x = -X_RANGE + ((i + 0.5) / 400) * (2 * X_RANGE);
+          areaSum += (evalDist(x, "slit1") + evalDist(x, "slit2")) * ((2 * X_RANGE) / 400);
+        }
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const x = -X_RANGE + (i / 240) * (2 * X_RANGE);
+          const dens = (evalDist(x, "slit1") + evalDist(x, "slit2")) / areaSum;
+          const px = padL + (i / 240) * pw;
+          const py = yBase - (dens / (maxBinDensity * 1.08)) * ph;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Theory curve
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 280; i++) {
+        const x = -X_RANGE + (i / 280) * (2 * X_RANGE);
+        const dens = evalDist(x, state.mask) / area;
+        const px = padL + (i / 280) * pw;
+        const py = yBase - (dens / (maxBinDensity * 1.08)) * ph;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Schirmposition x", padL + pw / 2, h - 7);
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (state.continuous) {
+        state.rateAccum += state.rate * dt;
+        const n = Math.floor(state.rateAccum);
+        if (n > 0) {
+          state.rateAccum -= n;
+          addClicks(n);
+        }
+      }
+      for (const d of state.dots) {
+        if (d.age < 1) d.age += dt;
+      }
+
+      drawScreen();
+      drawHist();
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

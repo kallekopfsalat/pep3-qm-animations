@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 · Polarisation, Wellenplatten &amp; BB84</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Polarisation, Wellenplatten &amp; BB84-Quantenkryptographie</h1>
+          <p class="subtitle">3D-Lichtwelle, Jones-Verzögerungsplatten und Quanten-Schlüsselaustausch</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 1.9, 1.10</span>
+    </nav>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="pol">Tab A · Polarisation &amp; Wellenplatten</button>
+      <button class="tab-btn" type="button" data-tab="bb84">Tab B · BB84-Protokoll Simulator</button>
+    </div>
+
+    <!-- TAB A: POLARISATION -->
+    <div id="tab-pol" class="tab-panel active">
+      <div class="sim-layout">
+        <div class="canvas-area card">
+          <div class="card-title">
+            <span>3D-Projektion der laufenden Welle (E_x, E_y &amp; resultierender Vektor E)</span>
+            <span id="pol-type-tag" style="font-size:0.8rem;color:var(--cyan);">Linear |H⟩_+</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="polCanvas" width="760" height="440"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>E_x (horizontal)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>E_y (vertikal)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Resultierendes Feld E(z,t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Polarisationsfigur (Querschnitt)</span>
+          </div>
+        </div>
+
+        <aside class="controls-panel card">
+          <div class="control-group">
+            <div class="control-label"><span>Eingangszustand (Presets)</span></div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" data-pol="H">|H⟩_+</button>
+              <button class="btn" type="button" data-pol="V">|V⟩_+</button>
+              <button class="btn" type="button" data-pol="Vx">|V⟩_×</button>
+              <button class="btn" type="button" data-pol="Hx">|H⟩_×</button>
+              <button class="btn" type="button" data-pol="R">|R⟩</button>
+              <button class="btn" type="button" data-pol="L">|L⟩</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Winkel θ (Amplitude cos θ |H⟩ + sin θ e^(iφ) |V⟩)</span>
+              <span class="control-val" id="pol-theta-val">0°</span>
+            </div>
+            <input id="pol-theta" type="range" min="0" max="1.5707963" step="0.01" value="0">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Relative Phase φ (Eingang)</span>
+              <span class="control-val" id="pol-phi-val">0.00 π</span>
+            </div>
+            <input id="pol-phi" type="range" min="-3.14159265" max="3.14159265" step="0.01" value="0">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Zuschaltbare Wellenplatte (φ_Platte)</span>
+              <span class="control-val" id="pol-plate-val">0.00 π</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn active" type="button" id="plate-none">Keine</button>
+              <button class="btn" type="button" id="plate-l4">λ/4 (+π/2)</button>
+              <button class="btn" type="button" id="plate-l2">λ/2 (+π)</button>
+            </div>
+            <input id="pol-plate" type="range" min="0" max="6.2831853" step="0.01" value="0">
+          </div>
+
+          <div class="control-group">
+            <div class="btn-row">
+              <button class="btn" type="button" id="pol-pause">Pause</button>
+              <button class="btn" type="button" id="pol-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Resultierender Jones-Zustand</span></div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">|E_x|</div>
+                <div class="metric-val cyan" id="pol-ex">1.00</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">|E_y|</div>
+                <div class="metric-val amber" id="pol-ey">0.00</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Gesamtphase Δφ</div>
+                <div class="metric-val purple" id="pol-dphi">0.00 π</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-note">
+            <strong>Jones-Wirkung:</strong><br>
+            Eine Wellenplatte multipliziert die Vertikalkomponente mit e^(i φ_Platte). Aus diagonal polarisiertem Licht |V⟩_× wird durch λ/4 zirkulares Licht |L⟩; eine λ/2-Platte dreht |V⟩_× nach |H⟩_×.
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- TAB B: BB84 -->
+    <div id="tab-bb84" class="tab-panel">
+      <div class="sim-layout">
+        <div class="canvas-area">
+          <div class="card">
+            <div class="card-title">
+              <span>Quantenkanal &amp; Abhörerin Eve (Intercept-Resend)</span>
+              <span id="bb84-eve-tag" style="font-size:0.8rem;color:var(--emerald);">Kanal sicher (Eve aus)</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="bb84Canvas" width="760" height="250"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Sifting-Protokoll (letzte übertragene Photonen)</span>
+              <span style="font-size:0.78rem;color:var(--muted);">Grün = gesiftet &amp; identisch · Rot = Abhörfehler</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Alice Bit</th>
+                    <th>Alice Basis</th>
+                    <th>Zustand</th>
+                    <th>Eve Basis / Bit</th>
+                    <th>Bob Basis</th>
+                    <th>Bob Bit</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bb84-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <aside class="controls-panel card">
+          <div class="control-group">
+            <div class="control-label">
+              <span>Abhörerin Eve (Intercept-Resend)</span>
+              <span class="control-val" id="eve-val">Aus</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn emerald active" type="button" id="btn-eve-off">Eve Aus (Sicher)</button>
+              <button class="btn rose" type="button" id="btn-eve-on">Eve Aktiv (100% Abhören)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Photonen senden</span></div>
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="bb-step">+1 Schritt</button>
+              <button class="btn primary" type="button" id="bb-10">+10</button>
+              <button class="btn primary" type="button" id="bb-100">+100</button>
+              <button class="btn" type="button" id="bb-run">Schnelllauf</button>
+              <button class="btn" type="button" id="bb-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Schlüssel- &amp; QBER-Statistik</span></div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Gesendete Photonen</div>
+                <div class="metric-val" id="bb-sent">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Gesifteter Schlüssel</div>
+                <div class="metric-val cyan" id="bb-sifted">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Bitfehler (QBER)</div>
+                <div class="metric-val emerald" id="bb-qber">0.0 %</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Erwartungswert QBER</div>
+                <div class="metric-val amber" id="bb-exp">0.0 %</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-note">
+            <strong>Kodierung:</strong><br>
+            + Basis: 0 → |H⟩_+, 1 → |V⟩_+<br>
+            × Basis: 0 → |H⟩_×, 1 → |V⟩_×<br>
+            Bei aktivem Eve misst sie in 50&nbsp;% der Fälle in der falschen Basis und zerstört die Superposition; Bob erhält dann in 50&nbsp;% dieser Fälle das falsche Bit → <strong>QBER = ½ · ½ = 25&nbsp;%</strong>.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // Tab switching
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        tabPanels.forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function syncCanvasSize(canvas, aspectW, aspectH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.round(w * (aspectH / aspectW));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    // ==================== TAB A: POLARISATION ====================
+    const polState = {
+      theta: 0,
+      phiIn: 0,
+      phiPlate: 0,
+      paused: false,
+      time: 0,
+    };
+
+    const thetaSlider = document.getElementById("pol-theta");
+    const phiSlider = document.getElementById("pol-phi");
+    const plateSlider = document.getElementById("pol-plate");
+    const plateNone = document.getElementById("plate-none");
+    const plateL4 = document.getElementById("plate-l4");
+    const plateL2 = document.getElementById("plate-l2");
+
+    function updatePolUI() {
+      const ex = Math.cos(polState.theta);
+      const ey = Math.sin(polState.theta);
+      let totPhi = polState.phiIn + polState.phiPlate;
+      while (totPhi > Math.PI) totPhi -= 2 * Math.PI;
+      while (totPhi < -Math.PI) totPhi += 2 * Math.PI;
+
+      document.getElementById("pol-theta-val").textContent = Math.round((polState.theta * 180) / Math.PI) + "°";
+      document.getElementById("pol-phi-val").textContent = (polState.phiIn / Math.PI).toFixed(2) + " π";
+      document.getElementById("pol-plate-val").textContent = (polState.phiPlate / Math.PI).toFixed(2) + " π";
+      document.getElementById("pol-ex").textContent = ex.toFixed(2);
+      document.getElementById("pol-ey").textContent = ey.toFixed(2);
+      document.getElementById("pol-dphi").textContent = (totPhi / Math.PI).toFixed(2) + " π";
+
+      let desc = "Elliptisch";
+      if (ey < 0.03) desc = "Linear |H⟩_+ (horizontal)";
+      else if (ex < 0.03) desc = "Linear |V⟩_+ (vertikal)";
+      else if (Math.abs(Math.sin(totPhi)) < 0.05) desc = Math.cos(totPhi) > 0 ? "Linear (+45° |V⟩_×)" : "Linear (−45° |H⟩_×)";
+      else if (Math.abs(ex - ey) < 0.05 && Math.abs(Math.abs(totPhi) - Math.PI / 2) < 0.08) {
+        desc = totPhi > 0 ? "Links-zirkular |L⟩" : "Rechts-zirkular |R⟩";
+      }
+      document.getElementById("pol-type-tag").textContent = desc;
+    }
+
+    const presets = {
+      H: [0, 0],
+      V: [Math.PI / 2, 0],
+      Vx: [Math.PI / 4, 0],
+      Hx: [Math.PI / 4, Math.PI],
+      R: [Math.PI / 4, -Math.PI / 2],
+      L: [Math.PI / 4, Math.PI / 2],
+    };
+
+    document.querySelectorAll("[data-pol]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [th, ph] = presets[b.dataset.pol];
+        polState.theta = th;
+        polState.phiIn = ph;
+        thetaSlider.value = String(th);
+        phiSlider.value = String(ph);
+        updatePolUI();
+      });
+    });
+
+    thetaSlider.addEventListener("input", () => { polState.theta = parseFloat(thetaSlider.value); updatePolUI(); });
+    phiSlider.addEventListener("input", () => { polState.phiIn = parseFloat(phiSlider.value); updatePolUI(); });
+
+    function setPlate(val, btn) {
+      polState.phiPlate = val;
+      plateSlider.value = String(val);
+      [plateNone, plateL4, plateL2].forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      updatePolUI();
+    }
+    plateNone.addEventListener("click", () => setPlate(0, plateNone));
+    plateL4.addEventListener("click", () => setPlate(Math.PI / 2, plateL4));
+    plateL2.addEventListener("click", () => setPlate(Math.PI, plateL2));
+    plateSlider.addEventListener("input", () => {
+      [plateNone, plateL4, plateL2].forEach(b => b.classList.remove("active"));
+      polState.phiPlate = parseFloat(plateSlider.value);
+      updatePolUI();
+    });
+
+    document.getElementById("pol-pause").addEventListener("click", e => {
+      polState.paused = !polState.paused;
+      e.target.textContent = polState.paused ? "Fortsetzen" : "Pause";
+    });
+    document.getElementById("pol-reset").addEventListener("click", () => {
+      polState.theta = 0;
+      polState.phiIn = 0;
+      thetaSlider.value = "0";
+      phiSlider.value = "0";
+      setPlate(0, plateNone);
+    });
+
+    function drawPolarisation() {
+      const info = syncCanvasSize(document.getElementById("polCanvas"), 760, 440);
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      // Left 2/3: 3D oblique propagation along z
+      const originX = w * 0.08;
+      const originY = h * 0.56;
+      const zLen = w * 0.56;
+      const tiltX = 0.92;
+      const tiltY = -0.18;
+      const amp = Math.min(w, h) * 0.17;
+
+      function proj3(xField, yField, z) {
+        return {
+          sx: originX + z * zLen * tiltX + xField * amp * 0.55,
+          sy: originY + z * zLen * tiltY - yField * amp + xField * amp * 0.35,
+        };
+      }
+
+      // z-axis
+      const z0 = proj3(0, 0, 0);
+      const z1 = proj3(0, 0, 1.05);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(z0.sx, z0.sy);
+      ctx.lineTo(z1.sx, z1.sy);
+      ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 12px system-ui, sans-serif";
+      ctx.fillText("Ausbreitung z", z1.sx - 25, z1.sy + 18);
+
+      // Waveplate slab at z = 0.48
+      const zPlate = 0.48;
+      const pBL = proj3(-1.2, -1.2, zPlate);
+      const pBR = proj3(1.2, -1.2, zPlate);
+      const pTR = proj3(1.2, 1.2, zPlate);
+      const pTL = proj3(-1.2, 1.2, zPlate);
+      if (Math.abs(polState.phiPlate) > 0.02) {
+        ctx.fillStyle = "rgba(167, 139, 250, 0.18)";
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pBL.sx, pBL.sy);
+        ctx.lineTo(pBR.sx, pBR.sy);
+        ctx.lineTo(pTR.sx, pTR.sy);
+        ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e9d5ff";
+        ctx.fillText("Platte (φ=" + (polState.phiPlate / Math.PI).toFixed(2) + "π)", pTL.sx - 10, pTL.sy - 8);
+      }
+
+      const ex0 = Math.cos(polState.theta);
+      const ey0 = Math.sin(polState.theta);
+      const k = Math.PI * 6;
+      const N = 160;
+
+      // Sample curves before and after plate
+      function sampleField(z) {
+        const phaseExtra = z >= zPlate ? polState.phiPlate : 0;
+        const ex = ex0 * Math.cos(k * z - polState.time * 4.2);
+        const ey = ey0 * Math.cos(k * z - polState.time * 4.2 + polState.phiIn + phaseExtra);
+        return { ex, ey };
+      }
+
+      // E_x curve (cyan)
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const z = i / N;
+        const { ex } = sampleField(z);
+        const p = proj3(ex, 0, z);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+
+      // E_y curve (amber)
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const z = i / N;
+        const { ey } = sampleField(z);
+        const p = proj3(0, ey, z);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+
+      // Vectors along path + resulting envelope
+      for (let i = 0; i <= N; i += 4) {
+        const z = i / N;
+        const { ex, ey } = sampleField(z);
+        const po = proj3(0, 0, z);
+        const pr = proj3(ex, ey, z);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(po.sx, po.sy);
+        ctx.lineTo(pr.sx, pr.sy);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const z = i / N;
+        const { ex, ey } = sampleField(z);
+        const pr = proj3(ex, ey, z);
+        if (i === 0) ctx.moveTo(pr.sx, pr.sy);
+        else ctx.lineTo(pr.sx, pr.sy);
+      }
+      ctx.stroke();
+
+      // Right pane: Polarization ellipse cross-section at output z = 1
+      const cx = w * 0.82;
+      const cy = h * 0.50;
+      const rE = Math.min(w * 0.13, h * 0.30);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rE, 0, Math.PI * 2);
+      ctx.moveTo(cx - rE - 12, cy);
+      ctx.lineTo(cx + rE + 12, cy);
+      ctx.moveTo(cx, cy - rE - 12);
+      ctx.lineTo(cx, cy + rE + 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Polarisations-Querschnitt (Ausgang)", cx, cy - rE - 22);
+      ctx.fillText("E_x", cx + rE + 18, cy + 4);
+      ctx.fillText("E_y", cx, cy - rE - 8);
+
+      const totPhi = polState.phiIn + polState.phiPlate;
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const a = (i / 120) * Math.PI * 2;
+        const ex = ex0 * Math.cos(a);
+        const ey = ey0 * Math.cos(a + totPhi);
+        const px = cx + ex * rE;
+        const py = cy - ey * rE;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Rotating instantaneous field arrow in cross-section
+      const curEx = ex0 * Math.cos(k - polState.time * 4.2);
+      const curEy = ey0 * Math.cos(k - polState.time * 4.2 + totPhi);
+      const ax = cx + curEx * rE;
+      const ay = cy - curEy * rE;
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(ax, ay);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#10b981";
+      ctx.fill();
+    }
+
+    // ==================== TAB B: BB84 ====================
+    const bbState = {
+      eveActive: false,
+      running: false,
+      runAccum: 0,
+      sent: 0,
+      sifted: 0,
+      errors: 0,
+      rows: [],
+      lastEvent: null,
+    };
+
+    const btnEveOff = document.getElementById("btn-eve-off");
+    const btnEveOn = document.getElementById("btn-eve-on");
+    const eveVal = document.getElementById("eve-val");
+    const eveTag = document.getElementById("bb84-eve-tag");
+    const tbody = document.getElementById("bb84-tbody");
+    const btnRun = document.getElementById("bb-run");
+
+    function setEve(on) {
+      bbState.eveActive = on;
+      btnEveOff.classList.toggle("active", !on);
+      btnEveOn.classList.toggle("active", on);
+      eveVal.textContent = on ? "Aktiv (100%)" : "Aus";
+      eveTag.textContent = on ? "Abhörerin Eve aktiv! (Erwartete QBER ≈ 25%)" : "Kanal sicher (Eve aus)";
+      eveTag.style.color = on ? "var(--rose)" : "var(--emerald)";
+      document.getElementById("bb-exp").textContent = on ? "25.0 %" : "0.0 %";
+    }
+    btnEveOff.addEventListener("click", () => setEve(false));
+    btnEveOn.addEventListener("click", () => setEve(true));
+
+    function stateSymbol(bit, basis) {
+      if (basis === "+") return bit === 0 ? "|H⟩_+" : "|V⟩_+";
+      return bit === 0 ? "|H⟩_×" : "|V⟩_×";
+    }
+
+    function sendBB84Photon() {
+      bbState.sent++;
+      const aBit = Math.random() < 0.5 ? 0 : 1;
+      const aBasis = Math.random() < 0.5 ? "+" : "×";
+      let transBit = aBit;
+      let transBasis = aBasis;
+      let eBasis = "–";
+      let eBit = "–";
+
+      if (bbState.eveActive) {
+        eBasis = Math.random() < 0.5 ? "+" : "×";
+        if (eBasis === aBasis) {
+          eBit = aBit;
+        } else {
+          eBit = Math.random() < 0.5 ? 0 : 1;
+        }
+        transBit = eBit;
+        transBasis = eBasis;
+      }
+
+      const bBasis = Math.random() < 0.5 ? "+" : "×";
+      const bBit = bBasis === transBasis ? transBit : (Math.random() < 0.5 ? 0 : 1);
+
+      const sifted = aBasis === bBasis;
+      const isErr = sifted && aBit !== bBit;
+      if (sifted) {
+        bbState.sifted++;
+        if (isErr) bbState.errors++;
+      }
+
+      const row = {
+        id: bbState.sent,
+        aBit, aBasis,
+        ket: stateSymbol(aBit, aBasis),
+        eBasis, eBit,
+        bBasis, bBit,
+        sifted, isErr,
+      };
+      bbState.lastEvent = row;
+      bbState.rows.unshift(row);
+      if (bbState.rows.length > 30) bbState.rows.pop();
+    }
+
+    function refreshBB84UI() {
+      document.getElementById("bb-sent").textContent = String(bbState.sent);
+      document.getElementById("bb-sifted").textContent = String(bbState.sifted);
+      const qber = bbState.sifted > 0 ? (bbState.errors / bbState.sifted) * 100 : 0;
+      const qEl = document.getElementById("bb-qber");
+      qEl.textContent = qber.toFixed(1) + " %";
+      qEl.className = "metric-val " + (qber > 8 ? "rose" : "emerald");
+
+      tbody.innerHTML = bbState.rows.map(r => {
+        const cls = r.sifted ? (r.isErr ? "err" : "ok") : "";
+        const status = !r.sifted ? "verworfen" : (r.isErr ? "FEHLER" : "OK (Key)");
+        return `<tr class="${cls}">
+          <td>${r.id}</td>
+          <td>${r.aBit}</td>
+          <td>${r.aBasis}</td>
+          <td>${r.ket}</td>
+          <td>${r.eBasis} / ${r.eBit}</td>
+          <td>${r.bBasis}</td>
+          <td>${r.bBit}</td>
+          <td>${status}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.getElementById("bb-step").addEventListener("click", () => { sendBB84Photon(); refreshBB84UI(); });
+    document.getElementById("bb-10").addEventListener("click", () => { for (let i = 0; i < 10; i++) sendBB84Photon(); refreshBB84UI(); });
+    document.getElementById("bb-100").addEventListener("click", () => { for (let i = 0; i < 100; i++) sendBB84Photon(); refreshBB84UI(); });
+    btnRun.addEventListener("click", () => {
+      bbState.running = !bbState.running;
+      btnRun.textContent = bbState.running ? "Stopp" : "Schnelllauf";
+      btnRun.classList.toggle("active", bbState.running);
+    });
+    document.getElementById("bb-reset").addEventListener("click", () => {
+      bbState.sent = 0;
+      bbState.sifted = 0;
+      bbState.errors = 0;
+      bbState.rows = [];
+      bbState.lastEvent = null;
+      bbState.running = false;
+      btnRun.textContent = "Schnelllauf";
+      btnRun.classList.remove("active");
+      refreshBB84UI();
+    });
+
+    function drawBB84() {
+      const info = syncCanvasSize(document.getElementById("bb84Canvas"), 760, 250);
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const yMid = h * 0.50;
+      const xA = w * 0.14;
+      const xE = w * 0.50;
+      const xB = w * 0.86;
+
+      // Fiber line
+      ctx.strokeStyle = bbState.eveActive ? "rgba(244, 63, 94, 0.55)" : "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(xA + 55, yMid);
+      ctx.lineTo(xB - 55, yMid);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      function drawNode(cx, cy, title, sub, stroke, bg) {
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 55, cy - 38, 110, 76, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, cx, cy - 10);
+        ctx.fillStyle = stroke;
+        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.fillText(sub, cx, cy + 14);
+      }
+
+      const ev = bbState.lastEvent;
+      drawNode(xA, yMid, "Alice", ev ? `${ev.ket} (Bit ${ev.aBit})` : "Sender", "#38bdf8", "#0f172a");
+      if (bbState.eveActive) {
+        drawNode(xE, yMid, "Eve", ev ? `Basis ${ev.eBasis} → ${ev.eBit}` : "Intercept-Resend", "#f43f5e", "rgba(244,63,94,0.14)");
+      } else {
+        drawNode(xE, yMid, "Quantenkanal", "ungestört", "#475569", "#0b1120");
+      }
+      drawNode(xB, yMid, "Bob", ev ? `Basis ${ev.bBasis} → ${ev.bBit}` : "Empfänger", "#10b981", "#0f172a");
+
+      // QBER progress bar at bottom
+      const barW = w * 0.72;
+      const barX = w * 0.14;
+      const barY = h - 32;
+      const qber = bbState.sifted > 0 ? bbState.errors / bbState.sifted : 0;
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, 12, 6);
+      ctx.fill();
+      ctx.fillStyle = qber > 0.08 ? "#f43f5e" : "#10b981";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, Math.min(1, qber / 0.5) * barW, 12, 6);
+      ctx.fill();
+      // 25% marker
+      const x25 = barX + (0.25 / 0.5) * barW;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x25, barY - 4);
+      ctx.lineTo(x25, barY + 16);
+      ctx.stroke();
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("25% QBER-Schwelle", x25, barY - 8);
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (!polState.paused) polState.time += dt;
+      if (bbState.running) {
+        bbState.runAccum += dt;
+        if (bbState.runAccum >= 0.08) {
+          bbState.runAccum = 0;
+          sendBB84Photon();
+          refreshBB84UI();
+        }
+      }
+      drawPolarisation();
+      drawBB84();
+      requestAnimationFrame(tick);
+    }
+
+    updatePolUI();
+    refreshBB84UI();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

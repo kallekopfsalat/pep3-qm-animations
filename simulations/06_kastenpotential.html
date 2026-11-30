@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Eindimensionales Kastenpotential &amp; Superposition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Eindimensionales Kastenpotential &amp; Zeitentwicklung</h1>
+          <p class="subtitle">Stationäre Eigenzustände vs. oszillierende Superpositionen und Wellenpaket-Revival</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 4.1, 4.2</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="dual-canvas-row">
+          <div class="card">
+            <div class="card-title">
+              <span>Wellenfunktion im Kasten [0, d]</span>
+              <span id="wf-tag" style="font-size:0.78rem;color:var(--cyan);">|ψ(x, t)|²</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="boxCanvas" width="540" height="400"></canvas>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|² / Re ψ</span>
+              <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Im ψ (wenn aktiv)</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Erwartungswert ⟨x⟩(t)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Energiespektrum E_n = n² E₁ &amp; Besetzung |c_n|²</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="energyCanvas" width="380" height="400"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Presets</span></div>
+          <div class="btn-row">
+            <button class="btn" type="button" id="pre-1">Eigenzustand |1⟩</button>
+            <button class="btn" type="button" id="pre-2">Eigenzustand |2⟩</button>
+            <button class="btn active" type="button" id="pre-12">(|1⟩ + |2⟩) / √2</button>
+            <button class="btn emerald" type="button" id="pre-wp">Wellenpaket-Revival</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Darstellung &amp; Zeit</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="v-prob">|ψ(x, t)|²</button>
+            <button class="btn" type="button" id="v-re">Re ψ</button>
+            <button class="btn" type="button" id="v-im">Im ψ</button>
+            <button class="btn" type="button" id="v-both">Re &amp; Im</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-reset">t = 0 Reset</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Entwicklungskoeffizienten c_n = |c_n| e^(i α_n)</span>
+            <span class="control-val">auto-normiert</span>
+          </div>
+          <div id="coeff-sliders" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Live-Observablen</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">⟨x⟩(t) / d</div>
+              <div class="metric-val amber" id="m-x">0.500</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">⟨E⟩ / E₁</div>
+              <div class="metric-val cyan" id="m-e">2.50</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Zeit t (ω₁ = 1)</div>
+              <div class="metric-val" id="m-t">0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <strong>Stationär vs. Dynamisch:</strong><br>
+          Ein reiner Eigenzustand |n⟩ rotiert nur global in der Phase – seine Wahrscheinlichkeitsdichte |ψ_n(x,t)|² bleibt absolut starr. Erst die Überlagerung zweier Niveaus (z. B. |1⟩ + |2⟩) erzeugt eine räumliche Oszillation mit der Bohr-Frequenz ω₂₁ = 3ω₁!
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const boxCanvas = document.getElementById("boxCanvas");
+    const energyCanvas = document.getElementById("energyCanvas");
+
+    const state = {
+      amps: [1, 1, 0, 0, 0],
+      phases: [0, 0, 0, 0, 0],
+      view: "prob", // "prob" | "re" | "im" | "both"
+      playing: true,
+      t: 0,
+    };
+
+    const slidersWrap = document.getElementById("coeff-sliders");
+    const ampInputs = [];
+    const phaseInputs = [];
+
+    for (let i = 0; i < 5; i++) {
+      const n = i + 1;
+      const row = document.createElement("div");
+      row.style.cssText = "display:grid;grid-template-columns:36px 1fr 1fr;gap:6px;align-items:center;font-size:0.78rem;";
+      const lbl = document.createElement("span");
+      lbl.style.fontFamily = "ui-monospace, monospace";
+      lbl.textContent = `c_${n}`;
+
+      const aIn = document.createElement("input");
+      aIn.type = "range"; aIn.min = "0"; aIn.max = "1"; aIn.step = "0.02"; aIn.value = String(state.amps[i]);
+      aIn.title = `Betrag |c_${n}|`;
+
+      const pIn = document.createElement("input");
+      pIn.type = "range"; pIn.min = "0"; pIn.max = "6.283"; pIn.step = "0.05"; pIn.value = String(state.phases[i]);
+      pIn.title = `Phase α_${n}`;
+
+      aIn.addEventListener("input", () => { state.amps[i] = parseFloat(aIn.value); });
+      pIn.addEventListener("input", () => { state.phases[i] = parseFloat(pIn.value); });
+
+      ampInputs.push(aIn);
+      phaseInputs.push(pIn);
+      row.append(lbl, aIn, pIn);
+      slidersWrap.appendChild(row);
+    }
+
+    function applyPreset(amps, phases, btnId) {
+      state.amps = [...amps];
+      state.phases = [...phases];
+      state.t = 0;
+      for (let i = 0; i < 5; i++) {
+        ampInputs[i].value = String(amps[i]);
+        phaseInputs[i].value = String(phases[i]);
+      }
+      ["pre-1", "pre-2", "pre-12", "pre-wp"].forEach(id => {
+        document.getElementById(id).classList.toggle("active", id === btnId);
+      });
+    }
+
+    document.getElementById("pre-1").addEventListener("click", () => applyPreset([1, 0, 0, 0, 0], [0, 0, 0, 0, 0], "pre-1"));
+    document.getElementById("pre-2").addEventListener("click", () => applyPreset([0, 1, 0, 0, 0], [0, 0, 0, 0, 0], "pre-2"));
+    document.getElementById("pre-12").addEventListener("click", () => applyPreset([1, 1, 0, 0, 0], [0, 0, 0, 0, 0], "pre-12"));
+    // Centered/localized wavepacket revival preset
+    document.getElementById("pre-wp").addEventListener("click", () => applyPreset([0.75, 0.90, 0.72, 0.42, 0.20], [0, 1.57, 3.14, 4.71, 0], "pre-wp"));
+
+    const viewBtns = { prob: "v-prob", re: "v-re", im: "v-im", both: "v-both" };
+    const viewLabels = { prob: "|ψ(x, t)|²", re: "Re ψ(x, t)", im: "Im ψ(x, t)", both: "Re ψ & Im ψ" };
+    Object.entries(viewBtns).forEach(([k, id]) => {
+      document.getElementById(id).addEventListener("click", () => {
+        state.view = k;
+        Object.values(viewBtns).forEach(bid => document.getElementById(bid).classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        document.getElementById("wf-tag").textContent = viewLabels[k];
+      });
+    });
+
+    document.getElementById("btn-play").addEventListener("click", e => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? "Pause" : "Abspielen";
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => { state.t = 0; });
+
+    function getNormalizedCoeffs() {
+      let sum2 = 0;
+      for (let i = 0; i < 5; i++) sum2 += state.amps[i] * state.amps[i];
+      if (sum2 < 1e-8) return [1, 0, 0, 0, 0];
+      const norm = Math.sqrt(sum2);
+      return state.amps.map(a => a / norm);
+    }
+
+    function syncCanvasSize(canvas, aspectW, aspectH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.round(w * (aspectH / aspectW));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function drawBox() {
+      const { w, h, ctx } = syncCanvasSize(boxCanvas, 540, 400);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 42, padT = 28, padB = 34;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const isProb = state.view === "prob";
+      const yBase = isProb ? padT + ph : padT + ph * 0.52;
+
+      // Infinite potential walls
+      ctx.fillStyle = "rgba(100, 116, 139, 0.22)";
+      ctx.fillRect(0, padT - 10, padL, ph + 16);
+      ctx.fillRect(padL + pw, padT - 10, w - (padL + pw), ph + 16);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT - 10); ctx.lineTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph); ctx.lineTo(padL + pw, padT - 10);
+      ctx.stroke();
+
+      if (!isProb) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, yBase);
+        ctx.lineTo(padL + pw, yBase);
+        ctx.stroke();
+      }
+
+      const cs = getNormalizedCoeffs();
+      const N = 220;
+      const ptsProb = [], ptsRe = [], ptsIm = [];
+      let expX = 0, normCheck = 0;
+      const dx = 1 / N;
+
+      for (let i = 0; i <= N; i++) {
+        const x = i / N;
+        let re = 0, im = 0;
+        for (let k = 0; k < 5; k++) {
+          const n = k + 1;
+          const spatial = Math.SQRT2 * Math.sin(n * Math.PI * x);
+          const phi = state.phases[k] - n * n * state.t;
+          re += cs[k] * spatial * Math.cos(phi);
+          im += cs[k] * spatial * Math.sin(phi);
+        }
+        const prob = re * re + im * im;
+        if (i > 0 && i < N) {
+          expX += x * prob * dx;
+          normCheck += prob * dx;
+        }
+        ptsProb.push([padL + x * pw, prob]);
+        ptsRe.push([padL + x * pw, re]);
+        ptsIm.push([padL + x * pw, im]);
+      }
+      expX = normCheck > 0 ? expX / normCheck : 0.5;
+
+      if (isProb) {
+        const yScale = ph / 4.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, yBase);
+        for (const [px, pr] of ptsProb) ctx.lineTo(px, yBase - Math.min(ph, pr * yScale));
+        ctx.lineTo(padL + pw, yBase);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.fill();
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ptsProb.forEach(([px, pr], idx) => {
+          const py = yBase - Math.min(ph, pr * yScale);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      } else {
+        const yScale = (ph * 0.44) / 2.2;
+        if (state.view === "re" || state.view === "both") {
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ptsRe.forEach(([px, r], idx) => {
+            const py = yBase - r * yScale;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+        if (state.view === "im" || state.view === "both") {
+          ctx.strokeStyle = "#a78bfa";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ptsIm.forEach(([px, im], idx) => {
+            const py = yBase - im * yScale;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      }
+
+      // Expectation value marker <x>(t)
+      const pxExp = padL + expX * pw;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pxExp, padT);
+      ctx.lineTo(pxExp, padT + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "600 11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`⟨x⟩=${expX.toFixed(2)}d`, pxExp, padT - 8);
+
+      // Wall labels
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText("x = 0", padL, h - 10);
+      ctx.fillText("x = d", padL + pw, h - 10);
+      ctx.fillText("V = ∞", padL * 0.5, padT + 14);
+      ctx.fillText("V = ∞", padL + pw + padR * 0.5, padT + 14);
+
+      // Update metrics
+      let expE = 0;
+      for (let k = 0; k < 5; k++) {
+        expE += cs[k] * cs[k] * (k + 1) * (k + 1);
+      }
+      document.getElementById("m-x").textContent = expX.toFixed(3);
+      document.getElementById("m-e").textContent = expE.toFixed(2) + " E₁";
+      document.getElementById("m-t").textContent = state.t.toFixed(2);
+    }
+
+    function drawEnergies() {
+      const { w, h, ctx } = syncCanvasSize(energyCanvas, 380, 400);
+      ctx.clearRect(0, 0, w, h);
+
+      const cs = getNormalizedCoeffs();
+      const padL = 56, padR = 24, padT = 26, padB = 34;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const eMax = 27;
+
+      const toY = E => padT + ph - (E / eMax) * ph;
+
+      // Energy axis
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + ph);
+      ctx.stroke();
+
+      for (let k = 0; k < 5; k++) {
+        const n = k + 1;
+        const En = n * n;
+        const py = toY(En);
+        const pop = cs[k] * cs[k];
+
+        ctx.strokeStyle = pop > 0.01 ? "#38bdf8" : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = pop > 0.01 ? 2.2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + pw * 0.58, py);
+        ctx.stroke();
+
+        ctx.fillStyle = pop > 0.01 ? "#f8fafc" : "#64748b";
+        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`${En} E₁`, padL - 6, py + 4);
+
+        // Population bar |c_n|^2 on right
+        const barMaxW = pw * 0.36;
+        const barX = padL + pw * 0.64;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(barX, py - 6, barMaxW, 12);
+        ctx.fillStyle = "#10b981";
+        ctx.fillRect(barX, py - 6, pop * barMaxW, 12);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.textAlign = "left";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.fillText(`n=${n} (${(pop * 100).toFixed(0)}%)`, barX, py - 10);
+      }
+
+      // Mean energy dashed line
+      let expE = 0;
+      for (let k = 0; k < 5; k++) expE += cs[k] * cs[k] * (k + 1) * (k + 1);
+      const pyMean = toY(expE);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, pyMean);
+      ctx.lineTo(padL + pw * 0.58, pyMean);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f59e0b";
+      ctx.textAlign = "right";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.fillText(`⟨E⟩`, padL + pw * 0.58, pyMean - 4);
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) {
+        state.t += dt * 1.1;
+      }
+      drawBox();
+      drawEnergies();
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

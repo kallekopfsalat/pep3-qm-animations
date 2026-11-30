@@ -1,0 +1,12 @@
+# Temporäre Render-Dateien & Arbeitsverzeichnisse
+*.png
+*.jpg
+scratch/
+
+# Betriebssystem & Editoren
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~
