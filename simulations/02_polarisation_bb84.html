@@ -39,7 +39,8 @@
             <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>E_x (horizontal)</span>
             <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>E_y (vertikal)</span>
             <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Resultierendes Feld E(z,t)</span>
-            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Polarisationsfigur (Querschnitt)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Ausgangspolarisation</span>
+            <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Gestrichelt: Eingang (vor Platte)</span>
           </div>
         </div>
 
@@ -58,7 +59,7 @@
 
           <div class="control-group">
             <div class="control-label">
-              <span>Winkel θ (Amplitude cos θ |H⟩ + sin θ e^(iφ) |V⟩)</span>
+              <span>Winkel θ (cos θ |H⟩ + sin θ e^(iφ) |V⟩)</span>
               <span class="control-val" id="pol-theta-val">0°</span>
             </div>
             <input id="pol-theta" type="range" min="0" max="1.5707963" step="0.01" value="0">
@@ -86,8 +87,27 @@
           </div>
 
           <div class="control-group">
+            <div class="control-label"><span>Sichtbare Komponenten</span></div>
             <div class="btn-row">
-              <button class="btn" type="button" id="pol-pause">Pause</button>
+              <button class="btn active" type="button" id="tog-ex">E_x</button>
+              <button class="btn active" type="button" id="tog-ey">E_y</button>
+              <button class="btn active" type="button" id="tog-etot">Resultierendes E</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Zeit / Phase ωt</span>
+              <span class="control-val" id="pol-phase-val">0.00 π</span>
+            </div>
+            <input id="pol-phase-sl" type="range" min="0" max="6.2831853" step="0.02" value="0">
+            <div class="control-label">
+              <span>Geschwindigkeit</span>
+              <span class="control-val" id="pol-speed-val">1.0×</span>
+            </div>
+            <input id="pol-speed" type="range" min="0.1" max="3.0" step="0.1" value="1.0">
+            <div class="btn-row">
+              <button class="btn primary" type="button" id="pol-pause">Pause</button>
               <button class="btn" type="button" id="pol-reset">Reset</button>
             </div>
           </div>
@@ -109,11 +129,6 @@
               </div>
             </div>
           </div>
-
-          <div class="info-note">
-            <strong>Jones-Wirkung:</strong><br>
-            Eine Wellenplatte multipliziert die Vertikalkomponente mit e^(i φ_Platte). Aus diagonal polarisiertem Licht |V⟩_× wird durch λ/4 zirkulares Licht |L⟩; eine λ/2-Platte dreht |V⟩_× nach |H⟩_×.
-          </div>
         </aside>
       </div>
     </div>
@@ -125,10 +140,20 @@
           <div class="card">
             <div class="card-title">
               <span>Quantenkanal &amp; Abhörerin Eve (Intercept-Resend)</span>
-              <span id="bb84-eve-tag" style="font-size:0.8rem;color:var(--emerald);">Kanal sicher (Eve aus)</span>
+              <span id="bb84-eve-tag" style="font-size:0.8rem;color:var(--emerald);">Kanal sicher (Abhörquote 0 %)</span>
             </div>
             <div class="canvas-box">
-              <canvas id="bb84Canvas" width="760" height="250"></canvas>
+              <canvas id="bb84Canvas" width="760" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Live-Konvergenz der Fehlerrate (QBER über gesifteten Bits N)</span>
+              <span style="font-size:0.78rem;color:var(--amber);">Erwartet: QBER = 25% · p_Eve</span>
+            </div>
+            <div class="canvas-box">
+              <canvas id="qberCanvas" width="760" height="170"></canvas>
             </div>
           </div>
 
@@ -160,12 +185,14 @@
         <aside class="controls-panel card">
           <div class="control-group">
             <div class="control-label">
-              <span>Abhörerin Eve (Intercept-Resend)</span>
-              <span class="control-val" id="eve-val">Aus</span>
+              <span>Abhörquote Eve (p_Eve)</span>
+              <span class="control-val" id="eve-val">0 %</span>
             </div>
+            <input id="sl-eve" type="range" min="0" max="100" step="5" value="0">
             <div class="btn-row">
-              <button class="btn emerald active" type="button" id="btn-eve-off">Eve Aus (Sicher)</button>
-              <button class="btn rose" type="button" id="btn-eve-on">Eve Aktiv (100% Abhören)</button>
+              <button class="btn emerald active" type="button" id="btn-eve-off">0 % (Sicher)</button>
+              <button class="btn amber" type="button" id="btn-eve-50">50 %</button>
+              <button class="btn rose" type="button" id="btn-eve-on">100 % (Voll)</button>
             </div>
           </div>
 
@@ -178,13 +205,18 @@
               <button class="btn" type="button" id="bb-run">Schnelllauf</button>
               <button class="btn" type="button" id="bb-reset">Reset</button>
             </div>
+            <div class="control-label">
+              <span>Schnelllauf-Rate</span>
+              <span class="control-val" id="bb-rate-val">20 /s</span>
+            </div>
+            <input id="bb-rate" type="range" min="4" max="120" step="4" value="20">
           </div>
 
           <div class="control-group">
             <div class="control-label"><span>Schlüssel- &amp; QBER-Statistik</span></div>
             <div class="metrics-grid">
               <div class="metric-box">
-                <div class="metric-label">Gesendete Photonen</div>
+                <div class="metric-label">Gesendet</div>
                 <div class="metric-val" id="bb-sent">0</div>
               </div>
               <div class="metric-box">
@@ -192,21 +224,20 @@
                 <div class="metric-val cyan" id="bb-sifted">0</div>
               </div>
               <div class="metric-box">
-                <div class="metric-label">Bitfehler (QBER)</div>
+                <div class="metric-label">Gemessene QBER</div>
                 <div class="metric-val emerald" id="bb-qber">0.0 %</div>
               </div>
               <div class="metric-box">
-                <div class="metric-label">Erwartungswert QBER</div>
+                <div class="metric-label">Theorie QBER</div>
                 <div class="metric-val amber" id="bb-exp">0.0 %</div>
               </div>
             </div>
           </div>
 
           <div class="info-note">
-            <strong>Kodierung:</strong><br>
-            + Basis: 0 → |H⟩_+, 1 → |V⟩_+<br>
-            × Basis: 0 → |H⟩_×, 1 → |V⟩_×<br>
-            Bei aktivem Eve misst sie in 50&nbsp;% der Fälle in der falschen Basis und zerstört die Superposition; Bob erhält dann in 50&nbsp;% dieser Fälle das falsche Bit → <strong>QBER = ½ · ½ = 25&nbsp;%</strong>.
+            <strong>Kodierung &amp; QBER:</strong><br>
+            + Basis: 0 → |H⟩_+, 1 → |V⟩_+ · × Basis: 0 → |H⟩_×, 1 → |V⟩_×<br>
+            Bei Abhörquote p_Eve beträgt die erwartete Fehlerrate im gesifteten Schlüssel <strong>QBER = 25&nbsp;% · p_Eve</strong>.
           </div>
         </aside>
       </div>
@@ -215,7 +246,6 @@
 
   <script>
   (() => {
-    // Tab switching
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabPanels = document.querySelectorAll(".tab-panel");
     tabBtns.forEach(btn => {
@@ -249,15 +279,22 @@
       phiIn: 0,
       phiPlate: 0,
       paused: false,
-      time: 0,
+      phaseTime: 0,
+      speed: 1.0,
+      showEx: true,
+      showEy: true,
+      showEtot: true,
     };
 
     const thetaSlider = document.getElementById("pol-theta");
     const phiSlider = document.getElementById("pol-phi");
     const plateSlider = document.getElementById("pol-plate");
+    const polPhaseSl = document.getElementById("pol-phase-sl");
+    const polSpeedSl = document.getElementById("pol-speed");
     const plateNone = document.getElementById("plate-none");
     const plateL4 = document.getElementById("plate-l4");
     const plateL2 = document.getElementById("plate-l2");
+    const polPauseBtn = document.getElementById("pol-pause");
 
     function updatePolUI() {
       const ex = Math.cos(polState.theta);
@@ -269,6 +306,8 @@
       document.getElementById("pol-theta-val").textContent = Math.round((polState.theta * 180) / Math.PI) + "°";
       document.getElementById("pol-phi-val").textContent = (polState.phiIn / Math.PI).toFixed(2) + " π";
       document.getElementById("pol-plate-val").textContent = (polState.phiPlate / Math.PI).toFixed(2) + " π";
+      document.getElementById("pol-phase-val").textContent = ((polState.phaseTime % (2 * Math.PI)) / Math.PI).toFixed(2) + " π";
+      document.getElementById("pol-speed-val").textContent = polState.speed.toFixed(1) + "×";
       document.getElementById("pol-ex").textContent = ex.toFixed(2);
       document.getElementById("pol-ey").textContent = ey.toFixed(2);
       document.getElementById("pol-dphi").textContent = (totPhi / Math.PI).toFixed(2) + " π";
@@ -305,6 +344,24 @@
 
     thetaSlider.addEventListener("input", () => { polState.theta = parseFloat(thetaSlider.value); updatePolUI(); });
     phiSlider.addEventListener("input", () => { polState.phiIn = parseFloat(phiSlider.value); updatePolUI(); });
+    polPhaseSl.addEventListener("input", () => {
+      polState.paused = true;
+      polPauseBtn.textContent = "Fortsetzen";
+      polState.phaseTime = parseFloat(polPhaseSl.value);
+      updatePolUI();
+    });
+    polSpeedSl.addEventListener("input", () => {
+      polState.speed = parseFloat(polSpeedSl.value);
+      updatePolUI();
+    });
+
+    function toggleComp(key, btnId) {
+      polState[key] = !polState[key];
+      document.getElementById(btnId).classList.toggle("active", polState[key]);
+    }
+    document.getElementById("tog-ex").addEventListener("click", () => toggleComp("showEx", "tog-ex"));
+    document.getElementById("tog-ey").addEventListener("click", () => toggleComp("showEy", "tog-ey"));
+    document.getElementById("tog-etot").addEventListener("click", () => toggleComp("showEtot", "tog-etot"));
 
     function setPlate(val, btn) {
       polState.phiPlate = val;
@@ -322,15 +379,19 @@
       updatePolUI();
     });
 
-    document.getElementById("pol-pause").addEventListener("click", e => {
+    polPauseBtn.addEventListener("click", () => {
       polState.paused = !polState.paused;
-      e.target.textContent = polState.paused ? "Fortsetzen" : "Pause";
+      polPauseBtn.textContent = polState.paused ? "Fortsetzen" : "Pause";
     });
     document.getElementById("pol-reset").addEventListener("click", () => {
       polState.theta = 0;
       polState.phiIn = 0;
+      polState.speed = 1.0;
+      polState.phaseTime = 0;
       thetaSlider.value = "0";
       phiSlider.value = "0";
+      polSpeedSl.value = "1.0";
+      polPhaseSl.value = "0";
       setPlate(0, plateNone);
     });
 
@@ -340,12 +401,10 @@
       const { w, h, ctx } = info;
       ctx.clearRect(0, 0, w, h);
 
-      // Left 2/3: 3D oblique propagation along z
       const originX = w * 0.08;
       const originY = h * 0.56;
       const zLen = w * 0.56;
-      const tiltX = 0.92;
-      const tiltY = -0.18;
+      const tiltX = 0.92, tiltY = -0.18;
       const amp = Math.min(w, h) * 0.17;
 
       function proj3(xField, yField, z) {
@@ -355,37 +414,27 @@
         };
       }
 
-      // z-axis
-      const z0 = proj3(0, 0, 0);
-      const z1 = proj3(0, 0, 1.05);
+      const z0 = proj3(0, 0, 0), z1 = proj3(0, 0, 1.05);
       ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
       ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(z0.sx, z0.sy);
-      ctx.lineTo(z1.sx, z1.sy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(z0.sx, z0.sy); ctx.lineTo(z1.sx, z1.sy); ctx.stroke();
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 12px system-ui, sans-serif";
       ctx.fillText("Ausbreitung z", z1.sx - 25, z1.sy + 18);
 
-      // Waveplate slab at z = 0.48
       const zPlate = 0.48;
-      const pBL = proj3(-1.2, -1.2, zPlate);
-      const pBR = proj3(1.2, -1.2, zPlate);
-      const pTR = proj3(1.2, 1.2, zPlate);
-      const pTL = proj3(-1.2, 1.2, zPlate);
-      if (Math.abs(polState.phiPlate) > 0.02) {
+      const hasPlate = Math.abs(polState.phiPlate) > 0.02;
+      if (hasPlate) {
+        const pBL = proj3(-1.2, -1.2, zPlate), pBR = proj3(1.2, -1.2, zPlate);
+        const pTR = proj3(1.2, 1.2, zPlate), pTL = proj3(-1.2, 1.2, zPlate);
         ctx.fillStyle = "rgba(167, 139, 250, 0.18)";
         ctx.strokeStyle = "#a78bfa";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(pBL.sx, pBL.sy);
-        ctx.lineTo(pBR.sx, pBR.sy);
-        ctx.lineTo(pTR.sx, pTR.sy);
-        ctx.lineTo(pTL.sx, pTL.sy);
+        ctx.moveTo(pBL.sx, pBL.sy); ctx.lineTo(pBR.sx, pBR.sy);
+        ctx.lineTo(pTR.sx, pTR.sy); ctx.lineTo(pTL.sx, pTL.sy);
         ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#e9d5ff";
         ctx.fillText("Platte (φ=" + (polState.phiPlate / Math.PI).toFixed(2) + "π)", pTL.sx - 10, pTL.sy - 8);
       }
@@ -394,87 +443,96 @@
       const ey0 = Math.sin(polState.theta);
       const k = Math.PI * 6;
       const N = 160;
+      const wt = polState.phaseTime;
 
-      // Sample curves before and after plate
       function sampleField(z) {
         const phaseExtra = z >= zPlate ? polState.phiPlate : 0;
-        const ex = ex0 * Math.cos(k * z - polState.time * 4.2);
-        const ey = ey0 * Math.cos(k * z - polState.time * 4.2 + polState.phiIn + phaseExtra);
+        const ex = ex0 * Math.cos(k * z - wt);
+        const ey = ey0 * Math.cos(k * z - wt + polState.phiIn + phaseExtra);
         return { ex, ey };
       }
 
-      // E_x curve (cyan)
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let i = 0; i <= N; i++) {
-        const z = i / N;
-        const { ex } = sampleField(z);
-        const p = proj3(ex, 0, z);
-        if (i === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
-
-      // E_y curve (amber)
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.72)";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let i = 0; i <= N; i++) {
-        const z = i / N;
-        const { ey } = sampleField(z);
-        const p = proj3(0, ey, z);
-        if (i === 0) ctx.moveTo(p.sx, p.sy);
-        else ctx.lineTo(p.sx, p.sy);
-      }
-      ctx.stroke();
-
-      // Vectors along path + resulting envelope
-      for (let i = 0; i <= N; i += 4) {
-        const z = i / N;
-        const { ex, ey } = sampleField(z);
-        const po = proj3(0, 0, z);
-        const pr = proj3(ex, ey, z);
-        ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
-        ctx.lineWidth = 1.2;
+      if (polState.showEx) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.78)";
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(po.sx, po.sy);
-        ctx.lineTo(pr.sx, pr.sy);
+        for (let i = 0; i <= N; i++) {
+          const z = i / N;
+          const { ex } = sampleField(z);
+          const p = proj3(ex, 0, z);
+          if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+        }
         ctx.stroke();
       }
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (let i = 0; i <= N; i++) {
-        const z = i / N;
-        const { ex, ey } = sampleField(z);
-        const pr = proj3(ex, ey, z);
-        if (i === 0) ctx.moveTo(pr.sx, pr.sy);
-        else ctx.lineTo(pr.sx, pr.sy);
-      }
-      ctx.stroke();
 
-      // Right pane: Polarization ellipse cross-section at output z = 1
-      const cx = w * 0.82;
-      const cy = h * 0.50;
+      if (polState.showEy) {
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.78)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const z = i / N;
+          const { ey } = sampleField(z);
+          const p = proj3(0, ey, z);
+          if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+      }
+
+      if (polState.showEtot) {
+        for (let i = 0; i <= N; i += 4) {
+          const z = i / N;
+          const { ex, ey } = sampleField(z);
+          const po = proj3(0, 0, z), pr = proj3(ex, ey, z);
+          ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(po.sx, po.sy); ctx.lineTo(pr.sx, pr.sy); ctx.stroke();
+        }
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const z = i / N;
+          const { ex, ey } = sampleField(z);
+          const pr = proj3(ex, ey, z);
+          if (i === 0) ctx.moveTo(pr.sx, pr.sy); else ctx.lineTo(pr.sx, pr.sy);
+        }
+        ctx.stroke();
+      }
+
+      // Cross-section output ellipse + dashed input reference when plate active
+      const cx = w * 0.82, cy = h * 0.50;
       const rE = Math.min(w * 0.13, h * 0.30);
 
       ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(cx, cy, rE, 0, Math.PI * 2);
-      ctx.moveTo(cx - rE - 12, cy);
-      ctx.lineTo(cx + rE + 12, cy);
-      ctx.moveTo(cx, cy - rE - 12);
-      ctx.lineTo(cx, cy + rE + 12);
+      ctx.moveTo(cx - rE - 12, cy); ctx.lineTo(cx + rE + 12, cy);
+      ctx.moveTo(cx, cy - rE - 12); ctx.lineTo(cx, cy + rE + 12);
       ctx.stroke();
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 11px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Polarisations-Querschnitt (Ausgang)", cx, cy - rE - 22);
+      ctx.fillText("Polarisations-Querschnitt", cx, cy - rE - 22);
       ctx.fillText("E_x", cx + rE + 18, cy + 4);
       ctx.fillText("E_y", cx, cy - rE - 8);
+
+      if (hasPlate) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.6)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const a = (i / 120) * Math.PI * 2;
+          const px = cx + ex0 * Math.cos(a) * rE;
+          const py = cy - ey0 * Math.cos(a + polState.phiIn) * rE;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
 
       const totPhi = polState.phiIn + polState.phiPlate;
       ctx.strokeStyle = "#a78bfa";
@@ -482,84 +540,86 @@
       ctx.beginPath();
       for (let i = 0; i <= 120; i++) {
         const a = (i / 120) * Math.PI * 2;
-        const ex = ex0 * Math.cos(a);
-        const ey = ey0 * Math.cos(a + totPhi);
-        const px = cx + ex * rE;
-        const py = cy - ey * rE;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const px = cx + ex0 * Math.cos(a) * rE;
+        const py = cy - ey0 * Math.cos(a + totPhi) * rE;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      // Rotating instantaneous field arrow in cross-section
-      const curEx = ex0 * Math.cos(k - polState.time * 4.2);
-      const curEy = ey0 * Math.cos(k - polState.time * 4.2 + totPhi);
-      const ax = cx + curEx * rE;
-      const ay = cy - curEy * rE;
+      const curEx = ex0 * Math.cos(k - wt);
+      const curEy = ey0 * Math.cos(k - wt + totPhi);
+      const ax = cx + curEx * rE, ay = cy - curEy * rE;
       ctx.strokeStyle = "#10b981";
       ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(ax, ay);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(ax, ay, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#10b981";
-      ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#10b981"; ctx.fill();
     }
 
     // ==================== TAB B: BB84 ====================
     const bbState = {
-      eveActive: false,
+      eveFrac: 0.0,
       running: false,
+      runRate: 20,
       runAccum: 0,
       sent: 0,
       sifted: 0,
       errors: 0,
       rows: [],
+      qberHist: [], // { n, qber }
       lastEvent: null,
+      photonAnim: 0,
     };
 
-    const btnEveOff = document.getElementById("btn-eve-off");
-    const btnEveOn = document.getElementById("btn-eve-on");
+    const slEve = document.getElementById("sl-eve");
     const eveVal = document.getElementById("eve-val");
     const eveTag = document.getElementById("bb84-eve-tag");
     const tbody = document.getElementById("bb84-tbody");
     const btnRun = document.getElementById("bb-run");
+    const slBbRate = document.getElementById("bb-rate");
 
-    function setEve(on) {
-      bbState.eveActive = on;
-      btnEveOff.classList.toggle("active", !on);
-      btnEveOn.classList.toggle("active", on);
-      eveVal.textContent = on ? "Aktiv (100%)" : "Aus";
-      eveTag.textContent = on ? "Abhörerin Eve aktiv! (Erwartete QBER ≈ 25%)" : "Kanal sicher (Eve aus)";
-      eveTag.style.color = on ? "var(--rose)" : "var(--emerald)";
-      document.getElementById("bb-exp").textContent = on ? "25.0 %" : "0.0 %";
+    function setEveFrac(pct) {
+      bbState.eveFrac = pct / 100;
+      slEve.value = String(pct);
+      eveVal.textContent = pct + " %";
+      document.getElementById("btn-eve-off").classList.toggle("active", pct === 0);
+      document.getElementById("btn-eve-50").classList.toggle("active", pct === 50);
+      document.getElementById("btn-eve-on").classList.toggle("active", pct === 100);
+      if (pct === 0) {
+        eveTag.textContent = "Kanal sicher (Abhörquote 0 %)";
+        eveTag.style.color = "var(--emerald)";
+      } else {
+        eveTag.textContent = `Abhörerin Eve aktiv (${pct} %) · Erwartete QBER ≈ ${(0.25 * pct).toFixed(1)} %`;
+        eveTag.style.color = "var(--rose)";
+      }
+      document.getElementById("bb-exp").textContent = (0.25 * pct).toFixed(1) + " %";
     }
-    btnEveOff.addEventListener("click", () => setEve(false));
-    btnEveOn.addEventListener("click", () => setEve(true));
+
+    slEve.addEventListener("input", () => setEveFrac(parseInt(slEve.value, 10)));
+    document.getElementById("btn-eve-off").addEventListener("click", () => setEveFrac(0));
+    document.getElementById("btn-eve-50").addEventListener("click", () => setEveFrac(50));
+    document.getElementById("btn-eve-on").addEventListener("click", () => setEveFrac(100));
+
+    slBbRate.addEventListener("input", () => {
+      bbState.runRate = parseInt(slBbRate.value, 10);
+      document.getElementById("bb-rate-val").textContent = bbState.runRate + " /s";
+    });
 
     function stateSymbol(bit, basis) {
       if (basis === "+") return bit === 0 ? "|H⟩_+" : "|V⟩_+";
       return bit === 0 ? "|H⟩_×" : "|V⟩_×";
     }
 
-    function sendBB84Photon() {
+    function sendBB84Photon(animate = false) {
       bbState.sent++;
       const aBit = Math.random() < 0.5 ? 0 : 1;
       const aBasis = Math.random() < 0.5 ? "+" : "×";
-      let transBit = aBit;
-      let transBasis = aBasis;
-      let eBasis = "–";
-      let eBit = "–";
+      let transBit = aBit, transBasis = aBasis;
+      let eBasis = "–", eBit = "–";
 
-      if (bbState.eveActive) {
+      if (Math.random() < bbState.eveFrac) {
         eBasis = Math.random() < 0.5 ? "+" : "×";
-        if (eBasis === aBasis) {
-          eBit = aBit;
-        } else {
-          eBit = Math.random() < 0.5 ? 0 : 1;
-        }
+        eBit = eBasis === aBasis ? aBit : (Math.random() < 0.5 ? 0 : 1);
         transBit = eBit;
         transBasis = eBasis;
       }
@@ -572,17 +632,17 @@
       if (sifted) {
         bbState.sifted++;
         if (isErr) bbState.errors++;
+        bbState.qberHist.push({ n: bbState.sifted, qber: (bbState.errors / bbState.sifted) * 100 });
+        if (bbState.qberHist.length > 500) bbState.qberHist.shift();
       }
 
       const row = {
         id: bbState.sent,
-        aBit, aBasis,
-        ket: stateSymbol(aBit, aBasis),
-        eBasis, eBit,
-        bBasis, bBit,
-        sifted, isErr,
+        aBit, aBasis, ket: stateSymbol(aBit, aBasis),
+        eBasis, eBit, bBasis, bBit, sifted, isErr,
       };
       bbState.lastEvent = row;
+      if (animate) bbState.photonAnim = 0.001;
       bbState.rows.unshift(row);
       if (bbState.rows.length > 30) bbState.rows.pop();
     }
@@ -593,133 +653,163 @@
       const qber = bbState.sifted > 0 ? (bbState.errors / bbState.sifted) * 100 : 0;
       const qEl = document.getElementById("bb-qber");
       qEl.textContent = qber.toFixed(1) + " %";
-      qEl.className = "metric-val " + (qber > 8 ? "rose" : "emerald");
+      qEl.className = "metric-val " + (qber > 5 ? "rose" : "emerald");
 
       tbody.innerHTML = bbState.rows.map(r => {
         const cls = r.sifted ? (r.isErr ? "err" : "ok") : "";
         const status = !r.sifted ? "verworfen" : (r.isErr ? "FEHLER" : "OK (Key)");
         return `<tr class="${cls}">
-          <td>${r.id}</td>
-          <td>${r.aBit}</td>
-          <td>${r.aBasis}</td>
-          <td>${r.ket}</td>
-          <td>${r.eBasis} / ${r.eBit}</td>
-          <td>${r.bBasis}</td>
-          <td>${r.bBit}</td>
-          <td>${status}</td>
+          <td>${r.id}</td><td>${r.aBit}</td><td>${r.aBasis}</td><td>${r.ket}</td>
+          <td>${r.eBasis} / ${r.eBit}</td><td>${r.bBasis}</td><td>${r.bBit}</td><td>${status}</td>
         </tr>`;
       }).join("");
     }
 
-    document.getElementById("bb-step").addEventListener("click", () => { sendBB84Photon(); refreshBB84UI(); });
-    document.getElementById("bb-10").addEventListener("click", () => { for (let i = 0; i < 10; i++) sendBB84Photon(); refreshBB84UI(); });
-    document.getElementById("bb-100").addEventListener("click", () => { for (let i = 0; i < 100; i++) sendBB84Photon(); refreshBB84UI(); });
+    document.getElementById("bb-step").addEventListener("click", () => { sendBB84Photon(true); refreshBB84UI(); });
+    document.getElementById("bb-10").addEventListener("click", () => { for (let i = 0; i < 10; i++) sendBB84Photon(i === 9); refreshBB84UI(); });
+    document.getElementById("bb-100").addEventListener("click", () => { for (let i = 0; i < 100; i++) sendBB84Photon(false); refreshBB84UI(); });
     btnRun.addEventListener("click", () => {
       bbState.running = !bbState.running;
       btnRun.textContent = bbState.running ? "Stopp" : "Schnelllauf";
       btnRun.classList.toggle("active", bbState.running);
     });
     document.getElementById("bb-reset").addEventListener("click", () => {
-      bbState.sent = 0;
-      bbState.sifted = 0;
-      bbState.errors = 0;
-      bbState.rows = [];
-      bbState.lastEvent = null;
-      bbState.running = false;
-      btnRun.textContent = "Schnelllauf";
-      btnRun.classList.remove("active");
+      bbState.sent = 0; bbState.sifted = 0; bbState.errors = 0;
+      bbState.rows = []; bbState.qberHist = []; bbState.lastEvent = null;
+      bbState.running = false; bbState.photonAnim = 0;
+      btnRun.textContent = "Schnelllauf"; btnRun.classList.remove("active");
       refreshBB84UI();
     });
 
     function drawBB84() {
-      const info = syncCanvasSize(document.getElementById("bb84Canvas"), 760, 250);
+      const info = syncCanvasSize(document.getElementById("bb84Canvas"), 760, 220);
       if (!info) return;
       const { w, h, ctx } = info;
       ctx.clearRect(0, 0, w, h);
 
-      const yMid = h * 0.50;
-      const xA = w * 0.14;
-      const xE = w * 0.50;
-      const xB = w * 0.86;
+      const yMid = h * 0.46;
+      const xA = w * 0.14, xE = w * 0.50, xB = w * 0.86;
 
-      // Fiber line
-      ctx.strokeStyle = bbState.eveActive ? "rgba(244, 63, 94, 0.55)" : "rgba(56, 189, 248, 0.45)";
+      ctx.strokeStyle = bbState.eveFrac > 0 ? "rgba(244, 63, 94, 0.55)" : "rgba(56, 189, 248, 0.45)";
       ctx.lineWidth = 2.5;
       ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.moveTo(xA + 55, yMid);
-      ctx.lineTo(xB - 55, yMid);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xA + 55, yMid); ctx.lineTo(xB - 55, yMid); ctx.stroke();
       ctx.setLineDash([]);
 
+      if (bbState.photonAnim > 0) {
+        const px = xA + 55 + (xB - xA - 110) * bbState.photonAnim;
+        ctx.beginPath(); ctx.arc(px, yMid, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#38bdf8"; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, yMid, 12, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.3)"; ctx.fill();
+      }
+
       function drawNode(cx, cy, title, sub, stroke, bg) {
-        ctx.fillStyle = bg;
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(cx - 55, cy - 38, 110, 76, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 13px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(title, cx, cy - 10);
-        ctx.fillStyle = stroke;
-        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.fillStyle = bg; ctx.strokeStyle = stroke; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - 56, cy - 36, 112, 72, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "700 13px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(title, cx, cy - 8);
+        ctx.fillStyle = stroke; ctx.font = "600 11px ui-monospace, monospace";
         ctx.fillText(sub, cx, cy + 14);
       }
 
       const ev = bbState.lastEvent;
       drawNode(xA, yMid, "Alice", ev ? `${ev.ket} (Bit ${ev.aBit})` : "Sender", "#38bdf8", "#0f172a");
-      if (bbState.eveActive) {
-        drawNode(xE, yMid, "Eve", ev ? `Basis ${ev.eBasis} → ${ev.eBit}` : "Intercept-Resend", "#f43f5e", "rgba(244,63,94,0.14)");
+      if (bbState.eveFrac > 0) {
+        const eSub = ev && ev.eBasis !== "–" ? `Basis ${ev.eBasis} → ${ev.eBit}` : `Abhören ${(bbState.eveFrac * 100).toFixed(0)}%`;
+        drawNode(xE, yMid, "Eve", eSub, "#f43f5e", "rgba(244,63,94,0.14)");
       } else {
         drawNode(xE, yMid, "Quantenkanal", "ungestört", "#475569", "#0b1120");
       }
       drawNode(xB, yMid, "Bob", ev ? `Basis ${ev.bBasis} → ${ev.bBit}` : "Empfänger", "#10b981", "#0f172a");
 
-      // QBER progress bar at bottom
-      const barW = w * 0.72;
-      const barX = w * 0.14;
-      const barY = h - 32;
+      const barW = w * 0.72, barX = w * 0.14, barY = h - 26;
       const qber = bbState.sifted > 0 ? bbState.errors / bbState.sifted : 0;
       ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.roundRect(barX, barY, barW, 12, 6);
-      ctx.fill();
-      ctx.fillStyle = qber > 0.08 ? "#f43f5e" : "#10b981";
-      ctx.beginPath();
-      ctx.roundRect(barX, barY, Math.min(1, qber / 0.5) * barW, 12, 6);
-      ctx.fill();
-      // 25% marker
-      const x25 = barX + (0.25 / 0.5) * barW;
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x25, barY - 4);
-      ctx.lineTo(x25, barY + 16);
-      ctx.stroke();
-      ctx.fillStyle = "#f59e0b";
-      ctx.font = "600 10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("25% QBER-Schwelle", x25, barY - 8);
+      ctx.beginPath(); ctx.roundRect(barX, barY, barW, 11, 5); ctx.fill();
+      ctx.fillStyle = qber > 0.06 ? "#f43f5e" : "#10b981";
+      ctx.beginPath(); ctx.roundRect(barX, barY, Math.min(1, qber / 0.5) * barW, 11, 5); ctx.fill();
+      const xExp = barX + (0.25 * bbState.eveFrac / 0.5) * barW;
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xExp, barY - 4); ctx.lineTo(xExp, barY + 15); ctx.stroke();
+      ctx.fillStyle = "#f59e0b"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillText(`Theorie ${(25 * bbState.eveFrac).toFixed(1)}%`, xExp, barY - 8);
+    }
+
+    function drawQBERGraph() {
+      const info = syncCanvasSize(document.getElementById("qberCanvas"), 760, 170);
+      if (!info) return;
+      const { w, h, ctx } = info;
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 16, padT = 16, padB = 24;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const yMax = 45; // 45% top
+      const toY = q => padT + ph - (Math.min(yMax, q) / yMax) * ph;
+
+      // Grid & 25% reference
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.lineWidth = 1;
+      for (const yv of [0, 12.5, 25, 37.5]) {
+        const py = toY(yv);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pw, py); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+        ctx.fillText(yv + "%", padL - 6, py + 3);
+      }
+
+      const expQ = 25 * bbState.eveFrac;
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, toY(expQ)); ctx.lineTo(padL + pw, toY(expQ)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const hist = bbState.qberHist;
+      if (hist.length >= 2) {
+        const nMin = hist[0].n;
+        const nMax = Math.max(nMin + 1, hist[hist.length - 1].n);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        hist.forEach((pt, idx) => {
+          const px = padL + ((pt.n - nMin) / (nMax - nMin)) * pw;
+          const py = toY(pt.qber);
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#64748b"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("Sende Photonen, um die Konvergenz der QBER zu beobachten.", padL + pw / 2, padT + ph / 2);
+      }
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Gesiftete Schlüsselbits N", padL + pw / 2, h - 6);
     }
 
     let lastTs = performance.now();
     function tick(ts) {
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
-      if (!polState.paused) polState.time += dt;
+      if (!polState.paused) {
+        polState.phaseTime = (polState.phaseTime + dt * 4.0 * polState.speed) % (2 * Math.PI);
+        polPhaseSl.value = polState.phaseTime.toFixed(2);
+        document.getElementById("pol-phase-val").textContent = (polState.phaseTime / Math.PI).toFixed(2) + " π";
+      }
+      if (bbState.photonAnim > 0) {
+        bbState.photonAnim += dt * 1.8;
+        if (bbState.photonAnim >= 1) bbState.photonAnim = 0;
+      }
       if (bbState.running) {
-        bbState.runAccum += dt;
-        if (bbState.runAccum >= 0.08) {
-          bbState.runAccum = 0;
-          sendBB84Photon();
+        bbState.runAccum += dt * bbState.runRate;
+        const count = Math.floor(bbState.runAccum);
+        if (count > 0) {
+          bbState.runAccum -= count;
+          for (let i = 0; i < count; i++) sendBB84Photon(i === count - 1);
           refreshBB84UI();
         }
       }
       drawPolarisation();
       drawBB84();
+      drawQBERGraph();
       requestAnimationFrame(tick);
     }
 

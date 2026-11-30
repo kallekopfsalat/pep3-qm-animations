@@ -13,7 +13,7 @@
         <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
         <div class="title-group">
           <h1>Mach-Zehnder-Interferometer &amp; 3D-Blochkugel</h1>
-          <p class="subtitle">Zweizustandssystem, relative Phase und Interferenz von Einzelphotonen</p>
+          <p class="subtitle">Zweizustandssystem, relative Phase, Rotationspfad und Interferenz von Einzelphotonen</p>
         </div>
       </div>
       <span class="chapter-badge">Kap. 1.5, 1.7, 1.8</span>
@@ -28,36 +28,45 @@
               <span id="mode-tag" style="font-size:0.78rem;color:var(--cyan);">Kontinuierliche Welle</span>
             </div>
             <div class="canvas-box">
-              <canvas id="mziCanvas" width="600" height="440"></canvas>
+              <canvas id="mziCanvas" width="600" height="420"></canvas>
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Oberer Arm |↑⟩ (mit Phase φ)</span>
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Oberer Arm |↑⟩ (Phase φ)</span>
               <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Unterer Arm |↓⟩</span>
-              <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Detektor D₁ / D₂</span>
+              <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Ausgang D₁ / D₂</span>
             </div>
           </div>
 
           <div class="card">
             <div class="card-title">
               <span>3D-Blochkugel (Ziehen zum Drehen)</span>
-              <span style="font-size:0.78rem;color:var(--muted);">Zustand nach BS₁ + φ + BS₂</span>
+              <span style="font-size:0.78rem;color:var(--muted);">BS₁ → φ → BS₂</span>
             </div>
             <div class="canvas-box" style="cursor:grab;">
-              <canvas id="blochCanvas" width="460" height="440"></canvas>
+              <canvas id="blochCanvas" width="460" height="420"></canvas>
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Zwischenzustand nach φ</span>
-              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Endzustand vor Detektoren</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>1. BS₁</span>
+              <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>2. Phase φ</span>
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>3. BS₂ → Endzustand</span>
             </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Detektor-Vergleich: Theorie P(D_i) vs. Gemessene Einzelphotonen</span>
+            <span id="stat-summary" style="font-size:0.78rem;color:var(--muted);">N = 0 Klicks</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="barCanvas" width="760" height="105"></canvas>
           </div>
         </div>
       </div>
 
       <aside class="controls-panel card">
         <div class="control-group">
-          <div class="control-label">
-            <span>Modus</span>
-          </div>
+          <div class="control-label"><span>Modus</span></div>
           <div class="btn-row">
             <button id="btn-wave" class="btn active" type="button">Kontinuierliche Welle</button>
             <button id="btn-photon" class="btn" type="button">Einzelphotonen</button>
@@ -84,16 +93,23 @@
             <span class="control-val" id="auto-status">Aus</span>
           </div>
           <div class="btn-row">
-            <button id="btn-fire1" class="btn primary" type="button">+1 Photon</button>
-            <button id="btn-fire10" class="btn primary" type="button">+10 Photonen</button>
+            <button id="btn-fire1" class="btn primary" type="button">+1</button>
+            <button id="btn-fire10" class="btn primary" type="button">+10</button>
+            <button id="btn-fire100" class="btn primary" type="button">+100</button>
             <button id="btn-auto" class="btn emerald" type="button">Auto-Pulse</button>
           </div>
         </div>
 
         <div class="control-group">
+          <div class="control-label">
+            <span>Animationsgeschwindigkeit</span>
+            <span class="control-val" id="speed-val">1.0×</span>
+          </div>
+          <input id="speed-slider" type="range" min="0.2" max="3.0" step="0.1" value="1.0">
           <div class="btn-row">
             <button id="btn-pause" class="btn" type="button">Pause</button>
-            <button id="btn-reset" class="btn" type="button">Reset Statistik &amp; Ansicht</button>
+            <button id="btn-clear-stats" class="btn" type="button">Statistik leeren</button>
+            <button id="btn-reset" class="btn" type="button">Alles zurücksetzen</button>
           </div>
         </div>
 
@@ -109,8 +125,8 @@
               <div class="metric-val amber" id="m-pd2">0.0 %</div>
             </div>
             <div class="metric-box">
-              <div class="metric-label">Blochvektor r = (r_x, r_y, r_z)</div>
-              <div class="metric-val purple" id="m-bloch">(0.00, 0.00, +1.00)</div>
+              <div class="metric-label">r = (−sin φ, 0, cos φ)</div>
+              <div class="metric-val purple" id="m-bloch">(+0.00, +0.00, +1.00)</div>
             </div>
           </div>
         </div>
@@ -135,7 +151,7 @@
 
         <div class="info-note">
           <strong>Geometrie auf der Blochkugel:</strong><br>
-          Eingang |↑⟩ (Nordpol) → BS₁ dreht um π/2 um die x-Achse auf |+i⟩ = (0, 1, 0) → Phase φ dreht um die z-Achse auf (–sin φ, cos φ, 0) → BS₂ dreht erneut um π/2 um x auf <strong>(–sin φ, 0, cos φ)</strong> bzw. mit gespiegelter Vorzeichenkonvention auf P(D₁) = ½(1 + r_z) = cos²(φ/2).
+          Eingang |↑⟩ = (0, 0, 1) → BS₁ dreht um −π/2 um x nach |+i⟩ = (0, 1, 0) → Phase φ dreht um z auf (−sin φ, cos φ, 0) → BS₂ (+π/2 um x) ergibt <strong>r = (−sin φ, 0, cos φ)</strong> mit P(D₁) = ½(1 + r_z) = cos²(φ/2).
         </div>
       </aside>
     </div>
@@ -147,10 +163,13 @@
     const mziCtx = mziCanvas.getContext("2d");
     const blochCanvas = document.getElementById("blochCanvas");
     const blochCtx = blochCanvas.getContext("2d");
+    const barCanvas = document.getElementById("barCanvas");
+    const barCtx = barCanvas.getContext("2d");
 
     const state = {
       phi: 0,
-      mode: "wave", // "wave" | "photon"
+      speed: 1.0,
+      mode: "wave",
       paused: false,
       time: 0,
       autoPhoton: false,
@@ -169,6 +188,8 @@
 
     const phiSlider = document.getElementById("phi-slider");
     const phiVal = document.getElementById("phi-val");
+    const speedSlider = document.getElementById("speed-slider");
+    const speedVal = document.getElementById("speed-val");
     const modeTag = document.getElementById("mode-tag");
     const photonControls = document.getElementById("photon-controls");
     const btnWave = document.getElementById("btn-wave");
@@ -180,7 +201,7 @@
     function syncCanvasSize(canvas, aspectW, aspectH) {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
+      const w = Math.max(260, Math.round(rect.width));
       const h = Math.round(w * (aspectH / aspectW));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
@@ -195,20 +216,22 @@
     function updateMetrics() {
       const p1 = Math.cos(state.phi / 2) ** 2;
       const p2 = Math.sin(state.phi / 2) ** 2;
-      const rx = 0;
-      const ry = Math.sin(state.phi);
+      const rx = -Math.sin(state.phi);
+      const ry = 0;
       const rz = Math.cos(state.phi);
 
       const piFrac = (state.phi / Math.PI).toFixed(2);
       const deg = Math.round((state.phi * 180) / Math.PI);
       phiVal.textContent = `${piFrac} π (${deg}°)`;
+      speedVal.textContent = state.speed.toFixed(1) + "×";
       document.getElementById("m-pd1").textContent = (p1 * 100).toFixed(1) + " %";
       document.getElementById("m-pd2").textContent = (p2 * 100).toFixed(1) + " %";
-      const fmt = v => (v >= 0 ? "+" : "") + v.toFixed(2);
+      const fmt = v => ((Math.abs(v) < 0.005 ? 0 : v) >= 0 ? "+" : "") + (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
       document.getElementById("m-bloch").textContent = `(${fmt(rx)}, ${fmt(ry)}, ${fmt(rz)})`;
 
       const tot = state.clicksD1 + state.clicksD2;
       document.getElementById("m-ctot").textContent = String(tot);
+      document.getElementById("stat-summary").textContent = `N = ${tot} Klicks`;
       if (tot > 0) {
         document.getElementById("m-c1").textContent = `${state.clicksD1} (${((state.clicksD1 / tot) * 100).toFixed(1)}%)`;
         document.getElementById("m-c2").textContent = `${state.clicksD2} (${((state.clicksD2 / tot) * 100).toFixed(1)}%)`;
@@ -221,12 +244,16 @@
     function spawnPhoton() {
       const p1 = Math.cos(state.phi / 2) ** 2;
       const target = Math.random() < p1 ? 1 : 2;
-      const arm = Math.random() < 0.5 ? "upper" : "lower";
-      state.photons.push({ s: 0, target, arm });
+      state.photons.push({ s: 0, target });
     }
 
     phiSlider.addEventListener("input", () => {
       state.phi = parseFloat(phiSlider.value);
+      updateMetrics();
+    });
+
+    speedSlider.addEventListener("input", () => {
+      state.speed = parseFloat(speedSlider.value);
       updateMetrics();
     });
 
@@ -246,6 +273,7 @@
       modeTag.textContent = "Kontinuierliche Welle";
       state.autoPhoton = false;
       autoStatus.textContent = "Aus";
+      btnAuto.classList.remove("active");
     });
 
     btnPhoton.addEventListener("click", () => {
@@ -258,9 +286,19 @@
 
     document.getElementById("btn-fire1").addEventListener("click", () => spawnPhoton());
     document.getElementById("btn-fire10").addEventListener("click", () => {
-      for (let i = 0; i < 10; i++) {
-        setTimeout(() => spawnPhoton(), i * 70);
+      for (let i = 0; i < 10; i++) setTimeout(() => spawnPhoton(), i * 55);
+    });
+    document.getElementById("btn-fire100").addEventListener("click", () => {
+      const p1 = Math.cos(state.phi / 2) ** 2;
+      let d1 = 0, d2 = 0;
+      for (let i = 0; i < 100; i++) {
+        if (Math.random() < p1) d1++; else d2++;
       }
+      state.clicksD1 += d1;
+      state.clicksD2 += d2;
+      state.flashD1 = 0.2;
+      state.flashD2 = 0.2;
+      updateMetrics();
     });
 
     btnAuto.addEventListener("click", () => {
@@ -274,6 +312,15 @@
       btnPause.textContent = state.paused ? "Fortsetzen" : "Pause";
     });
 
+    document.getElementById("btn-clear-stats").addEventListener("click", () => {
+      state.clicksD1 = 0;
+      state.clicksD2 = 0;
+      state.photons = [];
+      state.flashD1 = 0;
+      state.flashD2 = 0;
+      updateMetrics();
+    });
+
     document.getElementById("btn-reset").addEventListener("click", () => {
       state.clicksD1 = 0;
       state.clicksD2 = 0;
@@ -281,13 +328,14 @@
       state.flashD1 = 0;
       state.flashD2 = 0;
       state.phi = 0;
+      state.speed = 1.0;
       phiSlider.value = "0";
+      speedSlider.value = "1.0";
       state.camYaw = -0.65;
       state.camPitch = 0.35;
       updateMetrics();
     });
 
-    // Bloch Canvas Pointer Drag
     blochCanvas.addEventListener("pointerdown", e => {
       state.dragging = true;
       state.lastX = e.clientX;
@@ -313,10 +361,8 @@
       const dx = x2 - x1;
       const dy = y2 - y1;
       const len = Math.hypot(dx, dy);
-      const ux = dx / len;
-      const uy = dy / len;
-      const nx = -uy;
-      const ny = ux;
+      const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
       const steps = Math.max(24, Math.floor(len / 3));
 
       ctx.save();
@@ -337,11 +383,10 @@
     }
 
     function drawMZI() {
-      const { w, h } = syncCanvasSize(mziCanvas, 600, 440);
+      const { w, h } = syncCanvasSize(mziCanvas, 600, 420);
       const ctx = mziCtx;
       ctx.clearRect(0, 0, w, h);
 
-      // Coordinates normalized to w,h
       const xSrc = w * 0.10;
       const xBS1 = w * 0.28;
       const xBS2 = w * 0.68;
@@ -350,19 +395,13 @@
       const yTop = h * 0.28;
       const yDet2 = h * 0.87;
 
-      // Subtle guide paths
       ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(xSrc, yBot);
-      ctx.lineTo(xDet, yBot);
-      ctx.moveTo(xBS1, yBot);
-      ctx.lineTo(xBS1, yTop);
-      ctx.lineTo(xBS2, yTop);
-      ctx.lineTo(xBS2, yDet2);
-      ctx.moveTo(xBS2, yTop);
-      ctx.lineTo(xDet, yTop);
+      ctx.moveTo(xSrc, yBot); ctx.lineTo(xDet, yBot);
+      ctx.moveTo(xBS1, yBot); ctx.lineTo(xBS1, yTop); ctx.lineTo(xBS2, yTop); ctx.lineTo(xBS2, yDet2);
+      ctx.moveTo(xBS2, yTop); ctx.lineTo(xDet, yTop);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -370,22 +409,17 @@
       const p2 = Math.sin(state.phi / 2) ** 2;
 
       if (state.mode === "wave") {
-        // Input wave
         drawWaveSegment(ctx, xSrc + 20, yBot, xBS1, yBot, 7, 0, "#e2e8f0", state.time, 0.95);
-        // Upper arm (left -> phase shifter -> BS2)
         const xPhase = (xBS1 + xBS2) * 0.5;
         drawWaveSegment(ctx, xBS1, yBot, xBS1, yTop, 5.5, 0, "#38bdf8", state.time, 0.9);
         drawWaveSegment(ctx, xBS1, yTop, xPhase - 16, yTop, 5.5, 0, "#38bdf8", state.time, 0.9);
         drawWaveSegment(ctx, xPhase + 16, yTop, xBS2, yTop, 5.5, state.phi, "#38bdf8", state.time, 0.9);
-        // Lower arm
         drawWaveSegment(ctx, xBS1, yBot, xBS2, yBot, 5.5, 0, "#f59e0b", state.time, 0.9);
         drawWaveSegment(ctx, xBS2, yBot, xBS2, yTop, 5.5, 0, "#f59e0b", state.time, 0.9);
-        // Outputs scaled by amplitude
         drawWaveSegment(ctx, xBS2, yTop, xDet - 18, yTop, 7 * Math.sqrt(p1), 0, "#10b981", state.time, 0.2 + 0.8 * p1);
         drawWaveSegment(ctx, xBS2, yTop, xBS2, yDet2 - 18, 7 * Math.sqrt(p2), 0, "#f59e0b", state.time, 0.2 + 0.8 * p2);
       }
 
-      // Beamsplitters & Mirrors
       function drawBS(cx, cy, label) {
         ctx.save();
         ctx.translate(cx, cy);
@@ -418,14 +452,12 @@
         ctx.fillText(label, cx - 22, cy - 16);
       }
 
-      // Source box
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(xSrc - 26, yBot - 16, 46, 32, 6);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#f8fafc";
       ctx.font = "600 11px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -433,15 +465,13 @@
       ctx.fillStyle = "#94a3b8";
       ctx.fillText("|↑⟩", xSrc - 3, yBot + 32);
 
-      // Phase shifter on upper arm
       const xPhase = (xBS1 + xBS2) * 0.5;
       ctx.fillStyle = "rgba(167, 139, 250, 0.22)";
       ctx.strokeStyle = "#a78bfa";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.roundRect(xPhase - 18, yTop - 16, 36, 32, 6);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#e9d5ff";
       ctx.font = "700 13px system-ui, sans-serif";
       ctx.fillText("φ", xPhase, yTop + 5);
@@ -454,7 +484,6 @@
       drawMirror(xBS2, yBot, "M₂");
       drawBS(xBS2, yTop, "BS₂");
 
-      // Detectors
       function drawDetector(cx, cy, label, prob, flash, color) {
         ctx.save();
         ctx.fillStyle = flash > 0 ? color : "#1e293b";
@@ -462,8 +491,7 @@
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(cx - 22, cy - 17, 44, 34, 7);
-        ctx.fill();
-        ctx.stroke();
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = flash > 0 ? "#0b1120" : "#f8fafc";
         ctx.font = "700 13px system-ui, sans-serif";
         ctx.textAlign = "center";
@@ -477,7 +505,6 @@
       drawDetector(xDet, yTop, "D₁", p1, state.flashD1, "#10b981");
       drawDetector(xBS2, yDet2, "D₂", p2, state.flashD2, "#f59e0b");
 
-      // Moving photons
       for (const ph of state.photons) {
         let px = xSrc, py = yBot;
         const s = ph.s;
@@ -487,80 +514,51 @@
           py = yBot;
         } else if (s < 0.72) {
           const u = (s - 0.25) / 0.47;
-          // Draw superposition on BOTH arms!
-          const points = [];
-          if (u < 0.42) {
-            const v = u / 0.42;
-            points.push({ x: xBS1, y: yBot + (yTop - yBot) * v, c: "#38bdf8" });
-            points.push({ x: xBS1 + (xBS2 - xBS1) * v, y: yBot, c: "#f59e0b" });
-          } else {
-            const v = (u - 0.42) / 0.58;
-            points.push({ x: xBS1 + (xBS2 - xBS1) * v, y: yTop, c: "#38bdf8" });
-            points.push({ x: xBS2, y: yBot + (yTop - yBot) * v, c: "#f59e0b" });
-          }
-          for (const pt of points) {
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-            ctx.fillStyle = pt.c;
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-            ctx.fillStyle = pt.c + "44";
-            ctx.fill();
+          const pts = u < 0.42
+            ? [
+                { x: xBS1, y: yBot + (yTop - yBot) * (u / 0.42), c: "#38bdf8" },
+                { x: xBS1 + (xBS2 - xBS1) * (u / 0.42), y: yBot, c: "#f59e0b" },
+              ]
+            : [
+                { x: xBS1 + (xBS2 - xBS1) * ((u - 0.42) / 0.58), y: yTop, c: "#38bdf8" },
+                { x: xBS2, y: yBot + (yTop - yBot) * ((u - 0.42) / 0.58), c: "#f59e0b" },
+              ];
+          for (const pt of pts) {
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fillStyle = pt.c; ctx.fill();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); ctx.fillStyle = pt.c + "44"; ctx.fill();
           }
           continue;
         } else {
           const u = (s - 0.72) / 0.28;
           if (ph.target === 1) {
-            px = xBS2 + (xDet - 18 - xBS2) * u;
-            py = yTop;
+            px = xBS2 + (xDet - 18 - xBS2) * u; py = yTop;
           } else {
-            px = xBS2;
-            py = yTop + (yDet2 - 18 - yTop) * u;
+            px = xBS2; py = yTop + (yDet2 - 18 - yTop) * u;
           }
         }
-        ctx.beginPath();
-        ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#f8fafc";
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px, py, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#f8fafc"; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = "rgba(56, 189, 248, 0.35)"; ctx.fill();
       }
     }
 
     function projectBloch(x, y, z, cx, cy, R) {
-      // Rotate around Z (camYaw), then X (camPitch)
-      const cyw = Math.cos(state.camYaw);
-      const syw = Math.sin(state.camYaw);
-      const cpi = Math.cos(state.camPitch);
-      const spi = Math.sin(state.camPitch);
-
+      const cyw = Math.cos(state.camYaw), syw = Math.sin(state.camYaw);
+      const cpi = Math.cos(state.camPitch), spi = Math.sin(state.camPitch);
       const x1 = x * cyw - y * syw;
       const y1 = x * syw + y * cyw;
-      const z1 = z;
-
-      const y2 = y1 * cpi - z1 * spi;
-      const z2 = y1 * spi + z1 * cpi;
-
-      return {
-        sx: cx + x1 * R,
-        sy: cy - z2 * R,
-        depth: y2,
-      };
+      const y2 = y1 * cpi - z * spi;
+      const z2 = y1 * spi + z * cpi;
+      return { sx: cx + x1 * R, sy: cy - z2 * R, depth: y2 };
     }
 
     function drawBloch() {
-      const { w, h } = syncCanvasSize(blochCanvas, 460, 440);
+      const { w, h } = syncCanvasSize(blochCanvas, 460, 420);
       const ctx = blochCtx;
       ctx.clearRect(0, 0, w, h);
 
-      const cx = w * 0.5;
-      const cy = h * 0.52;
+      const cx = w * 0.5, cy = h * 0.52;
       const R = Math.min(w, h) * 0.35;
 
-      // Sphere shading
       const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
       grad.addColorStop(0, "rgba(56, 189, 248, 0.12)");
       grad.addColorStop(1, "rgba(15, 23, 42, 0.45)");
@@ -572,16 +570,15 @@
       ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Equator and meridians
-      function drawCircle3D(fn, strokeStyle, dash = []) {
+      function drawArc3D(t0, t1, steps, fn, color, width = 2, dash = []) {
         ctx.save();
-        ctx.strokeStyle = strokeStyle;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
         ctx.setLineDash(dash);
-        ctx.lineWidth = 1;
         ctx.beginPath();
-        for (let i = 0; i <= 72; i++) {
-          const a = (i / 72) * Math.PI * 2;
-          const [vx, vy, vz] = fn(a);
+        for (let i = 0; i <= steps; i++) {
+          const t = t0 + (t1 - t0) * (i / steps);
+          const [vx, vy, vz] = fn(t);
           const p = projectBloch(vx, vy, vz, cx, cy, R);
           if (i === 0) ctx.moveTo(p.sx, p.sy);
           else ctx.lineTo(p.sx, p.sy);
@@ -590,11 +587,11 @@
         ctx.restore();
       }
 
-      drawCircle3D(a => [Math.cos(a), Math.sin(a), 0], "rgba(148, 163, 184, 0.32)");
-      drawCircle3D(a => [0, Math.cos(a), Math.sin(a)], "rgba(148, 163, 184, 0.16)", [3, 4]);
-      drawCircle3D(a => [Math.cos(a), 0, Math.sin(a)], "rgba(148, 163, 184, 0.16)", [3, 4]);
+      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), Math.sin(a), 0], "rgba(148, 163, 184, 0.3)", 1);
+      drawArc3D(0, Math.PI * 2, 72, a => [0, Math.cos(a), Math.sin(a)], "rgba(148, 163, 184, 0.15)", 1, [3, 4]);
+      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), 0, Math.sin(a)], "rgba(148, 163, 184, 0.15)", 1, [3, 4]);
 
-      // Axes & basis labels
+      const o = projectBloch(0, 0, 0, cx, cy, R);
       const axes = [
         { v: [0, 0, 1.18], lbl: "|↑⟩ (D₁)", c: "#10b981" },
         { v: [0, 0, -1.18], lbl: "|↓⟩ (D₂)", c: "#f59e0b" },
@@ -603,73 +600,103 @@
         { v: [0, 1.18, 0], lbl: "|+i⟩", c: "#94a3b8" },
         { v: [0, -1.18, 0], lbl: "|−i⟩", c: "#94a3b8" },
       ];
-      const o = projectBloch(0, 0, 0, cx, cy, R);
       ctx.font = "600 12px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (const ax of axes) {
         const p = projectBloch(ax.v[0] * 0.85, ax.v[1] * 0.85, ax.v[2] * 0.85, cx, cy, R);
         const pl = projectBloch(ax.v[0], ax.v[1], ax.v[2], cx, cy, R);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(o.sx, o.sy);
-        ctx.lineTo(p.sx, p.sy);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
         ctx.fillStyle = ax.c;
         ctx.fillText(ax.lbl, pl.sx, pl.sy);
       }
 
-      // Intermediate state after phase shifter (on equator)
-      const intVec = [0, Math.cos(state.phi), 0];
-      // Show rotation arc from |+i⟩ (0,1,0) along equator by phi: (-sin phi, cos phi, 0)
-      const eqVec = [-Math.sin(state.phi), Math.cos(state.phi), 0];
-      const pEq = projectBloch(eqVec[0], eqVec[1], eqVec[2], cx, cy, R);
-      ctx.strokeStyle = "rgba(167, 139, 250, 0.6)";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(o.sx, o.sy);
-      ctx.lineTo(pEq.sx, pEq.sy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(pEq.sx, pEq.sy, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#a78bfa";
-      ctx.fill();
+      // 3-step great-circle rotation trail on Bloch sphere
+      // 1) BS1: (0,0,1) -> (0,1,0)
+      drawArc3D(0, Math.PI / 2, 24, t => [0, Math.sin(t), Math.cos(t)], "rgba(245, 158, 11, 0.8)", 2.2);
+      // 2) Phase phi on equator: (0,1,0) -> (-sin phi, cos phi, 0)
+      if (state.phi > 0.01) {
+        drawArc3D(0, state.phi, 36, t => [-Math.sin(t), Math.cos(t), 0], "rgba(167, 139, 250, 0.85)", 2.4);
+      }
+      // 3) BS2: (-sin phi, cos phi, 0) -> (-sin phi, 0, cos phi)
+      drawArc3D(0, Math.PI / 2, 24, t => [-Math.sin(state.phi), Math.cos(state.phi) * Math.cos(t), Math.cos(state.phi) * Math.sin(t)], "rgba(56, 189, 248, 0.85)", 2.2);
 
-      // Final state Bloch vector (0, sin phi, cos phi)
-      const rx = 0;
-      const ry = Math.sin(state.phi);
-      const rz = Math.cos(state.phi);
+      // Intermediate point after phi on equator
+      const pEq = projectBloch(-Math.sin(state.phi), Math.cos(state.phi), 0, cx, cy, R);
+      ctx.beginPath(); ctx.arc(pEq.sx, pEq.sy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#a78bfa"; ctx.fill();
+
+      // Final state Bloch vector r = (-sin phi, 0, cos phi)
+      const rx = -Math.sin(state.phi), ry = 0, rz = Math.cos(state.phi);
       const pEnd = projectBloch(rx, ry, rz, cx, cy, R);
-
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(o.sx, o.sy);
-      ctx.lineTo(pEnd.sx, pEnd.sy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(pEnd.sx, pEnd.sy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pEnd.sx, pEnd.sy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8"; ctx.fill();
+      ctx.strokeStyle = "#0b1120"; ctx.lineWidth = 1.5; ctx.stroke();
 
-      // Arrowhead dot
-      ctx.beginPath();
-      ctx.arc(pEnd.sx, pEnd.sy, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.fill();
-      ctx.strokeStyle = "#0b1120";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Projection dashed line to z-axis
+      // Projection dashed line onto z-axis
       const pZ = projectBloch(0, 0, rz, cx, cy, R);
       ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
       ctx.lineWidth = 1.3;
       ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(pEnd.sx, pEnd.sy);
-      ctx.lineTo(pZ.sx, pZ.sy);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pEnd.sx, pEnd.sy); ctx.lineTo(pZ.sx, pZ.sy); ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    function drawBarComparison() {
+      const { w, h } = syncCanvasSize(barCanvas, 760, 105);
+      const ctx = barCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      const p1 = Math.cos(state.phi / 2) ** 2;
+      const p2 = Math.sin(state.phi / 2) ** 2;
+      const tot = state.clicksD1 + state.clicksD2;
+      const e1 = tot > 0 ? state.clicksD1 / tot : 0;
+      const e2 = tot > 0 ? state.clicksD2 / tot : 0;
+
+      const padL = 95, padR = 65;
+      const bw = w - padL - padR;
+
+      function drawRow(y, label, theo, emp, color) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(label, padL - 12, y + 12);
+
+        // Background track
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath(); ctx.roundRect(padL, y, bw, 16, 5); ctx.fill();
+
+        // Empirical fill bar
+        if (tot > 0) {
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.roundRect(padL, y, Math.max(0, emp * bw), 16, 5); ctx.fill();
+        }
+
+        // Theory vertical marker
+        const tx = padL + theo * bw;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tx, y - 3); ctx.lineTo(tx, y + 19); ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        const empStr = tot > 0 ? `${(emp * 100).toFixed(1)}%` : "–";
+        ctx.fillText(empStr, padL + bw + 8, y + 12);
+      }
+
+      drawRow(22, "Detektor D₁", p1, e1, "#10b981");
+      drawRow(56, "Detektor D₂", p2, e2, "#f59e0b");
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Weiße Markierung = Theoriewert cos²/sin² · Gefüllter Balken = gemessene Einzelphoton-Häufigkeit", w / 2, h - 6);
     }
 
     let lastTs = performance.now();
@@ -678,16 +705,17 @@
       lastTs = ts;
 
       if (!state.paused) {
-        state.time += dt;
+        const sdt = dt * state.speed;
+        state.time += sdt;
         if (state.mode === "photon" && state.autoPhoton) {
-          state.autoAccum += dt;
+          state.autoAccum += sdt;
           if (state.autoAccum >= 0.42) {
             state.autoAccum = 0;
             spawnPhoton();
           }
         }
         for (let i = state.photons.length - 1; i >= 0; i--) {
-          state.photons[i].s += dt * 0.65;
+          state.photons[i].s += sdt * 0.65;
           if (state.photons[i].s >= 1) {
             const tgt = state.photons[i].target;
             if (tgt === 1) {
@@ -707,6 +735,7 @@
 
       drawMZI();
       drawBloch();
+      drawBarComparison();
       requestAnimationFrame(tick);
     }
 

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>08 · Harmonischer Oszillator &amp; Kohärente Zustände</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Harmonischer Oszillator, Kohärente Zustände &amp; Korrespondenz</h1>
+          <p class="subtitle">Eigenzustände |n⟩ mit Tunnelausläufern vs. formstabile Glauber-Wellenpakete |α⟩</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 4.6, 4.7</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="card">
+          <div class="card-title">
+            <span>Parabelpotential V(x) = ½ mω² x² &amp; Wellenfunktion</span>
+            <span id="ho-mode-tag" style="font-size:0.78rem;color:var(--cyan);">Eigenzustand |n = 0⟩ (Nullpunktsenergie)</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="hoCanvas" width="760" height="310"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|² (Dichte)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Im ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Klassische Verteilung P_cl(x) / Umkehrpunkte</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="sub-title">Fock-Verteilung P(n) &amp; Phasenraum (⟨x⟩, ⟨p⟩)</span>
+            <span id="sub-tag" style="font-size:0.78rem;color:var(--emerald);">Stationärer Eigenzustand</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="subCanvas" width="760" height="175"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Zustands-Modus</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="mode-eigen">Eigenzustand |n⟩</button>
+            <button class="btn" type="button" id="mode-coh">Kohärenter Zustand |α⟩</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="ctrl-eigen">
+          <div class="control-label">
+            <span>Quantenzahl n (0 … 15)</span>
+            <span class="control-val" id="val-n">n = 0</span>
+          </div>
+          <input id="sl-n" type="range" min="0" max="15" step="1" value="0">
+          <div class="btn-row">
+            <button class="btn active" type="button" data-n="0">Grundzustand |0⟩</button>
+            <button class="btn" type="button" data-n="1">|1⟩</button>
+            <button class="btn" type="button" data-n="3">|3⟩</button>
+            <button class="btn emerald" type="button" data-n="10">Korrespondenz |10⟩</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-pcl">Klassisch P_cl(x) einblenden</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="ctrl-coh" style="display:none;">
+          <div class="control-label">
+            <span>Anfangsauslenkung x_shift / a_ho</span>
+            <span class="control-val" id="val-shift">2.20 a_ho</span>
+          </div>
+          <input id="sl-shift" type="range" min="0" max="3.60" step="0.05" value="2.20">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Kurven &amp; volle Zeitkontrolle</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-prob">|ψ|²</button>
+            <button class="btn active" type="button" id="tog-re">Re ψ</button>
+            <button class="btn" type="button" id="tog-im">Im ψ</button>
+          </div>
+          <div class="control-label">
+            <span>Zeit t / T (T = 2π/ω, zieht = Auto-Pause)</span>
+            <span class="control-val" id="val-t">0.00 T</span>
+          </div>
+          <input id="sl-t" type="range" min="0" max="1" step="0.005" value="0">
+          <div class="control-label">
+            <span>Geschwindigkeit</span>
+            <span class="control-val" id="val-speed">0.6×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.1" max="3.0" step="0.1" value="0.6">
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-back">−Δt</button>
+            <button class="btn" type="button" id="btn-fwd">+Δt</button>
+            <button class="btn" type="button" id="btn-reset">t = 0</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Physikalische Kenngrößen</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">⟨E⟩ / (ℏω)</div>
+              <div class="metric-val cyan" id="m-e">0.50</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Umkehrpunkt x_u / a_ho</div>
+              <div class="metric-val amber" id="m-xu">±1.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-extra">Tunnel-Wkt. P(|x| &gt; x_u)</div>
+              <div class="metric-val rose" id="m-extra">15.7 %</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Schwerpunkt ⟨x⟩(t)</div>
+              <div class="metric-val emerald" id="m-x">0.00 a_ho</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <strong>Korrespondenz vs. Glauber-Zustand:</strong><br>
+          Bei großem <strong>n</strong> türmt sich |φ_n(x)|² an den Umkehrpunkten auf und mittelt gegen P_cl(x). Im Modus <strong>Kohärenter Zustand</strong> bleibt die Gauß-Glocke formstabil und schwingt exakt klassisch mit Periode T!
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const hoCanvas = document.getElementById("hoCanvas");
+    const subCanvas = document.getElementById("subCanvas");
+
+    const state = {
+      mode: "eigen", // "eigen" | "coh"
+      n: 0,
+      shift: 2.2,
+      tFrac: 0,
+      speed: 0.6,
+      playing: true,
+      showPcl: true,
+      showProb: true,
+      showRe: true,
+      showIm: false,
+    };
+
+    const slN = document.getElementById("sl-n");
+    const slShift = document.getElementById("sl-shift");
+    const slT = document.getElementById("sl-t");
+    const slSpeed = document.getElementById("sl-speed");
+    const btnPlay = document.getElementById("btn-play");
+
+    // Precompute factorials up to 25
+    const fact = [1];
+    for (let i = 1; i <= 25; i++) fact.push(fact[i - 1] * i);
+
+    function hoEigenVal(n, xi) {
+      // Normalized phi_n(xi) in units a_ho = 1
+      let h0 = 1, h1 = 2 * xi, hn = n === 0 ? h0 : h1;
+      if (n >= 2) {
+        for (let k = 1; k < n; k++) {
+          hn = 2 * xi * h1 - 2 * k * h0;
+          h0 = h1;
+          h1 = hn;
+        }
+      }
+      // Compute norm carefully for n up to 15 via log-space or double
+      const norm = 1 / Math.sqrt(Math.pow(2, n) * fact[n] * Math.sqrt(Math.PI));
+      return norm * hn * Math.exp(-0.5 * xi * xi);
+    }
+
+    function calcTunnelProb(n) {
+      const xu = Math.sqrt(2 * n + 1);
+      // Integrate |phi_n|^2 on [-xu, xu] via midpoint rule, then 1 - inside
+      const M = 400;
+      const dx = (2 * xu) / M;
+      let inside = 0;
+      for (let i = 0; i < M; i++) {
+        const x = -xu + (i + 0.5) * dx;
+        const v = hoEigenVal(n, x);
+        inside += v * v * dx;
+      }
+      return Math.max(0, 1 - inside);
+    }
+
+    function updateMetrics() {
+      document.getElementById("val-n").textContent = "n = " + state.n;
+      document.getElementById("val-shift").textContent = state.shift.toFixed(2) + " a_ho";
+      document.getElementById("val-t").textContent = state.tFrac.toFixed(2) + " T";
+      document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
+
+      const wt = 2 * Math.PI * state.tFrac;
+      if (state.mode === "eigen") {
+        const En = state.n + 0.5;
+        const xu = Math.sqrt(2 * state.n + 1);
+        const ptun = calcTunnelProb(state.n);
+        document.getElementById("m-e").textContent = En.toFixed(2);
+        document.getElementById("m-xu").textContent = "±" + xu.toFixed(2);
+        document.getElementById("lbl-extra").textContent = "Tunnel-Wkt. P(|x| > x_u)";
+        document.getElementById("m-extra").textContent = (ptun * 100).toFixed(1) + " %";
+        document.getElementById("m-x").textContent = "0.00 a_ho";
+        document.getElementById("ho-mode-tag").textContent = `Eigenzustand |n = ${state.n}⟩ (stationär)`;
+        document.getElementById("sub-title").textContent = "Klassische vs. quantenmechanische Verteilung & Energie";
+        document.getElementById("sub-tag").textContent = `E_${state.n} = ${(state.n + 0.5).toFixed(1)} ℏω`;
+      } else {
+        const nBar = 0.5 * state.shift * state.shift;
+        const xMean = state.shift * Math.cos(wt);
+        document.getElementById("m-e").textContent = (nBar + 0.5).toFixed(2);
+        document.getElementById("m-xu").textContent = "±" + state.shift.toFixed(2);
+        document.getElementById("lbl-extra").textContent = "Mittlere Besetzung ⟨n⟩";
+        document.getElementById("m-extra").textContent = nBar.toFixed(2);
+        document.getElementById("m-x").textContent = (xMean >= 0 ? "+" : "") + xMean.toFixed(2) + " a_ho";
+        document.getElementById("ho-mode-tag").textContent = `Kohärenter Zustand |α = ${(state.shift / Math.SQRT2).toFixed(2)}⟩`;
+        document.getElementById("sub-title").textContent = "Poisson-Fock-Verteilung P(n) & Phasenraum (⟨x⟩, ⟨p⟩)";
+        document.getElementById("sub-tag").textContent = "Formstabil & nicht zerfließend";
+      }
+    }
+
+    function setPlaying(p) {
+      state.playing = p;
+      btnPlay.textContent = p ? "Pause" : "Abspielen";
+    }
+
+    document.getElementById("mode-eigen").addEventListener("click", () => {
+      state.mode = "eigen";
+      document.getElementById("mode-eigen").classList.add("active");
+      document.getElementById("mode-coh").classList.remove("active");
+      document.getElementById("ctrl-eigen").style.display = "flex";
+      document.getElementById("ctrl-coh").style.display = "none";
+      updateMetrics();
+    });
+    document.getElementById("mode-coh").addEventListener("click", () => {
+      state.mode = "coh";
+      document.getElementById("mode-coh").classList.add("active");
+      document.getElementById("mode-eigen").classList.remove("active");
+      document.getElementById("ctrl-coh").style.display = "flex";
+      document.getElementById("ctrl-eigen").style.display = "none";
+      updateMetrics();
+    });
+
+    slN.addEventListener("input", () => {
+      state.n = parseInt(slN.value, 10);
+      document.querySelectorAll("[data-n]").forEach(b => b.classList.toggle("active", parseInt(b.dataset.n, 10) === state.n));
+      updateMetrics();
+    });
+    document.querySelectorAll("[data-n]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.n = parseInt(b.dataset.n, 10);
+        slN.value = String(state.n);
+        document.querySelectorAll("[data-n]").forEach(btn => btn.classList.toggle("active", btn === b));
+        updateMetrics();
+      });
+    });
+
+    slShift.addEventListener("input", () => { state.shift = parseFloat(slShift.value); updateMetrics(); });
+    slT.addEventListener("input", () => {
+      setPlaying(false);
+      state.tFrac = parseFloat(slT.value);
+      updateMetrics();
+    });
+    slSpeed.addEventListener("input", () => { state.speed = parseFloat(slSpeed.value); updateMetrics(); });
+
+    btnPlay.addEventListener("click", () => setPlaying(!state.playing));
+    document.getElementById("btn-back").addEventListener("click", () => {
+      setPlaying(false);
+      state.tFrac = (state.tFrac - 0.02 + 1) % 1;
+      slT.value = state.tFrac.toFixed(3);
+      updateMetrics();
+    });
+    document.getElementById("btn-fwd").addEventListener("click", () => {
+      setPlaying(false);
+      state.tFrac = (state.tFrac + 0.02) % 1;
+      slT.value = state.tFrac.toFixed(3);
+      updateMetrics();
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.tFrac = 0; slT.value = "0"; updateMetrics();
+    });
+
+    function bindTog(id, prop) {
+      document.getElementById(id).addEventListener("click", e => {
+        state[prop] = !state[prop];
+        e.target.classList.toggle("active", state[prop]);
+      });
+    }
+    bindTog("tog-pcl", "showPcl");
+    bindTog("tog-prob", "showProb");
+    bindTog("tog-re", "showRe");
+    bindTog("tog-im", "showIm");
+
+    function syncCanvasSize(canvas, aspectW, aspectH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.round(w * (aspectH / aspectW));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function drawHO() {
+      const { w, h, ctx } = syncCanvasSize(hoCanvas, 760, 310);
+      ctx.clearRect(0, 0, w, h);
+
+      const xMaxView = 7.0; // [-7, +7] a_ho
+      const padL = 42, padR = 18, padT = 20, padB = 28;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const eMaxView = 18.0; // V = 0.5 x^2
+      const toX = x => padL + ((x + xMaxView) / (2 * xMaxView)) * pw;
+      const toY = E => padT + ph - (E / eMaxView) * ph;
+
+      // Parabola V(x) = 0.5 x^2
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const x = -xMaxView + (i / 200) * (2 * xMaxView);
+        const V = 0.5 * x * x;
+        const px = toX(x), py = toY(V);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const wt = 2 * Math.PI * state.tFrac;
+      const Elevel = state.mode === "eigen" ? state.n + 0.5 : 0.5 * state.shift * state.shift + 0.5;
+      const yBase = toY(Elevel);
+
+      // Energy level baseline
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(padL + pw, yBase); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Turning points
+      const xu = state.mode === "eigen" ? Math.sqrt(2 * state.n + 1) : state.shift;
+      for (const sx of [-xu, xu]) {
+        const px = toX(sx);
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(px, yBase); ctx.lineTo(px, toY(0)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px, yBase, 4, 0, Math.PI * 2);
+        ctx.fillStyle = "#f59e0b"; ctx.fill();
+      }
+
+      // Classical P_cl(x) overlay in eigenmode
+      const probScale = ph * 0.48;
+      const wfScale = ph * 0.24;
+      if (state.mode === "eigen" && state.showPcl) {
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+        ctx.lineWidth = 1.7;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 260; i++) {
+          const x = -xu * 0.992 + (i / 260) * (2 * xu * 0.992);
+          const pcl = Math.min(1.6, 1 / (Math.PI * Math.sqrt(Math.max(1e-4, xu * xu - x * x))));
+          const px = toX(x), py = Math.max(padT, yBase - pcl * probScale);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Wavefunction evaluation
+      const N = 320;
+      const ptsProb = [], ptsRe = [], ptsIm = [];
+      for (let i = 0; i <= N; i++) {
+        const x = -xMaxView + (i / N) * (2 * xMaxView);
+        let re = 0, im = 0, prob = 0;
+        if (state.mode === "eigen") {
+          const spatial = hoEigenVal(state.n, x);
+          const ph = -(state.n + 0.5) * wt;
+          re = spatial * Math.cos(ph);
+          im = spatial * Math.sin(ph);
+          prob = spatial * spatial;
+        } else {
+          // Exact coherent state Psi_alpha(x, t)
+          const xc = state.shift * Math.cos(wt);
+          const pc = -state.shift * Math.sin(wt); // p / (hbar/a_ho)
+          const env = Math.pow(1 / Math.PI, 0.25) * Math.exp(-0.5 * (x - xc) * (x - xc));
+          const ph = pc * x - 0.5 * wt + 0.25 * state.shift * state.shift * Math.sin(2 * wt);
+          re = env * Math.cos(ph);
+          im = env * Math.sin(ph);
+          prob = env * env;
+        }
+        ptsProb.push([toX(x), Math.max(padT, yBase - prob * probScale)]);
+        ptsRe.push([toX(x), yBase - re * wfScale]);
+        ptsIm.push([toX(x), yBase - im * wfScale]);
+      }
+
+      if (state.showProb) {
+        ctx.beginPath(); ctx.moveTo(toX(-xMaxView), yBase);
+        for (const [px, py] of ptsProb) ctx.lineTo(px, py);
+        ctx.lineTo(toX(xMaxView), yBase); ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.20)"; ctx.fill();
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath();
+        ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+      if (state.showIm) {
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.8)"; ctx.lineWidth = 1.4; ctx.beginPath();
+        ptsIm.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+      if (state.showRe) {
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1.8; ctx.beginPath();
+        ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
+      for (const gx of [-6, -4, -2, 0, 2, 4, 6]) ctx.fillText(String(gx), toX(gx), h - 8);
+      ctx.fillText("x / a_ho", padL + pw - 22, h - 8);
+      ctx.textAlign = "left";
+      ctx.fillText(`E = ${Elevel.toFixed(1)} ℏω`, padL + 4, Math.max(padT + 10, yBase - 6));
+    }
+
+    function drawSubPanel() {
+      const { w, h, ctx } = syncCanvasSize(subCanvas, 760, 175);
+      ctx.clearRect(0, 0, w, h);
+
+      // Left 62%: Fock population P(n) bar chart; Right 34%: Phase space (x, p)
+      const splitX = w * 0.62;
+      const padL = 40, padT = 18, padB = 26;
+      const bw = splitX - padL - 20, bh = h - padT - padB;
+      const nMax = 15;
+      const nBar = 0.5 * state.shift * state.shift;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.beginPath(); ctx.moveTo(padL, padT + bh); ctx.lineTo(padL + bw, padT + bh); ctx.stroke();
+
+      // Calculate P(n)
+      const probs = [];
+      let pMax = 0.25;
+      for (let k = 0; k <= nMax; k++) {
+        let p = 0;
+        if (state.mode === "eigen") {
+          p = k === state.n ? 1 : 0;
+          pMax = 1.0;
+        } else {
+          p = Math.exp(-nBar) * (Math.pow(nBar, k) / fact[k]);
+          if (p > pMax) pMax = p;
+        }
+        probs.push(p);
+      }
+
+      const colW = bw / (nMax + 1);
+      for (let k = 0; k <= nMax; k++) {
+        const px = padL + k * colW + 2;
+        const barH = (probs[k] / (pMax * 1.1)) * bh;
+        ctx.fillStyle = state.mode === "eigen" ? (k === state.n ? "#38bdf8" : "#1e293b") : "#10b981";
+        if (barH > 0.5) ctx.fillRect(px, padT + bh - barH, Math.max(2, colW - 4), barH);
+        if (k % 2 === 0 || k === state.n) {
+          ctx.fillStyle = "#94a3b8"; ctx.font = "9.5px ui-monospace, monospace"; ctx.textAlign = "center";
+          ctx.fillText(String(k), px + (colW - 4) / 2, h - 8);
+        }
+      }
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("Besetzung P(n) über Quantenzahl n", padL, 12);
+
+      // Right pane: Phase space (<x>, <p>)
+      const cx = splitX + (w - splitX) * 0.5, cy = h * 0.52;
+      const R = Math.min(w - splitX, h) * 0.34;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy);
+      ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10);
+      ctx.stroke();
+
+      const wt = 2 * Math.PI * state.tFrac;
+      const rAmp = state.mode === "eigen" ? 0 : (state.shift / 3.6) * R;
+      if (rAmp > 1) {
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.5)"; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.arc(cx, cy, rAmp, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const px = cx + rAmp * Math.cos(wt);
+      const py = cy + rAmp * Math.sin(wt); // p = -m w x_shift sin(wt), upward = +p -> minus sin -> +py in screen down!
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b"; ctx.fill();
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Phasenraum (⟨x⟩, ⟨p⟩)", cx, 12);
+      ctx.fillText("⟨x⟩", cx + R + 12, cy + 4);
+      ctx.fillText("⟨p⟩", cx, cy - R - 12);
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) {
+        state.tFrac = (state.tFrac + dt * 0.25 * state.speed) % 1;
+        slT.value = state.tFrac.toFixed(3);
+        updateMetrics();
+      }
+      drawHO();
+      drawSubPanel();
+      requestAnimationFrame(tick);
+    }
+
+    updateMetrics();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

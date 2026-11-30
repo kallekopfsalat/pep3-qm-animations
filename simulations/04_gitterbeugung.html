@@ -13,7 +13,7 @@
         <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
         <div class="title-group">
           <h1>Materiewellen-Beugung am Transmissionsgitter</h1>
-          <p class="subtitle">Fourier-Synthese an z = 0⁺, Talbot-Selbstabbildung im Nahfeld und Fernfeld-Spektrum g_n</p>
+          <p class="subtitle">Talbot-Teppich, interaktive Schnittebene z_cut, Fourier-Synthese &amp; Fernfeld-Spektrum g_n</p>
         </div>
       </div>
       <span class="chapter-badge">Kap. 2.7</span>
@@ -23,15 +23,16 @@
       <div class="canvas-area">
         <div class="card">
           <div class="card-title">
-            <span>2D-Wellenfeld hinter dem Gitter (Talbot-Teppich bei z_T = 2d² / λ_dB)</span>
+            <span>2D-Wellenfeld hinter dem Gitter (z_T = 2d² / λ_dB)</span>
             <span id="field-tag" style="font-size:0.78rem;color:var(--cyan);">|ψ(x, z)|² (Intensität)</span>
           </div>
           <div class="canvas-box">
-            <canvas id="fieldCanvas" width="760" height="280"></canvas>
+            <canvas id="fieldCanvas" width="760" height="285"></canvas>
           </div>
           <div class="legend">
             <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Wellenintensität / Amplitude</span>
-            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Talbot-Ebene z = z_T (Selbstabbildung)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Talbot-Ebene z_T</span>
+            <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Schnittebene z_cut</span>
             <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Gitterstege bei z = 0</span>
           </div>
         </div>
@@ -39,7 +40,7 @@
         <div class="dual-canvas-row">
           <div class="card">
             <div class="card-title">
-              <span>Fourier-Synthese an z = 0⁺ (N_max = 10)</span>
+              <span>Querschnitt |ψ(x, z_cut)|² bei <span id="cut-title" style="color:var(--rose);">z = 0⁺</span></span>
             </div>
             <div class="canvas-box">
               <canvas id="fourierCanvas" width="440" height="220"></canvas>
@@ -59,11 +60,29 @@
 
       <aside class="controls-panel card">
         <div class="control-group">
-          <div class="control-label"><span>Darstellung des 2D-Feldes</span></div>
+          <div class="control-label"><span>Darstellung &amp; Geschwindigkeit</span></div>
           <div class="btn-row">
             <button class="btn active" type="button" id="btn-prob">|ψ(x, z)|²</button>
-            <button class="btn" type="button" id="btn-re">Re ψ(x, z, t) (animiert)</button>
+            <button class="btn" type="button" id="btn-re">Re ψ(x, z, t)</button>
             <button class="btn" type="button" id="btn-pause">Pause</button>
+          </div>
+          <div class="control-label">
+            <span>Geschwindigkeit (bei Re ψ)</span>
+            <span class="control-val" id="val-speed">1.0×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Schnittebene z_cut / z_T</span>
+            <span class="control-val" id="val-zcut">0.00 z_T</span>
+          </div>
+          <input id="sl-zcut" type="range" min="0" max="1.25" step="0.01" value="0">
+          <div class="btn-row">
+            <button class="btn active" type="button" data-zcut="0">z = 0⁺</button>
+            <button class="btn" type="button" data-zcut="0.5">z_T / 2 (verschoben)</button>
+            <button class="btn emerald" type="button" data-zcut="1">z_T (Selbstbild)</button>
           </div>
         </div>
 
@@ -73,16 +92,13 @@
             <span class="control-val" id="val-dl">4.00</span>
           </div>
           <input id="sl-dl" type="range" min="1.5" max="8.5" step="0.1" value="4.0">
-        </div>
-
-        <div class="control-group">
           <div class="control-label">
             <span>Spaltanteil B / d</span>
             <span class="control-val" id="val-bd">0.35</span>
           </div>
           <input id="sl-bd" type="range" min="0.10" max="0.90" step="0.01" value="0.35">
           <div class="btn-row">
-            <button class="btn amber" type="button" id="btn-bd05">Preset B/d = 0.50 (gerade n = 0)</button>
+            <button class="btn amber" type="button" id="btn-bd05">Preset B/d = 0.50</button>
             <button class="btn" type="button" id="btn-reset">Reset</button>
           </div>
         </div>
@@ -100,11 +116,11 @@
         </div>
 
         <div class="control-group">
-          <div class="control-label"><span>Physikalische Kennwerte</span></div>
+          <div class="control-label"><span>Kennwerte</span></div>
           <div class="metrics-grid">
             <div class="metric-box">
-              <div class="metric-label">Talbot-Länge z_T / d</div>
-              <div class="metric-val emerald" id="m-zt">8.00</div>
+              <div class="metric-label">Talbot-Länge z_T</div>
+              <div class="metric-val emerald" id="m-zt">8.00 d</div>
             </div>
             <div class="metric-box">
               <div class="metric-label">Propagierende Moden</div>
@@ -114,8 +130,8 @@
         </div>
 
         <div class="info-note">
-          <strong>Beugung &amp; Talbot-Effekt:</strong><br>
-          Moden mit |nG| &lt; k (also |n| &lt; d/λ_dB) laufen ins Fernfeld; höhere Moden sind <strong>evaneszent</strong> und klingen exponentiell ab. Für <strong>B/d = 0.50</strong> verschwinden alle geradzahligen Ordnungen (n = ±2, ±4, …).
+          <strong>Talbot-Selbstabbildung:</strong><br>
+          Verschiebe <strong>z_cut</strong> auf <strong>z_T</strong> (alle propagierenden Moden rephasieren mod 2π) oder auf <strong>z_T/2</strong> (ungerade Ordnungen erhalten Vorzeichen −1 → Gitter um d/2 verschoben!).
         </div>
       </aside>
     </div>
@@ -130,32 +146,50 @@
     const state = {
       dOverLambda: 4.0,
       bOverD: 0.35,
-      viewMode: "prob", // "prob" | "re"
+      zCutFrac: 0.0,
+      viewMode: "prob",
+      speed: 1.0,
       paused: false,
       time: 0,
       activeOrders: new Set(),
-      fieldDirty: true,
+      staticDirty: true,
     };
     for (let n = -10; n <= 10; n++) state.activeOrders.add(n);
 
-    // Offscreen low-res buffer for smooth fast 2D wavefield
-    const bufW = 240;
-    const bufH = 120;
+    // High-res buffer with precomputed static complex field (360 x 180)
+    const bufW = 360, bufH = 180;
+    const re0 = new Float32Array(bufW * bufH);
+    const im0 = new Float32Array(bufW * bufH);
     const offCanvas = document.createElement("canvas");
-    offCanvas.width = bufW;
-    offCanvas.height = bufH;
+    offCanvas.width = bufW; offCanvas.height = bufH;
     const offCtx = offCanvas.getContext("2d");
     const imgData = offCtx.createImageData(bufW, bufH);
 
     const chipsWrap = document.getElementById("order-chips");
     const slDL = document.getElementById("sl-dl");
     const slBD = document.getElementById("sl-bd");
+    const slZCut = document.getElementById("sl-zcut");
+    const slSpeed = document.getElementById("sl-speed");
 
     function gCoeff(n) {
       const bd = state.bOverD;
       if (n === 0) return bd;
-      const arg = n * Math.PI * bd;
-      return Math.sin(arg) / (n * Math.PI);
+      return Math.sin(n * Math.PI * bd) / (n * Math.PI);
+    }
+
+    function getModes() {
+      const k = 2 * Math.PI * state.dOverLambda;
+      const modes = [];
+      for (let n = -10; n <= 10; n++) {
+        if (!state.activeOrders.has(n)) continue;
+        const g = gCoeff(n);
+        if (Math.abs(g) < 1e-5) continue;
+        const kx = 2 * Math.PI * n;
+        const diff = k * k - kx * kx;
+        if (diff > 0) modes.push({ g, kx, kz: Math.sqrt(diff), ev: false });
+        else modes.push({ g, kx, kappa: Math.sqrt(-diff), ev: true });
+      }
+      return modes;
     }
 
     function syncChips() {
@@ -167,54 +201,58 @@
         const isEv = Math.abs(n) >= state.dOverLambda;
         chip.className = "chip" + (state.activeOrders.has(n) ? " on" : "") + (isEv ? " evanescent" : "");
         chip.textContent = (n > 0 ? "+" : "") + n;
-        chip.title = isEv ? `Ordnung ${n} (evaneszent: |nG| ≥ k)` : `Ordnung ${n} (propagierend)`;
+        chip.title = isEv ? `Ordnung ${n} (evaneszent)` : `Ordnung ${n} (propagierend)`;
         chip.addEventListener("click", () => {
           if (state.activeOrders.has(n)) state.activeOrders.delete(n);
           else state.activeOrders.add(n);
-          state.fieldDirty = true;
+          state.staticDirty = true;
           syncChips();
         });
         chipsWrap.appendChild(chip);
       }
       document.getElementById("val-dl").textContent = state.dOverLambda.toFixed(2);
       document.getElementById("val-bd").textContent = state.bOverD.toFixed(2);
-      const zt = 2 * state.dOverLambda;
-      document.getElementById("m-zt").textContent = zt.toFixed(2) + " d";
+      document.getElementById("m-zt").textContent = (2 * state.dOverLambda).toFixed(2) + " d";
       document.getElementById("m-nprop").textContent = `|n| ≤ ${maxProp}`;
     }
 
-    slDL.addEventListener("input", () => {
-      state.dOverLambda = parseFloat(slDL.value);
-      state.fieldDirty = true;
-      syncChips();
+    function updateZCutUI() {
+      document.getElementById("val-zcut").textContent = state.zCutFrac.toFixed(2) + " z_T";
+      const zAbs = state.zCutFrac * 2 * state.dOverLambda;
+      document.getElementById("cut-title").textContent =
+        state.zCutFrac === 0 ? "z = 0⁺" : `z = ${state.zCutFrac.toFixed(2)} z_T (${zAbs.toFixed(1)}d)`;
+      document.querySelectorAll("[data-zcut]").forEach(b => {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.zcut) - state.zCutFrac) < 0.015);
+      });
+    }
+
+    slDL.addEventListener("input", () => { state.dOverLambda = parseFloat(slDL.value); state.staticDirty = true; syncChips(); updateZCutUI(); });
+    slBD.addEventListener("input", () => { state.bOverD = parseFloat(slBD.value); state.staticDirty = true; syncChips(); });
+    slZCut.addEventListener("input", () => { state.zCutFrac = parseFloat(slZCut.value); updateZCutUI(); });
+    slSpeed.addEventListener("input", () => {
+      state.speed = parseFloat(slSpeed.value);
+      document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
     });
 
-    slBD.addEventListener("input", () => {
-      state.bOverD = parseFloat(slBD.value);
-      state.fieldDirty = true;
-      syncChips();
+    document.querySelectorAll("[data-zcut]").forEach(b => {
+      b.addEventListener("click", () => {
+        state.zCutFrac = parseFloat(b.dataset.zcut);
+        slZCut.value = String(state.zCutFrac);
+        updateZCutUI();
+      });
     });
 
     document.getElementById("btn-bd05").addEventListener("click", () => {
-      state.bOverD = 0.50;
-      slBD.value = "0.50";
-      state.fieldDirty = true;
-      syncChips();
+      state.bOverD = 0.50; slBD.value = "0.50"; state.staticDirty = true; syncChips();
     });
-
     document.getElementById("btn-all-on").addEventListener("click", () => {
       for (let n = -10; n <= 10; n++) state.activeOrders.add(n);
-      state.fieldDirty = true;
-      syncChips();
+      state.staticDirty = true; syncChips();
     });
-
     document.getElementById("btn-prop-only").addEventListener("click", () => {
       state.activeOrders.clear();
-      for (let n = -10; n <= 10; n++) {
-        if (Math.abs(n) < state.dOverLambda) state.activeOrders.add(n);
-      }
-      state.fieldDirty = true;
-      syncChips();
+      for (let n = -10; n <= 10; n++) if (Math.abs(n) < state.dOverLambda) state.activeOrders.add(n);
+      state.staticDirty = true; syncChips();
     });
 
     document.getElementById("btn-prob").addEventListener("click", e => {
@@ -222,30 +260,25 @@
       e.target.classList.add("active");
       document.getElementById("btn-re").classList.remove("active");
       document.getElementById("field-tag").textContent = "|ψ(x, z)|² (Intensität)";
-      state.fieldDirty = true;
+      paintBuffer();
     });
-
     document.getElementById("btn-re").addEventListener("click", e => {
       state.viewMode = "re";
       e.target.classList.add("active");
       document.getElementById("btn-prob").classList.remove("active");
       document.getElementById("field-tag").textContent = "Re ψ(x, z, t) (Wellenfronten)";
-      state.fieldDirty = true;
     });
-
     document.getElementById("btn-pause").addEventListener("click", e => {
       state.paused = !state.paused;
       e.target.textContent = state.paused ? "Fortsetzen" : "Pause";
     });
-
     document.getElementById("btn-reset").addEventListener("click", () => {
-      state.dOverLambda = 4.0;
-      state.bOverD = 0.35;
-      slDL.value = "4.0";
-      slBD.value = "0.35";
+      state.dOverLambda = 4.0; state.bOverD = 0.35; state.zCutFrac = 0; state.speed = 1.0;
+      slDL.value = "4.0"; slBD.value = "0.35"; slZCut.value = "0"; slSpeed.value = "1.0";
+      document.getElementById("val-speed").textContent = "1.0×";
       for (let n = -10; n <= 10; n++) state.activeOrders.add(n);
-      state.fieldDirty = true;
-      syncChips();
+      state.staticDirty = true;
+      syncChips(); updateZCutUI();
     });
 
     function syncCanvasSize(canvas, aspectW, aspectH) {
@@ -263,28 +296,12 @@
       return { w, h, ctx };
     }
 
-    function renderWaveFieldBuffer() {
+    function computeStaticField() {
       const dl = state.dOverLambda;
-      const k = 2 * Math.PI * dl;
-      const zMax = Math.max(8, Math.min(22, 2.4 * dl * 1.15)); // show beyond z_T
-      const xSpan = 4.0; // -2d .. +2d vertically
+      const zMax = Math.max(8, 2.55 * dl); // 1.275 z_T
+      const xSpan = 4.0;
+      const modes = getModes();
 
-      const modes = [];
-      for (let n = -10; n <= 10; n++) {
-        if (!state.activeOrders.has(n)) continue;
-        const g = gCoeff(n);
-        if (Math.abs(g) < 1e-5) continue;
-        const kx = 2 * Math.PI * n;
-        const diff = k * k - kx * kx;
-        if (diff > 0) {
-          modes.push({ g, kx, kz: Math.sqrt(diff), ev: false });
-        } else {
-          modes.push({ g, kx, kappa: Math.sqrt(-diff), ev: true });
-        }
-      }
-
-      const data = imgData.data;
-      const omegaT = state.time * 4.5;
       for (let iy = 0; iy < bufH; iy++) {
         const x = ((iy / (bufH - 1)) - 0.5) * xSpan;
         for (let ix = 0; ix < bufW; ix++) {
@@ -293,157 +310,172 @@
           for (let m = 0; m < modes.length; m++) {
             const md = modes[m];
             if (!md.ev) {
-              const ph = md.kx * x + md.kz * z - omegaT;
+              const ph = md.kx * x + md.kz * z;
               re += md.g * Math.cos(ph);
               im += md.g * Math.sin(ph);
             } else {
               const dec = Math.exp(-md.kappa * z);
               if (dec > 1e-4) {
-                const ph = md.kx * x - omegaT;
+                const ph = md.kx * x;
                 re += md.g * dec * Math.cos(ph);
                 im += md.g * dec * Math.sin(ph);
               }
             }
           }
-          const idx = (iy * bufW + ix) * 4;
-          if (state.viewMode === "prob") {
-            const val = Math.min(1, (re * re + im * im) * 1.35);
-            const s = Math.pow(val, 0.72);
-            data[idx] = Math.round(10 + s * 46);
-            data[idx + 1] = Math.round(16 + s * 175);
-            data[idx + 2] = Math.round(35 + s * 218);
-            data[idx + 3] = 255;
-          } else {
-            const v = Math.max(-1, Math.min(1, re * 1.4));
-            if (v >= 0) {
-              data[idx] = Math.round(12 + v * 44);
-              data[idx + 1] = Math.round(24 + v * 170);
-              data[idx + 2] = Math.round(45 + v * 208);
-            } else {
-              const u = -v;
-              data[idx] = Math.round(15 + u * 220);
-              data[idx + 1] = Math.round(20 + u * 65);
-              data[idx + 2] = Math.round(35 + u * 45);
-            }
-            data[idx + 3] = 255;
-          }
+          const idx = iy * bufW + ix;
+          re0[idx] = re;
+          im0[idx] = im;
         }
       }
+      state.staticDirty = false;
+      paintBuffer();
+    }
+
+    function paintBuffer() {
+      const data = imgData.data;
+      const c = Math.cos(state.time * 4.5);
+      const s = Math.sin(state.time * 4.5);
+      const isProb = state.viewMode === "prob";
+      const total = bufW * bufH;
+      for (let i = 0; i < total; i++) {
+        const idx = i * 4;
+        if (isProb) {
+          const val = Math.min(1, (re0[i] * re0[i] + im0[i] * im0[i]) * 1.35);
+          const q = Math.pow(val, 0.72);
+          data[idx] = Math.round(10 + q * 46);
+          data[idx + 1] = Math.round(16 + q * 175);
+          data[idx + 2] = Math.round(35 + q * 218);
+        } else {
+          const re = re0[i] * c + im0[i] * s;
+          const v = Math.max(-1, Math.min(1, re * 1.4));
+          if (v >= 0) {
+            data[idx] = Math.round(12 + v * 44);
+            data[idx + 1] = Math.round(24 + v * 170);
+            data[idx + 2] = Math.round(45 + v * 208);
+          } else {
+            const u = -v;
+            data[idx] = Math.round(15 + u * 220);
+            data[idx + 1] = Math.round(20 + u * 65);
+            data[idx + 2] = Math.round(35 + u * 45);
+          }
+        }
+        data[idx + 3] = 255;
+      }
       offCtx.putImageData(imgData, 0, 0);
-      state.fieldDirty = false;
     }
 
     function drawField() {
-      const { w, h, ctx } = syncCanvasSize(fieldCanvas, 760, 280);
+      const { w, h, ctx } = syncCanvasSize(fieldCanvas, 760, 285);
       ctx.clearRect(0, 0, w, h);
 
-      if (state.viewMode === "re" || state.fieldDirty) {
-        renderWaveFieldBuffer();
-      }
+      if (state.staticDirty) computeStaticField();
+      else if (state.viewMode === "re") paintBuffer();
 
       const padL = 34, padR = 14, padT = 18, padB = 26;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
+      const pw = w - padL - padR, ph = h - padT - padB;
 
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(offCanvas, padL, padT, pw, ph);
 
-      // Draw grating bars at z = 0 (left edge)
-      const xSpan = 4.0;
-      const bd = state.bOverD;
+      // Grating bars at z = 0
+      const xSpan = 4.0, bd = state.bOverD;
       ctx.fillStyle = "#f59e0b";
       for (let m = -2; m <= 2; m++) {
-        // Slit centered at m; bar centered at m + 0.5 of width (1 - bd)
         const yCenter = m + 0.5;
-        const y0 = yCenter - 0.5 * (1 - bd);
-        const y1 = yCenter + 0.5 * (1 - bd);
+        const y0 = yCenter - 0.5 * (1 - bd), y1 = yCenter + 0.5 * (1 - bd);
         const py0 = padT + ((Math.max(-2, y0) + 2) / xSpan) * ph;
         const py1 = padT + ((Math.min(2, y1) + 2) / xSpan) * ph;
-        if (py1 > py0) {
-          ctx.fillRect(padL - 4, py0, 7, py1 - py0);
-        }
+        if (py1 > py0) ctx.fillRect(padL - 4, py0, 7, py1 - py0);
       }
 
-      // Mark Talbot distance z_T
       const dl = state.dOverLambda;
-      const zMax = Math.max(8, Math.min(22, 2.4 * dl * 1.15));
+      const zMax = Math.max(8, 2.55 * dl);
       const zT = 2 * dl;
+
+      // z_T marker
       if (zT <= zMax) {
         const pxT = padL + (zT / zMax) * pw;
         ctx.strokeStyle = "#10b981";
         ctx.lineWidth = 1.8;
         ctx.setLineDash([5, 4]);
-        ctx.beginPath();
-        ctx.moveTo(pxT, padT);
-        ctx.lineTo(pxT, padT + ph);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pxT, padT); ctx.lineTo(pxT, padT + ph); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#10b981";
-        ctx.font = "600 11px ui-monospace, monospace";
-        ctx.textAlign = "center";
+        ctx.fillStyle = "#10b981"; ctx.font = "600 11px ui-monospace, monospace"; ctx.textAlign = "center";
         ctx.fillText(`z_T = ${zT.toFixed(1)}d`, pxT, padT + 13);
       }
 
-      // Bottom axis labels
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.textAlign = "left";
-      ctx.fillText("z = 0", padL, h - 8);
-      ctx.textAlign = "right";
-      ctx.fillText(`z = ${zMax.toFixed(1)} d`, padL + pw, h - 8);
+      // Interactive z_cut cursor
+      const zCutAbs = state.zCutFrac * zT;
+      if (zCutAbs <= zMax) {
+        const pxC = padL + (zCutAbs / zMax) * pw;
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pxC, padT); ctx.lineTo(pxC, padT + ph); ctx.stroke();
+        ctx.fillStyle = "#fda4af"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("z_cut", pxC, padT + ph - 6);
+      }
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "left"; ctx.fillText("z = 0", padL, h - 8);
+      ctx.textAlign = "right"; ctx.fillText(`z = ${zMax.toFixed(1)} d`, padL + pw, h - 8);
     }
 
-    function drawFourierSynth() {
+    function drawCrossSection() {
       const { w, h, ctx } = syncCanvasSize(fourierCanvas, 440, 220);
       ctx.clearRect(0, 0, w, h);
 
       const padL = 32, padR = 12, padT = 18, padB = 26;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
-      const yBase = padT + ph - 6;
-      const yTop = padT + 8;
-
-      // Ideal square wave transmission T(x) on [-1.5d, 1.5d]
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const yBase = padT + ph - 6, yTop = padT + 8;
       const xMin = -1.5, xMax = 1.5;
       const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
-      const toY = v => yBase - v * (yBase - yTop);
+      const toY = v => yBase - Math.min(1.2, v) * ((yBase - yTop) / 1.15);
 
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.75)";
-      ctx.lineWidth = 1.5;
+      const N = 240;
+      // Ideal transmission T(x) dashed
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      const N = 240;
       for (let i = 0; i <= N; i++) {
         const x = xMin + (i / N) * (xMax - xMin);
         const mod = ((x % 1) + 1.5) % 1 - 0.5;
         const ideal = Math.abs(mod) <= state.bOverD * 0.5 ? 1 : 0;
         const px = toX(x), py = toY(ideal);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Synthesized curve from active orders
+      // Evaluate |psi(x, z_cut)|^2 from modes
+      const modes = getModes();
+      const zCut = state.zCutFrac * 2 * state.dOverLambda;
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
         const x = xMin + (i / N) * (xMax - xMin);
-        let sum = 0;
-        for (const n of state.activeOrders) {
-          sum += gCoeff(n) * Math.cos(2 * Math.PI * n * x);
+        let re = 0, im = 0;
+        for (let m = 0; m < modes.length; m++) {
+          const md = modes[m];
+          if (!md.ev) {
+            const phv = md.kx * x + md.kz * zCut;
+            re += md.g * Math.cos(phv);
+            im += md.g * Math.sin(phv);
+          } else {
+            const dec = Math.exp(-md.kappa * zCut);
+            re += md.g * dec * Math.cos(md.kx * x);
+            im += md.g * dec * Math.sin(md.kx * x);
+          }
         }
-        const px = toX(x), py = toY(sum);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const prob = re * re + im * im;
+        const px = toX(x), py = toY(prob);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("x / d ∈ [−1.5, +1.5]", padL + pw / 2, h - 8);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillText("x / d ∈ [−1.5, +1.5] (gestrichelt: Gitter T(x))", padL + pw / 2, h - 8);
     }
 
     function drawSpectrum() {
@@ -451,54 +483,36 @@
       ctx.clearRect(0, 0, w, h);
 
       const padL = 32, padR = 12, padT = 18, padB = 26;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
-      const yZero = padT + ph * 0.76;
-      const yScale = ph * 0.68;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const yZero = padT + ph * 0.76, yScale = ph * 0.68;
       const toX = n => padL + ((n + 10.5) / 21) * pw;
 
       ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, yZero);
-      ctx.lineTo(padL + pw, yZero);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
-      // Continuous sinc envelope
       ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let i = 0; i <= 140; i++) {
         const u = -10 + (i / 140) * 20;
         const val = u === 0 ? state.bOverD : Math.sin(u * Math.PI * state.bOverD) / (u * Math.PI);
-        const px = toX(u);
-        const py = yZero - val * yScale;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const px = toX(u), py = yZero - val * yScale;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      // Bars for g_n
       for (let n = -10; n <= 10; n++) {
-        const g = gCoeff(n);
-        const px = toX(n);
+        const g = gCoeff(n), px = toX(n);
         const isEv = Math.abs(n) >= state.dOverLambda;
         const on = state.activeOrders.has(n);
-        const py = yZero - g * yScale;
         ctx.strokeStyle = !on ? "rgba(100,116,139,0.3)" : (isEv ? "#f59e0b" : "#38bdf8");
         ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(px, yZero);
-        ctx.lineTo(px, py);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, yZero); ctx.lineTo(px, yZero - g * yScale); ctx.stroke();
       }
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      for (const n of [-10, -5, 0, 5, 10]) {
-        ctx.fillText(String(n), toX(n), h - 8);
-      }
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+      for (const n of [-10, -5, 0, 5, 10]) ctx.fillText(String(n), toX(n), h - 8);
     }
 
     let lastTs = performance.now();
@@ -506,15 +520,16 @@
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
       if (!state.paused && state.viewMode === "re") {
-        state.time += dt;
+        state.time += dt * state.speed;
       }
       drawField();
-      drawFourierSynth();
+      drawCrossSection();
       drawSpectrum();
       requestAnimationFrame(tick);
     }
 
     syncChips();
+    updateZCutUI();
     requestAnimationFrame(tick);
   })();
   </script>

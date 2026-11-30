@@ -24,3 +24,5 @@
 
 = Gebundene Zustände und Potentiale
 #include "kap_4a.typ"
+#include "kap_4b.typ"
+#include "kap_4c.typ"

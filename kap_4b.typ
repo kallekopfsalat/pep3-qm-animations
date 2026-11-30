@@ -60,7 +60,7 @@ Da alle Differenzen ohne Rest durch $8 E_g$ teilbar sind, besitzen alle Phasenfa
 === Klassische Oszillationsperiode vs. Revival-Zeit
 Um den Unterschied zwischen klassischer Bewegung und Quanten-Revival zu verstehen, vergleichen wir die beiden Zeitskalen für ein Wellenpaket mit mittlerer Energie $E_0 = n_0^2 E_g$ und mittlerer Geschwindigkeit $v_0 = sqrt((2 E_0) / m)$:
 
-+ *Klassische Umlaufszeit $T_"cl}$:*
++ *Klassische Umlaufszeit $T_"cl"$:*
   Die Zeit für einen vollen Hin- und Rücklauf zwischen den beiden Wänden im Abstand $d$:
   $ T_"cl" = frac(2 d, v_0) = frac(2 d, planck k_0 / m) = frac(2 m d, planck (n_0 pi / d)) = frac(2 m d^2, n_0 pi planck) = frac(2 pi planck, 2 n_0 E_g) = frac(h, 2 n_0 E_g) $
 + *Revival-Zeit $T_"rev"$:*
@@ -71,7 +71,7 @@ Um den Unterschied zwischen klassischer Bewegung und Quanten-Revival zu verstehe
 
 *Grenzfall eines unendlich großen Volumens (Folie 4.2 Seite 2):*
 Lässt man die Kastenbreite gegen unendlich gehen ($d arrow.r oo$):
-$ E_g = frac(planck^2 pi^2, 2 m d^2) xrightarrow(d -> oo) 0 quad arrow.r quad T_"rev" = frac(h, 8 E_g) xrightarrow(d -> oo) oo $
+$ E_g = frac(planck^2 pi^2, 2 m d^2) limits(arrow.r)^(d -> oo) 0 quad arrow.r quad T_"rev" = frac(h, 8 E_g) limits(arrow.r)^(d -> oo) oo $
 Im freien Raum kehrt ein einmal zerflossenes Wellenpaket *niemals* mehr zurück! Die periodische Wiederbelebung ist ein reiner Quanteneffekt der endlichen Raumbegrenzung.
 
 === Fraktionale Revivals und der Quantenteppich
@@ -109,9 +109,9 @@ $ - frac(planck^2, 2m) frac(d^2 phi.alt(x), d x^2) + V(x) phi.alt(x) = E phi.alt
 muss die Wellenfunktion an jedem endlichen Potentialsprung $x = 0$ physikalisch stetig und stetig differenzierbar sein:
 #definition(title: "Stetigkeitsbedingungen am Potentialsprung")[
   + *Stetigkeit der Wellenfunktion:*
-    $ phi.alt_I(0) = phi.alt_(I I)(0) $
+    $ phi.alt_I (0) = phi.alt_(I I) (0) $
   + *Stetigkeit der ersten Ableitung:*
-    $ left. frac(d phi.alt_I, d x) right|_(x=0) = left. frac(d phi.alt_(I I), d x) right|_(x=0) $
+    $ lr(frac(d phi.alt_I, d x) |)_(x=0) = lr(frac(d phi.alt_(I I), d x) |)_(x=0) $
 ]
 Wäre die Ableitung unstetig, würde die zweite Ableitung $d^2 phi.alt / d x^2$ eine Diracsche Delta-Distribution enthalten, was für endliche Potentiale $V_0 < oo$ unphysikalisch ist.
 
@@ -124,75 +124,75 @@ Wäre die Ableitung unstetig, würde die zweite Ableitung $d^2 phi.alt / d x^2$ 
 
 === Fall 1: Streuung für $E < V_0$ (Evaneszentes Eindringen und Totalreflexion)
 Im Gebiet I ($x < 0$) ist $V = 0$. Die Lösung setzt sich aus einlaufender und reflektierter Welle zusammen (Folie 4.3 Seite 4):
-$ phi.alt_I(x) = A e^(i k x) + B e^(-i k x) quad "mit" quad k = frac(1, planck) sqrt(2 m E) $
+$ phi.alt_I (x) = A e^(i k x) + B e^(-i k x) quad "mit" quad k = frac(1, planck) sqrt(2 m E) $
 Im Gebiet II ($x > 0$) lautet die stationäre Schrödingergleichung:
 $ - frac(planck^2, 2m) frac(d^2 phi.alt_(I I), d x^2) + V_0 phi.alt_(I I) = E phi.alt_(I I) quad arrow.r quad frac(d^2 phi.alt_(I I), d x^2) = alpha^2 phi.alt_(I I) $
 mit der reellen Abklingkonstante (Folie 4.3 Seite 5):
 $ alpha = kappa = frac(1, planck) sqrt(2 m (V_0 - E)) $
-Die allgemeine Lösung lautet $phi.alt_(I I)(x) = C e^(-alpha x) + D e^(alpha x)$. Da die Aufenthaltswahrscheinlichkeit für $x arrow.r oo$ nicht exponentiell divergieren darf, muss $D = 0$ gesetzt werden.
+Die allgemeine Lösung lautet $phi.alt_(I I) (x) = C e^(-alpha x) + D e^(alpha x)$. Da die Aufenthaltswahrscheinlichkeit für $x arrow.r oo$ nicht exponentiell divergieren darf, muss $D = 0$ gesetzt werden.
 
-#herleitung(title: "Amplituden und Wellenfunktion für E < V_0")[
+#herleitung(title: [Amplituden und Wellenfunktion für $E < V_0$])[
   Wir wenden die Stetigkeitsbedingungen bei $x = 0$ an:
   + *Stetigkeit der Funktion:*
-    $ phi.alt_I(0) = phi.alt_(I I)(0) quad arrow.r quad A + B = C $
+    $ phi.alt_I (0) = phi.alt_(I I) (0) quad arrow.r quad A + B = C $
   + *Stetigkeit der Ableitung:*
-    $ left. frac(d phi.alt_I, d x) right|_0 = left. frac(d phi.alt_(I I), d x) right|_0 quad arrow.r quad i k (A - B) = - alpha C $
+    $ lr(frac(d phi.alt_I, d x) |)_0 = lr(frac(d phi.alt_(I I), d x) |)_0 quad arrow.r quad i k (A - B) = - alpha C $
   
   Setzen wir $C = A + B$ in die zweite Gleichung ein:
   $ i k (A - B) = - alpha (A + B) quad arrow.r quad (i k + alpha) B = - (alpha - i k) A = (i k - alpha) A $
   Damit ergeben sich die Koeffizienten exakt wie auf Folie 4.3 (Seite 5):
-  $ B = A frac(i k + alpha, i k - alpha), qquad C = A + B = A [ 1 + frac(i k + alpha, i k - alpha) ] = A frac(2 i k, i k - alpha) $
+  $ B = A frac(i k + alpha, i k - alpha), wide C = A + B = A [ 1 + frac(i k + alpha, i k - alpha) ] = A frac(2 i k, i k - alpha) $
 ]
 
 *Form der Wellenfunktion und Wahrscheinlichkeitsdichte (Folie 4.3 Seite 6):*
 Setzen wir die Koeffizienten in die zeitabhängigen Wellenfunktionen ein:
-$ Psi_I(x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A [ cos(k x) - frac(alpha, k) sin(k x) ] $
-$ Psi_(I I)(x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A e^(-alpha x) $
+$ Psi_I (x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A [ cos(k x) - frac(alpha, k) sin(k x) ] $
+$ Psi_(I I) (x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A e^(-alpha x) $
 
 Die Wahrscheinlichkeitsdichte im klassisch verbotenen Bereich II ($x >= 0$) lautet:
-$ |Psi_(I I)(x)|^2 = |C|^2 e^(-2 alpha x) = frac(4 k^2, k^2 + alpha^2) |A|^2 e^(-2 alpha x) $
+$ |Psi_(I I) (x)|^2 = |C|^2 e^(-2 alpha x) = frac(4 k^2, k^2 + alpha^2) |A|^2 e^(-2 alpha x) $
 mit der *Eindringtiefe* $delta = 1 / (2 alpha)$:
 Nach der charakteristischen Strecke $x = delta = planck / (2 sqrt(2 m (V_0 - E)))$ ist die Wahrscheinlichkeitsdichte auf $1/e$ abgefallen.
 
 *Reflexions- und Transmissionskoeffizient:*
 Da $|B|^2 = |A|^2 dot |(i k + alpha) / (i k - alpha)|^2 = |A|^2 dot (k^2 + alpha^2) / (k^2 + alpha^2) = |A|^2$, berechnet sich der Reflexionskoeffizient zu:
-$ R = frac(|j_"refl"|, |j_"ein"|) = frac(|B|^2, |A|^2) = 1, qquad T = 1 - R = 0 $
+$ R = frac(|j_"refl"|, |j_"ein"|) = frac(|B|^2, |A|^2) = 1, wide T = 1 - R = 0 $
 Es findet *vollständige Reflexion* statt ($R = 1$). Dennoch dringt das Teilchen vor seiner Umkehr als evaneszente Welle messbar tief in die verbotene Barriere ein!
 
-#diagram(caption: "Streuung an einer Potentialstufe für E < V_0: Stehende Interferenzwelle links und exponentiell abklingende evaneszente Welle rechts.", {
+#diagram(caption: [Streuung an einer Potentialstufe für $E < V_0$: Stehende Interferenzwelle links und exponentiell abklingende evaneszente Welle rechts.], {
   import draw: *
   // Koordinatenachsen
   line((-4.2, 0), (4.2, 0), stroke: 1pt + black, mark: (end: ">"))
-  content((4.2, -0.4), text(size: 8.5pt)[$x$], anchor: "north-east", padding: 2pt, fill: white)
-  line((0, -0.2), (0, 3.8), stroke: 1pt + black)
-  content((0.2, 3.8), text(size: 8.5pt)[$V(x), Psi(x)$], anchor: "south-west", padding: 2pt, fill: white)
+  content((4.2, -0.35), text(size: 8.5pt)[$x$], anchor: "north-east", padding: 2pt)
+  line((0, -0.2), (0, 3.8), stroke: 1pt + black, mark: (end: ">"))
+  content((0.15, 3.75), text(size: 8.5pt)[$V(x), Psi(x)$], anchor: "south-west", padding: 2pt)
   
   // Potentialstufe (schattierter Kasten rechts)
   rect((0, 0), (3.8, 2.4), fill: rgb("ffe3e3"), stroke: 1.5pt + rgb("c92a2a"))
-  content((2.0, 1.2), text(size: 8.5pt)[$V(x) = V_0$ \ (klassisch verboten)], anchor: "center")
-  content((-2.0, -0.4), text(size: 8.5pt)[$V = 0$ (Gebiet I)], anchor: "north", padding: 2pt, fill: white)
-  content((0.0, -0.4), text(size: 8.5pt)[$x = 0$], anchor: "north", padding: 2pt, fill: white)
+  content((2.0, 0.8), align(center, text(size: 8.5pt)[$V(x) = V_0$ \ (klassisch verboten)]), anchor: "center")
+  content((-2.0, -0.35), text(size: 8.5pt)[$V = 0$ (Gebiet I)], anchor: "north", padding: 2pt)
+  content((0.0, -0.35), text(size: 8.5pt)[$x = 0$], anchor: "north", padding: 2pt)
   
   // Energielinie E < V_0
   line((-4.0, 1.5), (3.8, 1.5), stroke: (thickness: 0.8pt, dash: "dashed", paint: luma(120)))
-  content((-4.1, 1.5), text(size: 8.5pt)[$E$], anchor: "east", padding: 2pt, fill: white)
+  content((-4.15, 1.5), text(size: 8.5pt)[$E$], anchor: "east", padding: 2pt)
   
-  // Wellenfunktion links: Stehende Interferenzwelle (cos(kx) - alpha/k sin(kx))
-  line(
-    (-3.8, 1.5), (-3.5, 2.3), (-3.2, 1.5), (-2.9, 0.7), (-2.6, 1.5),
-    (-2.3, 2.3), (-2.0, 1.5), (-1.7, 0.7), (-1.4, 1.5), (-1.1, 2.3),
-    (-0.8, 1.5), (-0.5, 0.7), (-0.2, 1.3), (0.0, 2.1),
-    stroke: 1.6pt + rgb("1c499c")
-  )
-  content((-2.0, 2.5), text(size: 8.5pt)[$Psi_I(x) = A e^(i k x) + B e^(-i k x)$], anchor: "south", padding: 2pt, fill: white)
+  // Wellenfunktion links: Stehende Interferenzwelle
+  let pts-left = range(0, 81).map(i => {
+    let x = -3.8 + 3.8 * (i / 80)
+    (x, 1.5 + 0.65 * calc.cos(4.2 * x - 0.5))
+  })
+  line(..pts-left, stroke: 1.6pt + rgb("1c499c"))
+  content((-2.0, 2.45), text(size: 8.5pt)[$Psi_I (x) = A e^(i k x) + B e^(-i k x)$], anchor: "south", padding: 2pt)
   
   // Wellenfunktion rechts: Exponentieller Abfall e^(-alpha x)
-  line(
-    (0.0, 2.1), (0.4, 1.85), (0.8, 1.68), (1.2, 1.58), (1.6, 1.54),
-    (2.0, 1.52), (2.5, 1.51), (3.2, 1.50),
-    stroke: 1.6pt + rgb("1c499c")
-  )
-  content((1.8, 2.1), text(size: 8.5pt)[$prop e^(-alpha x)$], anchor: "south", padding: 2pt, fill: white)
+  let y0 = 1.5 + 0.65 * calc.cos(-0.5)
+  let pts-right = range(0, 51).map(i => {
+    let x = 3.6 * (i / 50)
+    (x, 1.5 + (y0 - 1.5) * calc.exp(-1.5 * x))
+  })
+  line(..pts-right, stroke: 1.6pt + rgb("1c499c"))
+  content((1.8, 2.55), text(size: 8.5pt)[$prop e^(-alpha x)$], anchor: "south", padding: 2pt)
 })
 
 === Fall 2: Streuung für $E > V_0$ (Quantenreflexion)
@@ -200,14 +200,14 @@ Besitzt das einlaufende Teilchen eine höhere Energie als die Stufe ($E > V_0$),
 Die Wellenzahl im Gebiet II ist rein reell:
 $ k' = frac(1, planck) sqrt(2 m (E - V_0)) < k $
 Da die Teilchen von links einfallen, gibt es im Gebiet II nur eine nach rechts transmittierte Welle ($D = 0$):
-$ phi.alt_I(x) = A e^(i k x) + B e^(-i k x), qquad phi.alt_(I I)(x) = C e^(i k' x) $
+$ phi.alt_I (x) = A e^(i k x) + B e^(-i k x), wide phi.alt_(I I) (x) = C e^(i k' x) $
 
-#herleitung(title: "Berechnung von R und T für E > V_0")[
+#herleitung(title: [Berechnung von $R$ und $T$ für $E > V_0$])[
   Aus den Stetigkeitsbedingungen bei $x = 0$ folgt:
-  $ A + B = C, qquad i k (A - B) = i k' C $
+  $ A + B = C, wide i k (A - B) = i k' C $
   Einsetzen von $C$ liefert:
   $ k (A - B) = k' (A + B) quad arrow.r quad (k + k') B = (k - k') A $
-  $ B = A frac(k - k', k + k'), qquad C = A frac(2 k, k + k') $
+  $ B = A frac(k - k', k + k'), wide C = A frac(2 k, k + k') $
   
   *Berechnung der Ströme und Koeffizienten:*
   - Einlaufender Strom: $j_"ein" = frac(planck k, m) |A|^2$
@@ -242,56 +242,59 @@ Wir unterteilen den Raum in drei Gebiete (Folie 4.4 Seite 1):
 $ V(x) = cases(0 & quad "für" x < 0 quad ("Gebiet I"), V_0 & quad "für" 0 <= x <= a quad ("Gebiet II"), 0 & quad "für" x > a quad ("Gebiet III")) $
 Für eine Einfallsenergie unterhalb der Barriere ($E < V_0$) lauten die Lösungsansätze:
 - *Gebiet I ($x < 0$):* Einlaufende und reflektierte Welle
-  $ phi.alt_I(x) = A e^(i k x) + B e^(-i k x) quad "mit" quad k = frac(1, planck) sqrt(2 m E) $
+  $ phi.alt_I (x) = A e^(i k x) + B e^(-i k x) quad "mit" quad k = frac(1, planck) sqrt(2 m E) $
 - *Gebiet II ($0 <= x <= a$):* Überlagerung beider exponentieller Zweige
-  $ phi.alt_(I I)(x) = C e^(-kappa x) + D e^(kappa x) quad "mit" quad kappa = alpha = frac(1, planck) sqrt(2 m (V_0 - E)) $
+  $ phi.alt_(I I) (x) = C e^(-kappa x) + D e^(kappa x) quad "mit" quad kappa = alpha = frac(1, planck) sqrt(2 m (V_0 - E)) $
   (Hier darf $D != 0$ sein, da das Intervall $[0, a]$ endlich ist!).
 - *Gebiet III ($x > a$):* Rein transmittierte Welle
-  $ phi.alt_(I I I)(x) = A' e^(i k x) $
+  $ phi.alt_(I I I) (x) = A' e^(i k x) $
 
-#diagram(caption: "Tunneln einer Materiewelle durch eine Rechteckbarriere der Breite a und Höhe V_0 mit exponentiellem Abfall im Inneren.", {
+#diagram(caption: [Tunneln einer Materiewelle durch eine Rechteckbarriere der Breite $a$ und Höhe $V_0$ mit exponentiellem Abfall im Inneren.], {
   import draw: *
   // Achsen
   line((-4.5, 0), (4.5, 0), stroke: 1pt + black, mark: (end: ">"))
-  content((4.5, -0.4), text(size: 8.5pt)[$x$], anchor: "north-east", padding: 2pt, fill: white)
+  content((4.5, -0.35), text(size: 8.5pt)[$x$], anchor: "north-east", padding: 2pt)
   line((-4.0, -0.2), (-4.0, 3.6), stroke: 1pt + black, mark: (end: ">"))
-  content((-3.8, 3.6), text(size: 8.5pt)[$V(x), Psi(x)$], anchor: "south-west", padding: 2pt, fill: white)
+  content((-3.85, 3.55), text(size: 8.5pt)[$V(x), Psi(x)$], anchor: "south-west", padding: 2pt)
   
   // Potentialbarriere
   rect((-0.6, 0), (1.4, 2.6), fill: rgb("ffe3e3"), stroke: 1.5pt + rgb("c92a2a"))
-  content((0.4, 1.3), text(size: 8.5pt)[$V_0$ \ (Gebiet II)], anchor: "center")
-  content((-0.6, -0.4), text(size: 8.5pt)[$0$], anchor: "north", padding: 2pt, fill: white)
-  content((1.4, -0.4), text(size: 8.5pt)[$a$], anchor: "north", padding: 2pt, fill: white)
-  content((-2.5, -0.4), text(size: 8.5pt)[Gebiet I], anchor: "north", padding: 2pt, fill: white)
-  content((3.0, -0.4), text(size: 8.5pt)[Gebiet III], anchor: "north", padding: 2pt, fill: white)
+  content((0.4, 0.8), align(center, text(size: 8.5pt)[$V_0$ \ (Gebiet II)]), anchor: "center")
+  content((-0.6, -0.35), text(size: 8.5pt)[$0$], anchor: "north", padding: 2pt)
+  content((1.4, -0.35), text(size: 8.5pt)[$a$], anchor: "north", padding: 2pt)
+  content((-2.3, -0.35), text(size: 8.5pt)[Gebiet I], anchor: "north", padding: 2pt)
+  content((2.9, -0.35), text(size: 8.5pt)[Gebiet III], anchor: "north", padding: 2pt)
   
   // Energielinie E < V_0
   line((-4.0, 1.6), (4.2, 1.6), stroke: (thickness: 0.8pt, dash: "dashed", paint: luma(120)))
-  content((-4.1, 1.6), text(size: 8.5pt)[$E$], anchor: "east", padding: 2pt, fill: white)
+  content((-4.15, 1.6), text(size: 8.5pt)[$E$], anchor: "east", padding: 2pt)
   
-  // Welle links: Interferenz (Amplitude ~ 0.7)
-  line(
-    (-4.0, 1.6), (-3.7, 2.3), (-3.4, 1.6), (-3.1, 0.9), (-2.8, 1.6),
-    (-2.5, 2.3), (-2.2, 1.6), (-1.9, 0.9), (-1.6, 1.6), (-1.3, 2.3),
-    (-1.0, 1.6), (-0.7, 1.1), (-0.6, 2.2),
-    stroke: 1.6pt + rgb("1c499c")
-  )
-  content((-2.6, 2.5), text(size: 8pt)[Einlaufend + Reflektiert], anchor: "south", padding: 2pt, fill: white)
+  // Welle links: Interferenz
+  let pts-in = range(0, 71).map(i => {
+    let x = -4.0 + 3.4 * (i / 70)
+    (x, 1.6 + 0.65 * calc.sin(4.8 * (x + 4.0)))
+  })
+  line(..pts-in, stroke: 1.6pt + rgb("1c499c"))
+  content((-2.3, 2.45), text(size: 8pt)[Einlaufend + Reflektiert], anchor: "south", padding: 2pt)
   
-  // Welle in Barriere: Exponentieller Abfall von 2.2 auf 1.8
-  line(
-    (-0.6, 2.2), (-0.2, 2.05), (0.2, 1.95), (0.6, 1.88), (1.0, 1.83), (1.4, 1.80),
-    stroke: 1.6pt + rgb("1c499c")
-  )
-  content((0.4, 2.8), text(size: 8pt)[$prop e^(-kappa x)$], anchor: "south", padding: 2pt, fill: white)
+  // Welle in Barriere: Exponentieller Abfall
+  let yStart = 1.6 + 0.65 * calc.sin(4.8 * 3.4)
+  let pts-bar = range(0, 41).map(i => {
+    let u = i / 40
+    let x = -0.6 + 2.0 * u
+    (x, 1.6 + (yStart - 1.6) * calc.exp(-1.1 * u))
+  })
+  line(..pts-bar, stroke: 1.6pt + rgb("1c499c"))
+  content((0.4, 2.75), text(size: 8pt)[$prop e^(-kappa x)$], anchor: "south", padding: 2pt)
   
-  // Welle rechts: Transmittierte Welle kleinerer Amplitude (~ 0.25)
-  line(
-    (1.4, 1.8), (1.7, 2.05), (2.0, 1.8), (2.3, 1.55), (2.6, 1.8),
-    (2.9, 2.05), (3.2, 1.8), (3.5, 1.55), (3.8, 1.8), (4.1, 2.05),
-    stroke: 1.6pt + rgb("1c499c")
-  )
-  content((2.8, 2.3), text(size: 8pt)[Transmittiert $A' e^(i k x)$], anchor: "south", padding: 2pt, fill: white)
+  // Welle rechts: Transmittierte Welle kleinerer Amplitude
+  let pts-out = range(0, 61).map(i => {
+    let u = i / 60
+    let x = 1.4 + 2.8 * u
+    (x, 1.6 + 0.25 * calc.cos(4.8 * 2.8 * u))
+  })
+  line(..pts-out, stroke: 1.6pt + rgb("1c499c"))
+  content((2.85, 2.15), text(size: 8pt)[Transmittiert $A' e^(i k x)$], anchor: "south", padding: 2pt)
 })
 
 #herleitung(title: "Vier Randbedingungen und Transmissionswahrscheinlichkeit")[
@@ -331,40 +334,46 @@ wird $sin^2(k' a) = 0$ und folglich:
 $ T = 1 quad "und" quad R = 0 ! $
 Bei diesen Resonanzenergien interferieren die an der Vorderkante ($x = 0$) und Hinterkante ($x = a$) reflektierten Teilwellen vollkommen destruktiv – die Barriere wird für die Materiewelle *völlig transparent* (analog zur reflexionsmindernden Entspiegelungsschicht in der Optik).
 
-#diagram(caption: "Transmissionswahrscheinlichkeit T(E) als Funktion von E/V_0: Exponentieller Anstieg für E < V_0 und Interferenz-Resonanzen (T = 1) für E > V_0.", {
+#diagram(caption: [Transmissionswahrscheinlichkeit $T(E)$ als Funktion von $E / V_0$: Exponentieller Anstieg für $E < V_0$ und Interferenz-Resonanzen ($T = 1$) für $E > V_0$.], {
   import draw: *
   // Achsen
   line((0, 0), (7.5, 0), stroke: 1pt + black, mark: (end: ">"))
-  content((7.5, -0.4), text(size: 8.5pt)[$E / V_0$], anchor: "north-east", padding: 2pt, fill: white)
+  content((7.5, -0.35), text(size: 8.5pt)[$E / V_0$], anchor: "north-east", padding: 2pt)
   line((0, 0), (0, 3.6), stroke: 1pt + black, mark: (end: ">"))
-  content((-0.2, 3.6), text(size: 8.5pt)[$T(E)$], anchor: "south-east", padding: 2pt, fill: white)
+  content((-0.2, 3.6), text(size: 8.5pt)[$T(E)$], anchor: "south-east", padding: 2pt)
   
   // T = 1 Linie gestrichelt
   line((0, 3.0), (7.2, 3.0), stroke: (thickness: 0.6pt, dash: "dashed", paint: luma(150)))
-  content((-0.2, 3.0), text(size: 8.5pt)[$1.0$], anchor: "east", padding: 2pt, fill: white)
+  content((-0.2, 3.0), text(size: 8.5pt)[$1.0$], anchor: "east", padding: 2pt)
   
   // E = V_0 Markierung
-  line((3.0, 0), (3.0, 3.2), stroke: (thickness: 0.8pt, dash: "dotted", paint: rgb("c92a2a")))
-  content((3.0, -0.4), text(size: 8.5pt)[$1.0$ \ ($E = V_0$)], anchor: "north", padding: 2pt, fill: white)
+  line((3.0, 0), (3.0, 3.15), stroke: (thickness: 0.8pt, dash: "dotted", paint: rgb("c92a2a")))
+  content((3.0, -0.35), align(center, text(size: 8.5pt)[$1.0$ \ ($E = V_0$)]), anchor: "north", padding: 2pt)
   
   // Tunnelbereich E < V_0 (exponentieller Anstieg)
-  line(
-    (0.4, 0.05), (0.8, 0.12), (1.2, 0.22), (1.6, 0.38), (2.0, 0.65),
-    (2.4, 1.10), (2.7, 1.60), (3.0, 2.20),
-    stroke: 1.8pt + rgb("1c499c")
-  )
-  content((1.5, 0.9), text(size: 8.5pt)[Tunneleffekt \ ($T prop e^(-2 kappa a)$)], anchor: "center", padding: 2pt, fill: white)
+  let pts-tun = range(0, 41).map(i => {
+    let x = 0.2 + 2.8 * (i / 40)
+    let u = x / 3.0
+    (x, 2.2 * calc.pow(u, 3.2))
+  })
+  line(..pts-tun, stroke: 1.8pt + rgb("1c499c"))
+  content((1.4, 1.35), align(center, text(size: 8.2pt)[Tunneleffekt \ ($T prop e^(-2 kappa a)$)]), anchor: "center", padding: 2pt)
   
   // Bereich E > V_0 mit Resonanz-Oszillationen
-  line(
-    (3.0, 2.20), (3.3, 2.65), (3.6, 2.95), (3.8, 3.00), (4.1, 2.85),
-    (4.5, 2.75), (4.9, 2.88), (5.3, 3.00), (5.7, 2.90), (6.1, 2.88),
-    (6.6, 2.98), (7.0, 3.00),
-    stroke: 1.8pt + rgb("1c499c")
-  )
-  content((3.8, 3.3), text(size: 8pt)[$T = 1$ (Resonanz)], anchor: "south", padding: 2pt, fill: white)
-  content((5.3, 3.3), text(size: 8pt)[$T = 1$], anchor: "south", padding: 2pt, fill: white)
+  let pts-res = range(0, 61).map(i => {
+    let x = 3.0 + 4.1 * (i / 60)
+    let u = x - 3.0
+    let y = 3.0 - 0.8 * calc.exp(-0.7 * u) * calc.pow(calc.cos(2.0 * u), 2)
+    (x, y)
+  })
+  line(..pts-res, stroke: 1.8pt + rgb("1c499c"))
+  content((3.78, 3.14), align(center, text(size: 7.8pt)[$T = 1$ \ (Resonanz)]), anchor: "south", padding: 2pt)
+  content((5.35, 3.14), text(size: 7.8pt)[$T = 1$], anchor: "south", padding: 2pt)
 })
+
+#simulation("07_tunneleffekt.html", "Potentialstufe, Tunneleffekt & Resonanzen")[
+  Variiere die Einfallsenergie $E / V_0$ sowie die Barrierenbreite $a$ an Potentialstufe und Rechteckbarriere und verfolge das evaneszente Abklingen ($E < V_0$), Quantenreflexion sowie die Ramsauer-Resonanzen ($T = 1$) im Live-Transmissionsspektrum.
+]
 
 === Experimentelle Anwendungen des Tunneleffekts
 
@@ -384,8 +393,8 @@ Bei diesen Resonanzenergien interferieren die an der Vorderkante ($x = 0$) und H
 
 *Weitere fundamentale Manifestationen in Natur und Technik:*
 + *Der Alpha-Zerfall radioaktiver Atomkerne (Gamow-Theorie 1928):*
-  Ein $alpha$-Teilchen ($^4"He"$-Kern) wird im Kerninneren durch die anziehende, kurzreichweitige starke Kernkraft in einem Potentialtopf gehalten. Außerhalb des Kernradius dominiert die abstoßende Coulomb-Kraft $V_"Coul"(r) = frac(2 Z e^2, 4 pi epsilon_0 r)$, die einen mächtigen Potentialwall (Coulomb-Barriere) von $approx 25$ bis $35 thin "MeV"$ aufbaut. 
-  Obwohl die typische Zerfallsenergie des $alpha$-Teilchens nur $E approx 4$ bis $9 thin "MeV"$ beträgt, tunnelt es mit endlicher Wahrscheinlichkeit durch die Coulomb-Barriere ins Freie. Da die Barrierebreite extrem sensitiv von der Zerfallsenergie $E$ abhängt, führt eine Verdopplung von $E$ zu einer Verkürzung der nuklearen Halbwertszeit um über *20 Größenordnungen* (von $10^(10) thin "Jahren"$ bei $^{238}"U"$ bis zu $300 thin "ns"$ bei $^{212}"Po"$, *Geiger-Nuttall-Regel*).
+  Ein $alpha$-Teilchen ($""^4"He"$-Kern) wird im Kerninneren durch die anziehende, kurzreichweitige starke Kernkraft in einem Potentialtopf gehalten. Außerhalb des Kernradius dominiert die abstoßende Coulomb-Kraft $V_"Coul" (r) = frac(2 Z e^2, 4 pi epsilon_0 r)$, die einen mächtigen Potentialwall (Coulomb-Barriere) von $approx 25$ bis $35 thin "MeV"$ aufbaut. 
+  Obwohl die typische Zerfallsenergie des $alpha$-Teilchens nur $E approx 4$ bis $9 thin "MeV"$ beträgt, tunnelt es mit endlicher Wahrscheinlichkeit durch die Coulomb-Barriere ins Freie. Da die Barrierebreite extrem sensitiv von der Zerfallsenergie $E$ abhängt, führt eine Verdopplung von $E$ zu einer Verkürzung der nuklearen Halbwertszeit um über *20 Größenordnungen* (von $10^(10) thin "Jahren"$ bei $""^(238)"U"$ bis zu $300 thin "ns"$ bei $""^(212)"Po"$, *Geiger-Nuttall-Regel*).
 + *Kernfusion in Sternen (Das Leuchten der Sonne):*
   Im Zentrum der Sonne beträgt die Gastemperatur rund $T approx 1.5 dot 10^7 thin "K"$. Die mittlere thermische kinetische Energie zweier Protonen liegt bei lediglich:
   $ E_"kin" approx k_B T approx 1.3 thin "keV" $

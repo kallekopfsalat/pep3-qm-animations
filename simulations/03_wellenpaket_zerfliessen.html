@@ -23,17 +23,18 @@
       <div class="canvas-area">
         <div class="card">
           <div class="card-title">
-            <span>Ortsraum: |ψ(x, t)|² , Re ψ(x, t) und lokale Phase φ(x, t)</span>
-            <span style="font-size:0.78rem;color:var(--cyan);">Natürliche Einheiten: ℏ = 1, m = 1</span>
+            <span>Ortsraum: |ψ(x, t)|² , Re/Im ψ(x, t) &amp; Phasen- vs. Gruppengeschwindigkeit</span>
+            <span id="frame-tag" style="font-size:0.78rem;color:var(--cyan);">Laborsystem (ℏ = 1, m = 1)</span>
           </div>
           <div class="canvas-box">
-            <canvas id="xCanvas" width="760" height="270"></canvas>
+            <canvas id="xCanvas" width="760" height="280"></canvas>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|² (Wahrscheinlichkeitsdichte)</span>
-            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t) (Träger läuft mit v_ph = v_g/2)</span>
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|²</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Wellenberg bei x_ph = v_ph t</span>
             <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Schwerpunkt x₀(t) = v_g t</span>
-            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Ortsphase φ(x, t) (quadratischer Chirp)</span>
+            <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Gestrichelt: Anfangsbreite (t = 0)</span>
           </div>
         </div>
 
@@ -43,43 +44,71 @@
             <span style="font-size:0.78rem;color:var(--amber);">Dispersion ω(k) = ℏk² / (2m)</span>
           </div>
           <div class="canvas-box">
-            <canvas id="kCanvas" width="760" height="220"></canvas>
+            <canvas id="kCanvas" width="760" height="215"></canvas>
           </div>
           <div class="legend">
             <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ̃(k, t)|² = |ψ̃(k, 0)|²</span>
-            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Impulsphase −k²t / 2 (mod 2π)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Impulsphase cos(−½ k² t)</span>
           </div>
         </div>
       </div>
 
       <aside class="controls-panel card">
         <div class="control-group">
+          <div class="control-label"><span>Bezugssystem (Kamera)</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="cam-lab">Laborsystem</button>
+            <button class="btn" type="button" id="cam-comove">Schwerpunkt folgen (x − x₀)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
           <div class="control-label">
             <span>Anfangsbreite a (Δx(0) = a/2)</span>
             <span class="control-val" id="val-a">1.00</span>
           </div>
           <input id="sl-a" type="range" min="0.45" max="2.20" step="0.05" value="1.00">
-        </div>
-
-        <div class="control-group">
-          <div class="control-label">
-            <span>Mittlere Wellenzahl k₀ (= v_g)</span>
-            <span class="control-val" id="val-k0">4.00</span>
+          <div class="btn-row">
+            <button class="btn" type="button" id="btn-narrow">Schmal (a = 0.5)</button>
+            <button class="btn" type="button" id="btn-wide">Breit (a = 2.0)</button>
           </div>
-          <input id="sl-k0" type="range" min="0" max="8.0" step="0.2" value="4.0">
         </div>
 
         <div class="control-group">
           <div class="control-label">
-            <span>Zeit t</span>
+            <span>Mittlere Wellenzahl k₀ (= v_g, v_ph = k₀/2)</span>
+            <span class="control-val" id="val-k0">3.60</span>
+          </div>
+          <input id="sl-k0" type="range" min="0" max="8.0" step="0.2" value="3.6">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Zeit t (zieht = Auto-Pause)</span>
             <span class="control-val" id="val-t">0.00</span>
           </div>
-          <input id="sl-t" type="range" min="0" max="5.0" step="0.02" value="0">
+          <input id="sl-t" type="range" min="0" max="8.0" step="0.02" value="0">
+          <div class="control-label">
+            <span>Geschwindigkeit</span>
+            <span class="control-val" id="val-speed">0.8×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.1" max="3.0" step="0.1" value="0.8">
           <div class="btn-row">
             <button class="btn primary" type="button" id="btn-play">Pause</button>
-            <button class="btn" type="button" id="btn-reset">t = 0 Reset</button>
-            <button class="btn" type="button" id="btn-narrow">Schmales Paket (a = 0.5)</button>
-            <button class="btn" type="button" id="btn-wide">Breites Paket (a = 2.0)</button>
+            <button class="btn" type="button" id="btn-back">−Δt</button>
+            <button class="btn" type="button" id="btn-fwd">+Δt</button>
+            <button class="btn" type="button" id="btn-reset">t = 0</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Kurven-Anzeige</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-prob">|ψ|²</button>
+            <button class="btn active" type="button" id="tog-re">Re ψ</button>
+            <button class="btn" type="button" id="tog-im">Im ψ</button>
+            <button class="btn active" type="button" id="tog-chirp">Chirp φ</button>
+            <button class="btn active" type="button" id="tog-ref">Ref. t=0</button>
           </div>
         </div>
 
@@ -91,7 +120,7 @@
               <div class="metric-val cyan" id="m-dx">0.50</div>
             </div>
             <div class="metric-box">
-              <div class="metric-label">Impulsunschärfe Δp = 1/a</div>
+              <div class="metric-label">Δp = 1/a</div>
               <div class="metric-val emerald" id="m-dp">1.00</div>
             </div>
             <div class="metric-box">
@@ -106,10 +135,8 @@
         </div>
 
         <div class="info-note">
-          <strong>Physikalische Beobachtungen:</strong><br>
-          1. <strong>Δx(0) · Δp = ℏ/2</strong> nur bei t = 0; für t &gt; 0 wächst Δx(t) = Δx(0)√(1 + t²/τ²), während |ψ̃(k)|² konstant bleibt.<br>
-          2. Je schmaler a, desto kürzer die Zerfließzeit τ = ma²/(2ℏ) und desto schneller läuft das Paket auseinander.<br>
-          3. Beobachte die grünen Wellenberge von Re(ψ): Sie wandern mit v_ph = v_g/2 langsamer als der Schwerpunkt x₀(t) = v_g t!
+          <strong>Mitbewegtes System:</strong><br>
+          Schalte auf <em>Schwerpunkt folgen</em> um: So bleibt das Paket immer zentriert, und man sieht direkt, wie die grünen Phasenwellen (roter Punkt bei v_ph = v_g/2) relativ zum Schwerpunkt rückwärts wandern und der rote Chirp wächst.
         </div>
       </aside>
     </div>
@@ -122,13 +149,21 @@
     const slA = document.getElementById("sl-a");
     const slK0 = document.getElementById("sl-k0");
     const slT = document.getElementById("sl-t");
+    const slSpeed = document.getElementById("sl-speed");
     const btnPlay = document.getElementById("btn-play");
 
     const state = {
       a: 1.0,
-      k0: 4.0,
+      k0: 3.6,
       t: 0.0,
+      speed: 0.8,
       playing: true,
+      comoving: false,
+      showProb: true,
+      showRe: true,
+      showIm: false,
+      showChirp: true,
+      showRef: true,
     };
 
     function syncCanvasSize(canvas, aspectW, aspectH) {
@@ -151,52 +186,78 @@
       const dx0 = state.a / 2;
       const dx = dx0 * Math.sqrt(1 + (state.t / tau) ** 2);
       const dp = 1 / state.a;
-      const prod = dx * dp;
-
       document.getElementById("val-a").textContent = state.a.toFixed(2);
       document.getElementById("val-k0").textContent = state.k0.toFixed(2);
       document.getElementById("val-t").textContent = state.t.toFixed(2);
+      document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
       document.getElementById("m-dx").textContent = dx.toFixed(2);
       document.getElementById("m-dp").textContent = dp.toFixed(2);
-      document.getElementById("m-unc").textContent = prod.toFixed(2);
+      document.getElementById("m-unc").textContent = (dx * dp).toFixed(2);
       document.getElementById("m-tau").textContent = tau.toFixed(2);
+    }
+
+    function setPlaying(p) {
+      state.playing = p;
+      btnPlay.textContent = p ? "Pause" : "Abspielen";
     }
 
     slA.addEventListener("input", () => { state.a = parseFloat(slA.value); updateMetrics(); });
     slK0.addEventListener("input", () => { state.k0 = parseFloat(slK0.value); updateMetrics(); });
+    slSpeed.addEventListener("input", () => { state.speed = parseFloat(slSpeed.value); updateMetrics(); });
     slT.addEventListener("input", () => {
+      setPlaying(false);
       state.t = parseFloat(slT.value);
       updateMetrics();
     });
 
-    btnPlay.addEventListener("click", () => {
-      state.playing = !state.playing;
-      btnPlay.textContent = state.playing ? "Pause" : "Abspielen";
+    btnPlay.addEventListener("click", () => setPlaying(!state.playing));
+    document.getElementById("btn-back").addEventListener("click", () => {
+      setPlaying(false);
+      state.t = Math.max(0, state.t - 0.15);
+      slT.value = state.t.toFixed(2);
+      updateMetrics();
     });
-
+    document.getElementById("btn-fwd").addEventListener("click", () => {
+      setPlaying(false);
+      state.t = Math.min(8.0, state.t + 0.15);
+      slT.value = state.t.toFixed(2);
+      updateMetrics();
+    });
     document.getElementById("btn-reset").addEventListener("click", () => {
-      state.t = 0;
-      slT.value = "0";
-      updateMetrics();
+      state.t = 0; slT.value = "0"; updateMetrics();
     });
-
     document.getElementById("btn-narrow").addEventListener("click", () => {
-      state.a = 0.5;
-      slA.value = "0.5";
-      state.t = 0;
-      slT.value = "0";
-      updateMetrics();
+      state.a = 0.5; slA.value = "0.5"; state.t = 0; slT.value = "0"; updateMetrics();
     });
-
     document.getElementById("btn-wide").addEventListener("click", () => {
-      state.a = 2.0;
-      slA.value = "2.0";
-      state.t = 0;
-      slT.value = "0";
-      updateMetrics();
+      state.a = 2.0; slA.value = "2.0"; state.t = 0; slT.value = "0"; updateMetrics();
     });
 
-    // Exact free Gaussian wavepacket evaluation (hbar = 1, m = 1)
+    document.getElementById("cam-lab").addEventListener("click", e => {
+      state.comoving = false;
+      e.target.classList.add("active");
+      document.getElementById("cam-comove").classList.remove("active");
+      document.getElementById("frame-tag").textContent = "Laborsystem (ℏ = 1, m = 1)";
+    });
+    document.getElementById("cam-comove").addEventListener("click", e => {
+      state.comoving = true;
+      e.target.classList.add("active");
+      document.getElementById("cam-lab").classList.remove("active");
+      document.getElementById("frame-tag").textContent = "Mitbewegtes System (x − x₀(t))";
+    });
+
+    function bindToggle(id, prop) {
+      document.getElementById(id).addEventListener("click", e => {
+        state[prop] = !state[prop];
+        e.target.classList.toggle("active", state[prop]);
+      });
+    }
+    bindToggle("tog-prob", "showProb");
+    bindToggle("tog-re", "showRe");
+    bindToggle("tog-im", "showIm");
+    bindToggle("tog-chirp", "showChirp");
+    bindToggle("tog-ref", "showRef");
+
     function evalPsiX(x, a, k0, t) {
       const a2 = a * a;
       const tau = a2 / 2;
@@ -207,159 +268,170 @@
       const envScale = Math.pow(2 / (Math.PI * a2), 0.25) / Math.pow(denom, 0.25);
       const prob = envScale * envScale * Math.exp(-(2 * dx * dx) / (a2 * denom));
       const amp = Math.sqrt(prob);
-
-      // Phase: k0*x - 0.5*k0^2*t + (dx^2 * u)/(a^2 * denom) - 0.5*atan(u)
       const chirp = (dx * dx * u) / (a2 * denom);
       const gouy = -0.5 * Math.atan(u);
-      const carrier = k0 * x - 0.5 * k0 * k0 * t;
-      const phase = carrier + chirp + gouy;
-      return {
-        prob,
-        re: amp * Math.cos(phase),
-        chirp,
-      };
+      const phase = k0 * x - 0.5 * k0 * k0 * t + chirp + gouy;
+      return { prob, re: amp * Math.cos(phase), im: amp * Math.sin(phase), chirp };
     }
 
     function drawXSpace() {
-      const { w, h, ctx } = syncCanvasSize(xCanvas, 760, 270);
+      const { w, h, ctx } = syncCanvasSize(xCanvas, 760, 280);
       ctx.clearRect(0, 0, w, h);
 
-      const xMin = -5;
-      const xMax = 35;
-      const padL = 42, padR = 16, padT = 22, padB = 28;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
+      const x0 = state.k0 * state.t;
+      const xMin = state.comoving ? x0 - 11 : -6;
+      const xMax = state.comoving ? x0 + 11 : 40;
+      const padL = 42, padR = 16, padT = 24, padB = 28;
+      const pw = w - padL - padR, ph = h - padT - padB;
       const yZero = padT + ph * 0.62;
-      const yScaleProb = ph * 0.54;
-      const yScaleRe = ph * 0.34;
-
+      const yScaleProb = ph * 0.54, yScaleRe = ph * 0.34;
       const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
 
-      // Grid & Axis
       ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, yZero);
-      ctx.lineTo(padL + pw, yZero);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "11px ui-monospace, monospace";
       ctx.textAlign = "center";
-      for (let gx = 0; gx <= 30; gx += 5) {
-        const px = toX(gx);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
-        ctx.beginPath();
-        ctx.moveTo(px, padT);
-        ctx.lineTo(px, padT + ph);
-        ctx.stroke();
-        ctx.fillText(String(gx), px, h - 10);
+      if (!state.comoving) {
+        for (let gx = -5; gx <= 40; gx += 5) {
+          const px = toX(gx);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+          ctx.fillText(String(gx), px, h - 10);
+        }
+        ctx.fillText("Ort x", padL + pw - 16, h - 10);
+      } else {
+        for (let d = -10; d <= 10; d += 2.5) {
+          const px = toX(x0 + d);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+          ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
+          ctx.fillText((d >= 0 ? "+" : "") + d.toFixed(1), px, h - 10);
+        }
+        ctx.fillText("x − x₀(t)", padL + pw - 28, h - 10);
       }
-      ctx.fillText("Ort x", padL + pw - 16, h - 10);
 
-      // Peak probability reference (for scaling comfortably)
       const peak0 = Math.sqrt(2 / (Math.PI * state.a * state.a));
       const normProb = Math.max(peak0, 1.1);
       const normAmp = Math.sqrt(normProb);
-
       const N = 360;
-      const ptsProb = [];
-      const ptsRe = [];
-      const ptsChirp = [];
+      const ptsProb = [], ptsRe = [], ptsIm = [], ptsChirp = [], ptsRef = [];
+
       for (let i = 0; i <= N; i++) {
         const x = xMin + (i / N) * (xMax - xMin);
         const val = evalPsiX(x, state.a, state.k0, state.t);
         ptsProb.push([toX(x), yZero - (val.prob / normProb) * yScaleProb]);
         ptsRe.push([toX(x), yZero - (val.re / normAmp) * yScaleRe]);
-        // Show spatial quadratic chirp around x0 wrapped cleanly inside bottom strip
-        const phaseMod = Math.sin(val.chirp);
-        ptsChirp.push([toX(x), padT + ph * 0.87 - phaseMod * (ph * 0.09)]);
+        ptsIm.push([toX(x), yZero - (val.im / normAmp) * yScaleRe]);
+        ptsChirp.push([toX(x), padT + ph * 0.87 - Math.sin(val.chirp) * (ph * 0.09)]);
+        const refVal = peak0 * Math.exp(-(2 * (x - x0) * (x - x0)) / (state.a * state.a));
+        ptsRef.push([toX(x), yZero - (refVal / normProb) * yScaleProb]);
       }
 
-      // Filled |psi|^2
-      ctx.beginPath();
-      ctx.moveTo(ptsProb[0][0], yZero);
-      for (const [px, py] of ptsProb) ctx.lineTo(px, py);
-      ctx.lineTo(ptsProb[ptsProb.length - 1][0], yZero);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
-      ctx.fill();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
-      ctx.stroke();
+      if (state.showRef && state.t > 0.05) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ptsRef.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Re(psi)
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
-      ctx.stroke();
+      if (state.showProb) {
+        ctx.beginPath();
+        ctx.moveTo(ptsProb[0][0], yZero);
+        for (const [px, py] of ptsProb) ctx.lineTo(px, py);
+        ctx.lineTo(ptsProb[ptsProb.length - 1][0], yZero);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
 
-      // Chirp oscillation indicator
-      ctx.strokeStyle = "rgba(167, 139, 250, 0.78)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ptsChirp.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
-      ctx.stroke();
-      ctx.fillStyle = "#a78bfa";
-      ctx.textAlign = "left";
-      ctx.font = "10px system-ui, sans-serif";
-      ctx.fillText("sin(φ_chirp(x,t))", padL + 4, padT + ph * 0.78);
+      if (state.showIm) {
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.7)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ptsIm.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+
+      if (state.showRe) {
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+
+      if (state.showChirp) {
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.8)";
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ptsChirp.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+        ctx.fillStyle = "#a78bfa";
+        ctx.textAlign = "left";
+        ctx.font = "10px system-ui, sans-serif";
+        ctx.fillText("sin(φ_chirp(x,t))", padL + 4, padT + ph * 0.77);
+      }
+
+      // Phase crest marker at x_ph = (k0 / 2) * t
+      const xPh = 0.5 * state.k0 * state.t;
+      if (state.showRe && xPh >= xMin && xPh <= xMax && state.k0 > 0) {
+        const valPh = evalPsiX(xPh, state.a, state.k0, state.t);
+        const pxPh = toX(xPh);
+        const pyPh = yZero - (valPh.re / normAmp) * yScaleRe;
+        ctx.beginPath(); ctx.arc(pxPh, pyPh, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f43f5e"; ctx.fill();
+        ctx.fillStyle = "#fda4af"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("v_ph=v_g/2", pxPh, pyPh - 9);
+      }
 
       // Center marker x0(t)
-      const x0 = state.k0 * state.t;
       if (x0 >= xMin && x0 <= xMax) {
         const px0 = toX(x0);
         ctx.strokeStyle = "#f59e0b";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(px0, padT);
-        ctx.lineTo(px0, yZero + 12);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px0, padT); ctx.lineTo(px0, yZero + 12); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = "#f59e0b";
         ctx.textAlign = "center";
         ctx.font = "600 11px ui-monospace, monospace";
-        ctx.fillText(`x₀=${x0.toFixed(1)}`, px0, padT + 10);
+        ctx.fillText(`x₀=${x0.toFixed(1)}`, px0, padT - 6);
       }
     }
 
     function drawKSpace() {
-      const { w, h, ctx } = syncCanvasSize(kCanvas, 760, 220);
+      const { w, h, ctx } = syncCanvasSize(kCanvas, 760, 215);
       ctx.clearRect(0, 0, w, h);
 
-      const kMin = -4;
-      const kMax = 12;
-      const padL = 42, padR = 16, padT = 20, padB = 28;
-      const pw = w - padL - padR;
-      const ph = h - padT - padB;
+      const kMin = -4, kMax = 12;
+      const padL = 42, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
       const yZero = padT + ph * 0.72;
       const toX = k => padL + ((k - kMin) / (kMax - kMin)) * pw;
 
       ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, yZero);
-      ctx.lineTo(padL + pw, yZero);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      for (let gk = -2; gk <= 10; gk += 2) {
-        const px = toX(gk);
-        ctx.fillText(String(gk), px, h - 10);
-      }
-      ctx.fillText("Wellenzahl k", padL + pw - 36, h - 10);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
+      for (let gk = -2; gk <= 10; gk += 2) ctx.fillText(String(gk), toX(gk), h - 8);
+      ctx.fillText("Wellenzahl k", padL + pw - 36, h - 8);
 
       const a2 = state.a * state.a;
       const peakK = Math.sqrt(a2 / (2 * Math.PI));
       const N = 260;
 
-      // Filled |tilde psi(k)|^2
       ctx.beginPath();
       ctx.moveTo(toX(kMin), yZero);
       for (let i = 0; i <= N; i++) {
@@ -372,36 +444,27 @@
       ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
       ctx.fill();
 
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
         const val = peakK * Math.exp(-0.5 * a2 * (k - state.k0) ** 2);
-        const px = toX(k);
-        const py = yZero - (val / peakK) * (ph * 0.60);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const px = toX(k), py = yZero - (val / peakK) * (ph * 0.60);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      // Phase curvature cos(-k^2 t / 2) as wave in bottom strip + parabola guide
       ctx.strokeStyle = "rgba(167, 139, 250, 0.85)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
-        const phk = -0.5 * k * k * state.t;
-        const px = toX(k);
-        const py = padT + ph * 0.88 - Math.cos(phk) * (ph * 0.09);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        const px = toX(k), py = padT + ph * 0.88 - Math.cos(-0.5 * k * k * state.t) * (ph * 0.09);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
-      ctx.fillStyle = "#a78bfa";
-      ctx.textAlign = "left";
-      ctx.font = "10px system-ui, sans-serif";
+      ctx.fillStyle = "#a78bfa"; ctx.textAlign = "left"; ctx.font = "10px system-ui, sans-serif";
       ctx.fillText("cos(−½ k² t)", padL + 4, padT + ph * 0.81);
     }
 
@@ -410,8 +473,9 @@
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
       if (state.playing) {
-        state.t += dt * 0.75;
-        if (state.t > 5.0) state.t = 0;
+        state.t += dt * state.speed;
+        const tLimit = state.comoving ? 8.0 : Math.min(8.0, 34 / Math.max(2.5, state.k0));
+        if (state.t > tLimit) state.t = 0;
         slT.value = state.t.toFixed(2);
         updateMetrics();
       }

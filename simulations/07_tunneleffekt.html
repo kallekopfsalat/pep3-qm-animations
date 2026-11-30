@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>07 · Potentialstufe, Tunneleffekt &amp; Resonanzen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Potentialstufe, Tunneleffekt &amp; Resonanzen</h1>
+          <p class="subtitle">Exakte Streuzustände für E &lt; V₀ (evaneszent / Tunneln) und E &gt; V₀ (Quantenreflexion &amp; Ramsauer-Resonanzen)</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 4.4, 4.5</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="card">
+          <div class="card-title">
+            <span>Stationäre Streulösung: Re ψ(x, t) und Aufenthaltswahrscheinlichkeitsdichte |ψ(x)|²</span>
+            <span id="pot-tag" style="font-size:0.78rem;color:var(--cyan);">Rechteckbarriere (E &lt; V₀)</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="waveCanvas" width="760" height="300"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x)|² (Dichte)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t) (animiert)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Im ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Potential V(x) / V₀</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Gesamtenergie E / V₀</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Transmissionsspektrum T(E) über E / V₀</span>
+            <span id="res-tag" style="font-size:0.78rem;color:var(--emerald);">Resonanzen (T = 1) bei k'·a = nπ</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="transCanvas" width="760" height="190"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Potential-Geometrie</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="mode-barrier">Rechteckbarriere (Tunneleffekt)</button>
+            <button class="btn" type="button" id="mode-step">Potentialstufe (V₀ bei x = 0)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Presets</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="pre-tun">Tunneln (0.65 V₀)</button>
+            <button class="btn" type="button" id="pre-near">Knapp darunter (0.95 V₀)</button>
+            <button class="btn emerald" type="button" id="pre-res1">1. Resonanz (T = 1)</button>
+            <button class="btn amber" type="button" id="pre-step">Stufe E &lt; V₀</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Energieverhältnis E / V₀</span>
+            <span class="control-val" id="val-e">0.65 V₀</span>
+          </div>
+          <input id="sl-e" type="range" min="0.06" max="3.00" step="0.01" value="0.65">
+
+          <div id="width-group" style="display:flex;flex-direction:column;gap:0.4rem;">
+            <div class="control-label">
+              <span>Barrierenbreite a (2m V₀/ℏ² = 1)</span>
+              <span class="control-val" id="val-a">2.20</span>
+            </div>
+            <input id="sl-a" type="range" min="0.50" max="5.00" step="0.05" value="2.20">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Darstellung &amp; Zeitkontrolle</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-prob">|ψ|²</button>
+            <button class="btn active" type="button" id="tog-re">Re ψ</button>
+            <button class="btn" type="button" id="tog-im">Im ψ</button>
+          </div>
+          <div class="control-label">
+            <span>Geschwindigkeit</span>
+            <span class="control-val" id="val-speed">1.0×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.1" max="3.0" step="0.1" value="1.0">
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Transmissions- &amp; Streudaten</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Transmission T(E)</div>
+              <div class="metric-val emerald" id="m-t">–</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Reflexion R(E)</div>
+              <div class="metric-val rose" id="m-r">–</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-param">κ · a (Dämpfung)</div>
+              <div class="metric-val cyan" id="m-param">–</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Eindringtiefe δ = 1/(2κ)</div>
+              <div class="metric-val amber" id="m-delta">–</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <strong>Physik an der Barriere:</strong><br>
+          Für <strong>E &lt; V₀</strong> klingt ψ im Inneren exponentiell ab, koppelt aber bei endlicher Breite <em>a</em> am Ausgang wieder an eine laufende Welle an. Für <strong>E &gt; V₀</strong> gilt bei k'·a = nπ destruktive Reflexionsinterferenz (<strong>T = 1</strong>)!
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const waveCanvas = document.getElementById("waveCanvas");
+    const transCanvas = document.getElementById("transCanvas");
+
+    // Dimensionless units: V0 = 1, 2m/hbar^2 = 1 -> k = sqrt(E), kappa = sqrt(1 - E), k' = sqrt(E - 1)
+    const state = {
+      type: "barrier", // "barrier" | "step"
+      E: 0.65,
+      a: 2.20,
+      speed: 1.0,
+      playing: true,
+      time: 0,
+      showProb: true,
+      showRe: true,
+      showIm: false,
+    };
+
+    const slE = document.getElementById("sl-e");
+    const slA = document.getElementById("sl-a");
+    const slSpeed = document.getElementById("sl-speed");
+    const widthGroup = document.getElementById("width-group");
+    const btnPlay = document.getElementById("btn-play");
+
+    function cMul(z1, z2) { return { re: z1.re * z2.re - z1.im * z2.im, im: z1.re * z2.im + z1.im * z2.re }; }
+    function cDiv(z1, z2) {
+      const d = z2.re * z2.re + z2.im * z2.im;
+      return { re: (z1.re * z2.re + z1.im * z2.im) / d, im: (z1.im * z2.re - z1.re * z2.im) / d };
+    }
+    function cExp(theta) { return { re: Math.cos(theta), im: Math.sin(theta) }; }
+    function cAdd(z1, z2) { return { re: z1.re + z2.re, im: z1.im + z2.im }; }
+    function cScale(z, s) { return { re: z.re * s, im: z.im * s }; }
+
+    function calcCoefficients(E, a, type) {
+      const k = Math.sqrt(E);
+      if (type === "step") {
+        if (E < 1.0) {
+          const kappa = Math.sqrt(Math.max(1e-6, 1.0 - E));
+          const numB = { re: kappa, im: k };
+          const den = { re: -kappa, im: k };
+          const B = cDiv(numB, den);
+          const C = cDiv({ re: 0, im: 2 * k }, den);
+          return { T: 0, R: 1, B, C, kappa, kp: 0 };
+        } else {
+          const kp = Math.sqrt(Math.max(1e-6, E - 1.0));
+          const B = { re: (k - kp) / (k + kp), im: 0 };
+          const C = { re: (2 * k) / (k + kp), im: 0 };
+          const T = (4 * k * kp) / ((k + kp) * (k + kp));
+          return { T, R: 1 - T, B, C, kappa: 0, kp };
+        }
+      } else {
+        // Rectangular barrier on [0, a]
+        if (Math.abs(E - 1.0) < 1e-4) {
+          // Smooth limit E -> V0
+          const ka = k * a;
+          const denom = 1 + 0.25 * ka * ka;
+          const T = 1 / denom;
+          const A = { re: 1, im: -0.5 * ka };
+          const B = { re: 0, im: -0.5 * ka };
+          const rAmp = cDiv(B, A);
+          const tAmp = cDiv({ re: 1, im: 0 }, A);
+          return { T, R: 1 - T, rAmp, tAmp, exactLimit: true, A };
+        } else if (E < 1.0) {
+          const kappa = Math.sqrt(1.0 - E);
+          const sh = Math.sinh(kappa * a), ch = Math.cosh(kappa * a);
+          const A = { re: ch, im: 0.5 * (kappa / k - k / kappa) * sh };
+          const B = { re: 0, im: -0.5 * (kappa / k + k / kappa) * sh };
+          const denom2 = A.re * A.re + A.im * A.im;
+          const T = 1 / denom2;
+          return { T, R: 1 - T, A, B, rAmp: cDiv(B, A), tAmp: cDiv({ re: 1, im: 0 }, A), kappa, kp: 0 };
+        } else {
+          const kp = Math.sqrt(E - 1.0);
+          const sn = Math.sin(kp * a), cs = Math.cos(kp * a);
+          const A = { re: cs, im: -0.5 * (k / kp + kp / k) * sn };
+          const B = { re: 0, im: 0.5 * (kp / k - k / kp) * sn };
+          const denom2 = A.re * A.re + A.im * A.im;
+          const T = 1 / denom2;
+          return { T, R: 1 - T, A, B, rAmp: cDiv(B, A), tAmp: cDiv({ re: 1, im: 0 }, A), kappa: 0, kp };
+        }
+      }
+    }
+
+    function evalPhi(x, E, a, type, coef) {
+      const k = Math.sqrt(E);
+      if (type === "step") {
+        if (x < 0) {
+          return cAdd(cExp(k * x), cMul(coef.B, cExp(-k * x)));
+        }
+        if (E < 1.0) {
+          return cScale(coef.C, Math.exp(-coef.kappa * x));
+        }
+        return cMul(coef.C, cExp(coef.kp * x));
+      } else {
+        if (x < 0) {
+          return cAdd(cExp(k * x), cMul(coef.rAmp, cExp(-k * x)));
+        }
+        if (x > a) {
+          return cMul(coef.tAmp, cExp(k * (x - a)));
+        }
+        // Inside barrier [0, a]: backward from phi(a)=1, phi'(a)=ik, divided by A
+        const d = a - x;
+        let phiUnnorm;
+        if (coef.exactLimit) {
+          phiUnnorm = { re: 1, im: -k * d };
+        } else if (E < 1.0) {
+          phiUnnorm = { re: Math.cosh(coef.kappa * d), im: -(k / coef.kappa) * Math.sinh(coef.kappa * d) };
+        } else {
+          phiUnnorm = { re: Math.cos(coef.kp * d), im: -(k / coef.kp) * Math.sin(coef.kp * d) };
+        }
+        return cDiv(phiUnnorm, coef.A);
+      }
+    }
+
+    function updateMetrics() {
+      const coef = calcCoefficients(state.E, state.a, state.type);
+      document.getElementById("val-e").textContent = state.E.toFixed(2) + " V₀";
+      document.getElementById("val-a").textContent = state.a.toFixed(2);
+      document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
+      document.getElementById("m-t").textContent = (coef.T * 100).toFixed(1) + " %";
+      document.getElementById("m-r").textContent = (coef.R * 100).toFixed(1) + " %";
+
+      if (state.E < 1.0) {
+        const kappa = Math.sqrt(1 - state.E);
+        const delta = 1 / (2 * kappa);
+        document.getElementById("lbl-param").textContent = state.type === "barrier" ? "κ · a (Dämpfung)" : "Abklingrate κ";
+        document.getElementById("m-param").textContent = state.type === "barrier" ? (kappa * state.a).toFixed(2) : kappa.toFixed(2);
+        document.getElementById("m-delta").textContent = delta.toFixed(2);
+        document.getElementById("pot-tag").textContent =
+          (state.type === "barrier" ? "Rechteckbarriere" : "Potentialstufe") + " (E < V₀ · evaneszent)";
+      } else {
+        const kp = Math.sqrt(Math.max(0, state.E - 1));
+        document.getElementById("lbl-param").textContent = state.type === "barrier" ? "k'·a / π (Resonanz bei n)" : "k' / k";
+        document.getElementById("m-param").textContent = state.type === "barrier" ? ((kp * state.a) / Math.PI).toFixed(2) + " π" : (kp / Math.sqrt(state.E)).toFixed(2);
+        document.getElementById("m-delta").textContent = "∞ (propagiert)";
+        document.getElementById("pot-tag").textContent =
+          (state.type === "barrier" ? "Rechteckbarriere" : "Potentialstufe") + " (E ≥ V₀ · Quantenreflexion)";
+      }
+    }
+
+    function setType(t) {
+      state.type = t;
+      document.getElementById("mode-barrier").classList.toggle("active", t === "barrier");
+      document.getElementById("mode-step").classList.toggle("active", t === "step");
+      widthGroup.style.display = t === "barrier" ? "flex" : "none";
+      document.getElementById("res-tag").style.visibility = t === "barrier" ? "visible" : "hidden";
+      updateMetrics();
+    }
+
+    document.getElementById("mode-barrier").addEventListener("click", () => setType("barrier"));
+    document.getElementById("mode-step").addEventListener("click", () => setType("step"));
+
+    slE.addEventListener("input", () => { state.E = parseFloat(slE.value); updateMetrics(); });
+    slA.addEventListener("input", () => { state.a = parseFloat(slA.value); updateMetrics(); });
+    slSpeed.addEventListener("input", () => { state.speed = parseFloat(slSpeed.value); updateMetrics(); });
+
+    btnPlay.addEventListener("click", () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? "Pause" : "Abspielen";
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      setType("barrier");
+      state.E = 0.65; state.a = 2.20; state.speed = 1.0; state.time = 0;
+      slE.value = "0.65"; slA.value = "2.20"; slSpeed.value = "1.0";
+      updateMetrics();
+    });
+
+    function clearPresetBtns() {
+      ["pre-tun", "pre-near", "pre-res1", "pre-step"].forEach(id => document.getElementById(id).classList.remove("active"));
+    }
+    document.getElementById("pre-tun").addEventListener("click", e => {
+      clearPresetBtns(); e.target.classList.add("active");
+      setType("barrier"); state.E = 0.65; state.a = 2.20;
+      slE.value = "0.65"; slA.value = "2.20"; updateMetrics();
+    });
+    document.getElementById("pre-near").addEventListener("click", e => {
+      clearPresetBtns(); e.target.classList.add("active");
+      setType("barrier"); state.E = 0.95; state.a = 2.20;
+      slE.value = "0.95"; slA.value = "2.20"; updateMetrics();
+    });
+    document.getElementById("pre-res1").addEventListener("click", e => {
+      clearPresetBtns(); e.target.classList.add("active");
+      setType("barrier");
+      // 1st resonance: k' * a = pi -> E = 1 + (pi / a)^2
+      state.a = 3.0; slA.value = "3.0";
+      state.E = Math.min(3.0, 1 + (Math.PI / state.a) ** 2);
+      slE.value = state.E.toFixed(2);
+      updateMetrics();
+    });
+    document.getElementById("pre-step").addEventListener("click", e => {
+      clearPresetBtns(); e.target.classList.add("active");
+      setType("step"); state.E = 0.65; slE.value = "0.65"; updateMetrics();
+    });
+
+    function toggleCurve(id, prop) {
+      document.getElementById(id).addEventListener("click", e => {
+        state[prop] = !state[prop];
+        e.target.classList.toggle("active", state[prop]);
+      });
+    }
+    toggleCurve("tog-prob", "showProb");
+    toggleCurve("tog-re", "showRe");
+    toggleCurve("tog-im", "showIm");
+
+    function syncCanvasSize(canvas, aspectW, aspectH) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(280, Math.round(rect.width));
+      const h = Math.round(w * (aspectH / aspectW));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function drawWave() {
+      const { w, h, ctx } = syncCanvasSize(waveCanvas, 760, 300);
+      ctx.clearRect(0, 0, w, h);
+
+      const xMin = -10, xMax = 12;
+      const padL = 40, padR = 16, padT = 22, padB = 28;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
+      const yBase = padT + ph * 0.85;
+      const yV0 = padT + ph * 0.42; // V = V0 height
+
+      // Draw potential barrier / step
+      ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2;
+      if (state.type === "step") {
+        ctx.fillRect(toX(0), yV0, toX(xMax) - toX(0), yBase - yV0);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), yBase); ctx.lineTo(toX(0), yBase);
+        ctx.lineTo(toX(0), yV0); ctx.lineTo(toX(xMax), yV0);
+        ctx.stroke();
+      } else {
+        const x0 = toX(0), x1 = toX(state.a);
+        ctx.fillRect(x0, yV0, x1 - x0, yBase - yV0);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), yBase); ctx.lineTo(x0, yBase);
+        ctx.lineTo(x0, yV0); ctx.lineTo(x1, yV0);
+        ctx.lineTo(x1, yBase); ctx.lineTo(toX(xMax), yBase);
+        ctx.stroke();
+      }
+
+      // Energy line E / V0 relative to V0 height (clamp visual height nicely)
+      const yE = yBase - Math.min(2.1, state.E) * (yBase - yV0);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.8)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yE); ctx.lineTo(padL + pw, yE); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f59e0b"; ctx.font = "600 11px ui-monospace, monospace"; ctx.textAlign = "left";
+      ctx.fillText(`E = ${state.E.toFixed(2)} V₀`, padL + 4, yE - 6);
+
+      // Wavefunction centered around yE
+      const coef = calcCoefficients(state.E, state.a, state.type);
+      const phaseFactor = cExp(-state.E * state.time * 4.5);
+      const scaleRe = ph * 0.14;
+      const scaleProb = ph * 0.085;
+      const N = 420;
+      const ptsProb = [], ptsRe = [], ptsIm = [];
+
+      for (let i = 0; i <= N; i++) {
+        const x = xMin + (i / N) * (xMax - xMin);
+        const phi = evalPhi(x, state.E, state.a, state.type, coef);
+        const psi = cMul(phi, phaseFactor);
+        const prob = phi.re * phi.re + phi.im * phi.im;
+        ptsProb.push([toX(x), Math.max(padT, yE - prob * scaleProb)]);
+        ptsRe.push([toX(x), yE - psi.re * scaleRe]);
+        ptsIm.push([toX(x), yE - psi.im * scaleRe]);
+      }
+
+      if (state.showProb) {
+        ctx.beginPath(); ctx.moveTo(toX(xMin), yE);
+        for (const [px, py] of ptsProb) ctx.lineTo(px, py);
+        ctx.lineTo(toX(xMax), yE); ctx.closePath();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.16)"; ctx.fill();
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.0; ctx.beginPath();
+        ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+      if (state.showIm) {
+        ctx.strokeStyle = "rgba(167, 139, 250, 0.78)"; ctx.lineWidth = 1.4; ctx.beginPath();
+        ptsIm.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+      if (state.showRe) {
+        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.1; ctx.beginPath();
+        ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillText("x = 0", toX(0), h - 8);
+      if (state.type === "barrier") ctx.fillText(`x = a (${state.a.toFixed(1)})`, toX(state.a), h - 8);
+      ctx.fillStyle = "#fda4af"; ctx.fillText("V₀", padL - 16, yV0 + 4);
+    }
+
+    function drawTransmission() {
+      const { w, h, ctx } = syncCanvasSize(transCanvas, 760, 190);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 44, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const eMax = 3.0;
+      const toX = E => padL + (E / eMax) * pw;
+      const toY = T => padT + ph - T * ph;
+
+      // Grid
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)"; ctx.lineWidth = 1;
+      for (const tv of [0, 0.5, 1.0]) {
+        const py = toY(tv);
+        ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pw, py); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "right";
+        ctx.fillText(tv.toFixed(1), padL - 6, py + 3);
+      }
+
+      // E = V0 vertical line
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.65)"; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(toX(1.0), padT); ctx.lineTo(toX(1.0), padT + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // T(E) curve
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4; ctx.beginPath();
+      const N = 260;
+      for (let i = 0; i <= N; i++) {
+        const E = 0.04 + (i / N) * (eMax - 0.04);
+        const { T } = calcCoefficients(E, state.a, state.type);
+        const px = toX(E), py = toY(T);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Current point marker
+      const cur = calcCoefficients(state.E, state.a, state.type);
+      const px = toX(state.E), py = toY(cur.T);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#f59e0b"; ctx.fill();
+      ctx.strokeStyle = "#0b1120"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
+      for (const ev of [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) {
+        ctx.fillText(ev === 1.0 ? "1.0 (V₀)" : ev.toFixed(1), toX(ev), h - 8);
+      }
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) state.time += dt * state.speed;
+      drawWave();
+      drawTransmission();
+      requestAnimationFrame(tick);
+    }
+
+    updateMetrics();
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
