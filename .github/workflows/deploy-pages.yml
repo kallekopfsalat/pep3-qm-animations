@@ -1,4 +1,4 @@
-name: Deploy PEP3 Simulations to GitHub Pages
+name: Deploy PEP3 Script & Simulations to GitHub Pages
 
 on:
   push:
@@ -24,10 +24,27 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload simulations artifact
+      - name: Install Typst 0.15.1
+        run: |
+          curl -sSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz -o typst.tar.xz
+          tar -xf typst.tar.xz
+          sudo mv typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          rm -rf typst.tar.xz typst-x86_64-unknown-linux-musl
+          typst --version
+
+      - name: Build PDFs and assemble _site
+        run: |
+          mkdir -p _site
+          cp -r simulations/* _site/
+          typst compile main.typ _site/PEP3_Skript.pdf
+          typst compile cheat_sheet_qm.typ _site/PEP3_CheatSheet.pdf
+          BUILD_DATE=$(TZ=Europe/Berlin date +"%d.%m.%Y")
+          sed -i "s/Aktueller Stand/Stand: ${BUILD_DATE}/g" _site/index.html
+
+      - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./simulations
+          path: ./_site
 
   deploy:
     environment:

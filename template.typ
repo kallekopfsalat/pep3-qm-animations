@@ -3,7 +3,7 @@
 #let draw = cetz.draw
 
 // --- Zentrale Basis-URL für interaktive HTML5-Simulationen (GitHub Pages) ---
-#let sim-base-url = "https://SergeantKalSkirata.github.io/pep3-qm-animations"
+#let sim-base-url = "https://kallekopfsalat.github.io/pep3-qm-animations"
 
 // --- Farbpalette (Modernes Physik-Lehrbuch) ---
 #let col-primary = rgb("#1a365d")   // Tiefes Marineblau

@@ -1,7 +1,8 @@
-# Temporäre Render-Dateien & Arbeitsverzeichnisse
+# Temporäre Render-Dateien & Build-Ausgaben
 *.png
 *.jpg
 scratch/
+_site/
 
 # Betriebssystem & Editoren
 .DS_Store

@@ -232,6 +232,42 @@ a:hover {
   text-decoration: none;
 }
 
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 1rem;
+}
+
+.download-card {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.08), var(--card) 55%);
+}
+
+.download-card:hover {
+  border-color: var(--emerald);
+  box-shadow: 0 10px 25px -10px rgba(16, 185, 129, 0.22);
+}
+
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.download-actions .hub-cta {
+  flex: 1 1 130px;
+}
+
+.hub-cta.emerald {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.42);
+  color: var(--emerald);
+}
+
+.hub-cta.emerald:hover {
+  background: rgba(16, 185, 129, 0.24);
+}
+
 /* Simulation Workspace */
 .sim-layout {
   display: grid;
