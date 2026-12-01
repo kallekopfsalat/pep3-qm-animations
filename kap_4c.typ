@@ -390,3 +390,18 @@ Die klassische Wahrscheinlichkeitsdichte ist exakt der glatte Scharmittelwert de
 #simulation("08_harmonischer_oszillator.html", "Harmonischer Oszillator, Kohärente Zustände & Korrespondenzprinzip")[
   Erkunde Energieeigenzustände $ket(n)$ ($n = 0 dots 15$) inklusive Tunnelwahrscheinlichkeit in den klassisch verbotenen Bereich und Bohrscher Korrespondenz zu $P_"cl" (x)$ oder beobachte nicht zerfließende kohärente Glauber-Zustände $ket(alpha)$ inklusive Poisson-Verteilung und Phasenraum-Kreisbahn.
 ]
+
+#line(length: 100%, stroke: 0.5pt + luma(180))
+
+#uebung(title: "Bezug zu Blatt 08 (Aufgaben 8.2 & 8.3): Harmonischer Oszillator – Varianzen & Zeitentwicklung")[
+  - *Aufgabe 8.2 (Scharfe Observablen aus unscharfen):* Die Eigenfunktionen $psi_n (x) = N_n H_n (x \/ sigma) e^(-(x \/ sigma)^2 \/ 2)$ mit der Oszillatorlänge $sigma = sqrt(planck \/ (m omega))$ sind gleichzeitig Eigenfunktionen der Fouriertransformation (mit Impulsbreite $sigma_k = 1 \/ sigma$). Berechnet man $op(E)_"kin" = op(p)^2 \/ (2m)$ bequem in der Impulsbasis und $op(E)_"pot" = 1/2 m omega^2 op(x)^2$ in der Ortsbasis, erhält man (Virialsatz):
+    $ expval(E_"kin")_n = expval(E_"pot")_n = 1/2 planck omega (n + 1/2) $
+    mit nicht verschwindenden Einzelvarianzen (für $n = 0$: $1/8 planck^2 omega^2$; für $n = 1$: $3/8 planck^2 omega^2$):
+    $ Delta^2 E_("kin", n) = Delta^2 E_("pot", n) = 1/8 planck^2 omega^2 (n^2 + n + 1) > 0. $
+    Obwohl kinetische und potentielle Energie einzeln *unscharf* sind, ist ihre Summe $op(H) = op(E)_"kin" + op(E)_"pot"$ in jedem Energieeigenzustand $ket(n)$ absolut *scharf*: $expval(E_"ges")_n = planck omega (n + 1/2)$ und $Delta^2 E_("ges", n) = 0$.
+
+  - *Aufgabe 8.3 (Zeitentwicklung einer Superposition):* Startet das Teilchen im Zustand $ket(Psi(0)) = 1/sqrt(2) (ket(0) + ket(1))$, entwickelt es sich gemäß
+    $ ket(Psi(t)) = (e^(-i omega t \/ 2)) / sqrt(2) (ket(0) + e^(-i omega t) ket(1)). $
+    Da $bra(n) op(x) ket(n) = 0$ aus Paritätsgründen verschwindet und das Übergangsmatrixelement $bra(0) op(x) ket(1) = sigma \/ sqrt(2)$ beträgt, schwingt der Ortserwartungswert exakt wie ein klassischer harmonischer Oszillator mit Periode $T = 2 pi \/ omega$:
+    $ expval(x)(t) = sigma / sqrt(2) cos(omega t) = sqrt(planck / (2 m omega)) cos(omega t). $
+]

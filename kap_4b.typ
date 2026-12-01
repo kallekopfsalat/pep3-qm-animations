@@ -225,6 +225,18 @@ $ phi.alt_I (x) = A e^(i k x) + B e^(-i k x), wide phi.alt_(I I) (x) = C e^(i k'
 *Physikalische Bedeutung der Quantenreflexion:*
 Obwohl das Teilchen klassisch die Stufe zu $100\%$ überwinden müsste ($R_"klass" = 0$), wird an der sprunghaften Änderung des Potentials stets ein endlicher Bruchteil der Materiewelle reflektiert. Dies ist das exakte quantenmechanische Analogon zur partiellen Reflexion von Licht beim Übergang zwischen zwei Medien mit unterschiedlichem Brechungsindex $n_1 = k / k_0$ und $n_2 = k' / k_0$.
 
+#uebung(title: "Bezug zu Blatt 08 (Aufgabe 8.1): Streuung an einer absteigenden Potentialstufe")[
+  Ein stationärer Teilchenstrom $j_0 = N_0 \/ tau$ aus Teilchen der Energie $E$ und Masse $m$ trifft von links ($x < 0$) auf eine *absteigende* Potentialstufe der Höhe $V_0 < E$ bei $x = 0$.
+
+  - *Amplitude über die Stromdichte:* Da eine ebene De-Broglie-Welle nicht normierbar ist, wird die Amplitude über die Wahrscheinlichkeitsstromdichte
+    $ j(x, t) = (i planck) / (2 m) (Psi (partial Psi^*) / (partial x) - Psi^* (partial Psi) / (partial x)) $
+    festgelegt. Für die einlaufende Welle ergibt sich $abs(A) = sqrt(j_0 m \/ (planck k_1))$ mit $k_1 = sqrt(2 m (E - V_0)) \/ planck$ ($x < 0$) und $k_2 = sqrt(2 m E) \/ planck$ ($x >= 0$).
+  - *Stetigkeit bei $x = 0$:* Aus $psi(0^-) = psi(0^+)$ und $psi'(0^-) = psi'(0^+)$ folgen $B = A (k_1 - k_2)/(k_1 + k_2)$ sowie $C = A (2 k_1)/(k_1 + k_2)$.
+  - *Quantenreflexion & Stromerhaltung:* Die Verhältnisse der Teilchenströme liefern
+    $ R = (k_1 abs(B)^2) / (k_1 abs(A)^2) = ((k_1 - k_2) / (k_1 + k_2))^2, quad T = (k_2 abs(C)^2) / (k_1 abs(A)^2) = (4 k_1 k_2) / (k_1 + k_2)^2 $
+    mit $R + T = 1$. Selbst an einer *absteigenden* Stufe tritt für $k_1 != k_2$ stets Reflexion ($R > 0$) auf – ein rein wellenmechanischer Effekt ohne klassisches Analogon.
+]
+
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
 == Der Tunneleffekt an einer Potentialbarriere
