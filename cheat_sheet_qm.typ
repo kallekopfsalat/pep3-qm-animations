@@ -1,4 +1,4 @@
-// Luftige, ruhige Formel-Referenz für Experimentalphysik III (Kap. 1–4)
+// Luftige, ruhige Formel-Referenz für Experimentalphysik III (Kap. 1–5)
 // Kompiliert direkt mit Typst 0.15 (keine externen Pakete erforderlich)
 
 #let col-primary = rgb("#1a365d")
@@ -24,7 +24,7 @@
         grid(
           columns: (1fr, auto),
           align(left)[Experimentalphysik III – Quantenmechanik],
-          align(right)[_Schnellübersicht & Formel-Referenz (Kap. 1–4)_],
+          align(right)[_Schnellübersicht & Formel-Referenz (Kap. 1–5)_],
         ),
         line(length: 100%, stroke: 0.4pt + col-rule),
       )
@@ -95,7 +95,7 @@
     [
       #text(size: 14.5pt, weight: "bold", fill: white)[Experimentalphysik III – Quantenmechanik] \
       #v(0.15em)
-      #text(size: 8.6pt, fill: luma(220))[Schnellübersicht & Formel-Referenz für Übungen (Kap. 1–4)]
+      #text(size: 8.6pt, fill: luma(220))[Schnellübersicht & Formel-Referenz für Übungen (Kap. 1–5)]
     ],
     align(right)[
       #text(size: 8.6pt, fill: luma(215))[PEP3 · WS 2026/27 \ Prof. Dr. M. Oberthaler]
@@ -381,13 +381,102 @@
     $N$ Doppelbindungen: $d = (N + 1) dot 0.14 thin "nm"$, $quad E_n = cal(E) (n / d)^2$ mit $cal(E) = (pi^2 planck^2) / (2 m_e) approx 0.38 thin "eV nm"^2$ \
     Optischer Übergang HOMO $->$ LUMO ($N$ Elektronenpaare): $Delta E_"opt" = E_(N+1) - E_N = (2 N + 1) E_1$
   ],
+
+  topic("Quanten-Revivals", note: [Rephasierung im Kasten ($E_n prop n^2$)]),
+  [
+    Symmetrisches Paket ($n = 2k + 1$): $Delta E_"min" = E_3 - E_1 = 8 E_1$, $quad T_"rev" = h / (8 E_1)$, $quad T_"cl" = h / (2 n_0 E_1)$ \
+    Verhältnis $T_"rev" / T_"cl" = n_0 / 4$; $quad$ fraktionale Revivals bei $t = T_"rev" / 2$ (invertiert) und $T_"rev" / 4$ (Aufspaltung)
+  ],
 )
 
 // ============================================================================
-// 7. NATURKONSTANTEN & ÜBUNGS-SHORTCUTS
+// 7. STREUUNG, TUNNELEFFEKT & HARMONISCHER OSZILLATOR (KAP. 4.3–4.7)
 // ============================================================================
 
-#sec("7", "Naturkonstanten & Übungs-Shortcuts")
+#sec("7", "Streuung, Tunneleffekt & Harmonischer Oszillator (Kap. 4.3–4.7)")
+
+#ftable(
+  topic("Stromdichte & Stetigkeit", note: [Sprungstelle bei $x = 0$, $V_0 < oo$]),
+  [
+    $j(x, t) = planck / (2 m i) (Psi^* (partial Psi) / (partial x) - Psi (partial Psi^*) / (partial x)) = (planck k) / m |A|^2$ (ebene Welle); $quad$ Stetigkeit: $phi.alt_I (0) = phi.alt_(I I) (0)$, $phi.alt'_I (0) = phi.alt'_(I I) (0)$
+  ],
+
+  topic("Potentialstufe", note: [$k = sqrt(2 m E) / planck$]),
+  [
+    $E < V_0$ ($kappa = sqrt(2 m (V_0 - E)) / planck$): $phi.alt_(I I) prop e^(-kappa x)$, Eindringtiefe $delta = 1 / (2 kappa)$, Totalreflexion $R = 1$ \
+    $E > V_0$ ($k' = sqrt(2 m (E - V_0)) / planck$): Quantenreflexion $R = ((k - k') / (k + k'))^2$, $quad T = (4 k k') / (k + k')^2$, $quad R + T = 1$ (auch bei absteigender Stufe)
+  ],
+
+  topic("Tunneleffekt & Resonanzen", note: [Barriere der Breite $a$ und Höhe $V_0$]),
+  [
+    $E < V_0$: $T(E) = [1 + V_0^2 / (4 E (V_0 - E)) sinh^2(kappa a)]^(-1)$; $quad$ dick ($kappa a >> 1$): $T approx 16 E / V_0 (1 - E / V_0) e^(-2 kappa a)$ \
+    $E > V_0$: $T(E) = [1 + V_0^2 / (4 E (E - V_0)) sin^2(k' a)]^(-1)$; $quad$ Ramsauer-Resonanzen $T = 1$ bei $k' a = n pi$ ($a = n lambda'_"dB" / 2$)
+  ],
+
+  topic("Harmonischer Oszillator", note: [$V(x) = 1 / 2 m omega^2 x^2$, $a_"ho" = sqrt(planck / (m omega))$]),
+  [
+    $E_n = planck omega (n + 1 / 2)$ ($n in NN_0$), $quad phi.alt_n (x) = (pi^(1 / 4) sqrt(2^n n! a_"ho"))^(-1) H_n (x / a_"ho") e^(-x^2 / (2 a_"ho"^2))$ \
+    $H_0 = 1, thin H_1 = 2 xi, thin H_2 = 4 xi^2 - 2$ ($xi = x / a_"ho"$); $quad$ Umkehrpunkte $x_u = plus.minus sqrt(2n + 1) a_"ho"$, $quad P(|x| > a_"ho")_(n=0) approx 15.7 thin %$ \
+    Virialsatz: $expval(E_"kin")_n = expval(E_"pot")_n = 1 / 2 E_n$; $quad$ Einzelvarianz $Delta^2 E_("kin/pot", n) = 1 / 8 planck^2 omega^2 (n^2 + n + 1)$
+  ],
+
+  topic("Leiterop. & Ehrenfest", note: [$[hat(a), hat(a)^dagger] = bb(1)$, $hat(H) = planck omega (hat(a)^dagger hat(a) + 1 / 2)$]),
+  [
+    $hat(a) = 1 / sqrt(2) (hat(x) / a_"ho" + i (a_"ho" / planck) hat(p))$, $quad hat(a) ket(n) = sqrt(n) ket(n - 1)$, $quad hat(a)^dagger ket(n) = sqrt(n + 1) ket(n + 1)$ \
+    Ehrenfest: $d / (d t) expval(hat(A)) = 1 / (i planck) expval([hat(A), hat(H)])$ $==>$ $d^2 / (d t^2) expval(x) + omega^2 expval(x) = 0$ (exakt klassische Bahn!)
+  ],
+
+  topic("Kohärente Zustände", note: [Glauber-Zustand $ket(alpha)$ & Korrespondenz]),
+  [
+    $hat(a) ket(alpha) = alpha ket(alpha)$ mit $alpha = x_"shift" / (sqrt(2) a_"ho")$: Poisson-Besetzung $P(n) = |alpha|^(2n) / n! e^(-|alpha|^2)$ ($overline(N) = |alpha|^2$) \
+    Formstabile Schwingung $expval(x)(t) = x_"shift" cos(omega t)$; $quad$ klassische Aufenthaltsdichte ($n >> 1$): $P_"cl" (x) = 1 / (pi sqrt(x_"max"^2 - x^2))$
+  ],
+)
+
+// ============================================================================
+// 8. DAS WASSERSTOFFATOM & BAHNDREHIMPULS (KAP. 5)
+// ============================================================================
+
+#pagebreak()
+#sec("8", "Das Wasserstoffatom & Bahndrehimpuls (Kap. 5)")
+
+#ftable(
+  topic("Rydberg-Formel & Serien", note: [Spektrallinien $h nu = E_(n_2) - E_(n_1)$]),
+  [
+    $tilde(nu) = 1 / lambda = R_y (1 / n_1^2 - 1 / n_2^2)$ ($n_1 < n_2$): Lyman ($n_1 = 1$, UV), Balmer ($n_1 = 2$, vis.), Paschen ($n_1 = 3$, IR)
+  ],
+
+  topic([Zweikörperproblem & $E_n$], note: [$mu = (m_K m_e) / (m_K + m_e) approx 0.999456 thin m_e$]),
+  [
+    Bohr-Radius: $a_0 = (4 pi epsilon_0 planck^2) / (m_e e^2) approx 0.529 thin "Å"$ (bzw. $a_B'$ mit $mu$); $quad$ Coulomb-Energie: $E_n = - R_y^* Z^2 / n^2$ ($R_y^* approx 13.6 thin "eV"$) \
+    $n^2$-fache $l$-Entartung (ohne Spin); Feinstruktur $approx 10^(-4) thin "eV"$, Hyperfeinstruktur & Lamb-Shift $approx 10^(-6) thin "eV"$
+  ],
+
+  topic("Separation & Radialanteil", note: [$psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) Y_l^m (theta, phi.alt)$]),
+  [
+    Quantenzahlen: $n >= 1$, $l in {0, dots, n - 1}$ ($s, p, d, f, g$), $m in {-l, dots, +l}$; $quad$ Knoten: $n - l - 1$ radial, $l$ polar/azimutal \
+    $V_"eff" (r) = -(Z e^2) / (4 pi epsilon_0 r) + (planck^2 l (l + 1)) / (2 mu r^2)$, $quad$ Radialdichte $P_(n l) (r) = r^2 |R_(n l) (r)|^2$, $quad expval(r)_(n l m) = a_B' / (2 Z) [3 n^2 - l (l + 1)]$ \
+    $R_(10) = 2 (Z / a_B')^(3 / 2) e^(- Z r / a_B')$ ($r_"max" = a_0$, $expval(r) = 3 / 2 a_0$), $quad R_(20) = 1 / (2 sqrt(2)) (Z / a_B')^(3 / 2) (2 - Z r / a_B') e^(- Z r / (2 a_B'))$; $quad$ Zirkular ($l = n - 1$): $r_"max" = n^2 a_0$
+  ],
+
+  topic([Drehimpuls & $Y_l^m$], note: [Richtungsquantelung (Kegelmodell)]),
+  [
+    $[hat(L)_x, hat(L)_y] = i planck hat(L)_z$ (zyklisch), $[hat(L)^2, hat(L)_i] = 0$; $quad |arrow(L)| = sqrt(l (l + 1)) planck$, $L_z = m planck$, Kegelwinkel $cos alpha = m / sqrt(l (l + 1))$ \
+    $Y_0^0 = 1 / (2 sqrt(pi))$, $quad Y_1^0 = 1 / 2 sqrt(3 / pi) cos theta$, $quad Y_1^(plus.minus 1) = minus.plus 1 / 2 sqrt(3 / (2 pi)) sin theta e^(plus.minus i phi.alt)$ (Torus!); $p_x prop Y_1^(-1) - Y_1^(+1)$
+  ],
+
+  topic("Bohr, Rydberg & Dipole", note: [Korrespondenzprinzip & Auswahlregeln]),
+  [
+    Bohr-Bedingung: $2 pi r = n lambda_"dB" <=> L = n planck$, $r_n = (n^2 a_0) / Z$, Virialsatz $E_"kin" = - 1 / 2 E_"pot"$; $quad n >> 1, Delta n = 1 ==> nu_"QM" -> nu_"kl"$ \
+    Dipolübergang: Superposition erzeugt oszillierendes $expval(arrow(r))(t)$ mit $omega_(12) = (E_2 - E_1) / planck$; erlaubt: $Delta l = plus.minus 1$, $Delta m in {0 (pi), plus.minus 1 (sigma^(plus.minus))}$
+  ],
+)
+
+// ============================================================================
+// 9. NATURKONSTANTEN & ÜBUNGS-SHORTCUTS
+// ============================================================================
+
+#sec("9", "Naturkonstanten & Übungs-Shortcuts")
 
 #table(
   columns: (1fr, 1fr, 1fr),
@@ -398,9 +487,12 @@
   [*Reduziertes Quantum* \ $planck = h / (2 pi) = 1.055 dot 10^(-34) thin "J s"$],
   [*Lichtgeschwindigkeit* \ $c = 2.998 dot 10^8 thin "m/s"$],
   [*Elementarladung / eV* \ $e = 1.602 dot 10^(-19) thin "C"$ \ $1 thin "eV" = 1.602 dot 10^(-19) thin "J"$],
-  [*Elektronenmasse* \ $m_e = 9.109 dot 10^(-31) thin "kg"$],
-  [*Boltzmann-Konstante* \ $k_B = 1.381 dot 10^(-23) thin "J/K"$],
+  [*Elektronen- & Protonenmasse* \ $m_e = 9.109 dot 10^(-31) thin "kg"$ \ $m_p approx 1836 thin m_e$],
+  [*Boltzmann & Stefan-Boltzmann* \ $k_B = 1.381 dot 10^(-23) thin "J/K"$ \ $sigma = 5.67 dot 10^(-8) thin "W" / ("m"^2 "K"^4)$],
   [*Photonenenergie* \ $h c approx 1239.84 thin "eV nm"$],
   [*Kasten-Skalierung (Elektron)* \ $cal(E) = (pi^2 planck^2) / (2 m_e) approx 0.38 thin "eV nm"^2$],
-  [*Stefan-Boltzmann* \ $sigma = 5.67 dot 10^(-8) thin "W" / ("m"^2 "K"^4)$],
+  [*Elektrische Feldkonstante* \ $epsilon_0 = 8.854 dot 10^(-12) thin "A s / (V m)"$],
+  [*Bohrscher Radius* \ $a_0 = 0.529 thin "Å" = 5.292 dot 10^(-11) thin "m"$],
+  [*Rydberg-Energie (H)* \ $R_y^* approx 13.60 thin "eV"$],
+  [*Rydberg-Konstante* \ $R_oo = 109 thin 737.3 thin "cm"^(-1)$ \ $R_y = 109 thin 677.6 thin "cm"^(-1)$],
 )
