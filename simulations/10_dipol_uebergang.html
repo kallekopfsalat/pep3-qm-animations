@@ -41,7 +41,7 @@
         <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
         <div class="title-group">
           <h1>Optische Übergänge &amp; Dipol-Superpositionsdynamik</h1>
-          <p class="subtitle">Zeitentwicklung ψ(r, t) = cos θ · ψ₁(r) e^(−iE₁t/ℏ) + sin θ · ψ₂(r) e^(−iE₂t/ℏ) und elektrisches Dipolmoment ⟨r⟩(t)</p>
+          <p class="subtitle">Zeitentwicklung ψ(r, t) = cos θ · ψ₁(r) e<sup>−iE₁t/ℏ</sup> + sin θ · ψ₂(r) e<sup>−iE₂t/ℏ</sup> und elektrisches Dipolmoment ⟨r⟩(t)</p>
         </div>
       </div>
       <span class="chapter-badge">Kap. 5.1 &amp; 5.6</span>
@@ -301,13 +301,14 @@
       offCtx.putImageData(imgData, 0, 0);
     }
 
-    function setupCanvas(canvas, cssW, cssH) {
+    function setupCanvas(canvas, cssW, cssH, minH = 0) {
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth || cssW;
-      const h = canvas.clientHeight || cssH;
+      const h = Math.max(minH, Math.round(w * (cssH / cssW)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
       }
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -316,7 +317,7 @@
 
     function drawDensityPanel() {
       renderDensityBuffer();
-      const { ctx, w, h } = setupCanvas(densityCanvas, 760, 390);
+      const { ctx, w, h } = setupCanvas(densityCanvas, 760, 390, 240);
       ctx.fillStyle = "#fcfdff";
       ctx.fillRect(0, 0, w, h);
 
@@ -440,7 +441,7 @@
     }
 
     function drawTracePanel() {
-      const { ctx, w, h } = setupCanvas(traceCanvas, 760, 175);
+      const { ctx, w, h } = setupCanvas(traceCanvas, 760, 175, 160);
       ctx.fillStyle = "#fcfdff";
       ctx.fillRect(0, 0, w, h);
 

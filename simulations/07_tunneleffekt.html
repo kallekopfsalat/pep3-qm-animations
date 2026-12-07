@@ -335,11 +335,11 @@
     toggleCurve("tog-re", "showRe");
     toggleCurve("tog-im", "showIm");
 
-    function syncCanvasSize(canvas, aspectW, aspectH) {
+    function syncCanvasSize(canvas, aspectW, aspectH, minH = 0) {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
-      const h = Math.round(w * (aspectH / aspectW));
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(minH, Math.round(w * (aspectH / aspectW)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -351,7 +351,7 @@
     }
 
     function drawWave() {
-      const { w, h, ctx } = syncCanvasSize(waveCanvas, 760, 300);
+      const { w, h, ctx } = syncCanvasSize(waveCanvas, 760, 300, 215);
       ctx.clearRect(0, 0, w, h);
 
       const xMin = -10, xMax = 12;
@@ -388,8 +388,13 @@
       ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(padL, yE); ctx.lineTo(padL + pw, yE); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#b45309"; ctx.font = "600 11px ui-monospace, monospace"; ctx.textAlign = "left";
-      ctx.fillText(`E = ${state.E.toFixed(2)} V₀`, padL + 4, yE - 6);
+      const eText = `E = ${state.E.toFixed(2)} V₀`;
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      const eTw = ctx.measureText(eText).width;
+      ctx.fillStyle = "rgba(252, 253, 255, 0.88)";
+      ctx.fillRect(padL + 2, yE - 16, eTw + 6, 13);
+      ctx.fillStyle = "#b45309"; ctx.textAlign = "left";
+      ctx.fillText(eText, padL + 4, yE - 6);
 
       // Wavefunction centered around yE
       const coef = calcCoefficients(state.E, state.a, state.type);
@@ -429,14 +434,25 @@
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#526277"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
-      ctx.fillText("x = 0", toX(0), h - 8);
-      if (state.type === "barrier") ctx.fillText(`x = a (${state.a.toFixed(1)})`, toX(state.a), h - 8);
+      ctx.fillStyle = "#526277"; ctx.font = "11px ui-monospace, monospace";
+      const x0Px = toX(0);
+      const xaPx = toX(state.a);
+      if (state.type === "barrier" && (xaPx - x0Px) < 78) {
+        ctx.textAlign = "right";
+        ctx.fillText("x=0", x0Px - 4, h - 8);
+        ctx.textAlign = "left";
+        ctx.fillText(`a=${state.a.toFixed(1)}`, xaPx + 4, h - 8);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText("x = 0", x0Px, h - 8);
+        if (state.type === "barrier") ctx.fillText(`x = a (${state.a.toFixed(1)})`, xaPx, h - 8);
+      }
+      ctx.textAlign = "center";
       ctx.fillStyle = "#c92a2a"; ctx.fillText("V₀", padL - 16, yV0 + 4);
     }
 
     function drawTransmission() {
-      const { w, h, ctx } = syncCanvasSize(transCanvas, 760, 190);
+      const { w, h, ctx } = syncCanvasSize(transCanvas, 760, 190, 160);
       ctx.clearRect(0, 0, w, h);
 
       const padL = 44, padR = 16, padT = 18, padB = 26;
@@ -478,7 +494,8 @@
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
 
       ctx.fillStyle = "#526277"; ctx.font = "10px ui-monospace, monospace"; ctx.textAlign = "center";
-      for (const ev of [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]) {
+      const ticks = w < 440 ? [0.5, 1.0, 2.0, 3.0] : [0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+      for (const ev of ticks) {
         ctx.fillText(ev === 1.0 ? "1.0 (V₀)" : ev.toFixed(1), toX(ev), h - 8);
       }
     }

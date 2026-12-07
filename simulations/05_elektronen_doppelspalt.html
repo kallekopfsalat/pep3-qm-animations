@@ -140,11 +140,11 @@
       rateAccum: 0,
     };
 
-    function syncCanvasSize(canvas, aspectW, aspectH) {
+    function syncCanvasSize(canvas, aspectW, aspectH, minH = 0) {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
-      const h = Math.round(w * (aspectH / aspectW));
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(minH, Math.round(w * (aspectH / aspectW)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -263,38 +263,42 @@
     });
 
     function drawScreen() {
-      const { w, h, ctx } = syncCanvasSize(screenCanvas, 760, 225);
+      const { w, h, ctx } = syncCanvasSize(screenCanvas, 760, 225, 170);
       ctx.clearRect(0, 0, w, h);
 
-      const boxW = w * 0.22;
-      ctx.fillStyle = "#0f172a"; ctx.fillRect(10, 12, boxW - 14, h - 24);
-      ctx.strokeStyle = "#334155"; ctx.strokeRect(10, 12, boxW - 14, h - 24);
+      const narrow = w < 460;
+      const boxW = Math.max(94, w * 0.22);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(8, 12, boxW - 12, h - 24);
+      ctx.strokeStyle = "#334155"; ctx.strokeRect(8, 12, boxW - 12, h - 24);
 
-      ctx.fillStyle = "#94a3b8"; ctx.font = "600 11px system-ui, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("Doppelspalt + Maske", 10 + (boxW - 14) / 2, 30);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = narrow ? "600 9.5px system-ui, sans-serif" : "600 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(narrow ? "Spalt + Maske" : "Doppelspalt + Maske", 8 + (boxW - 12) / 2, 28);
 
-      const sx = 10 + (boxW - 14) * 0.44, mx = sx + 18, cy = h * 0.54;
-      const slitGap = 12 + (state.delta / 7.5) * 14;
-      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 4;
+      const sx = 8 + (boxW - 12) * (narrow ? 0.56 : 0.48), mx = sx + 15, cy = h * 0.56;
+      const slitGap = 11 + (state.delta / 7.5) * 13;
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.moveTo(sx, 48); ctx.lineTo(sx, cy - slitGap - 8);
+      ctx.moveTo(sx, 42); ctx.lineTo(sx, cy - slitGap - 8);
       ctx.moveTo(sx, cy - slitGap + 8); ctx.lineTo(sx, cy + slitGap - 8);
-      ctx.moveTo(sx, cy + slitGap + 8); ctx.lineTo(sx, h - 24);
+      ctx.moveTo(sx, cy + slitGap + 8); ctx.lineTo(sx, h - 20);
       ctx.stroke();
 
       const openCenter = state.mask === "slit1" ? cy - slitGap : (state.mask === "slit2" ? cy + slitGap : cy);
       const halfOpen = state.mask === "both" ? slitGap + 12 : 11;
-      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 5;
+      ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.moveTo(mx, 48); ctx.lineTo(mx, openCenter - halfOpen);
-      ctx.moveTo(mx, openCenter + halfOpen); ctx.lineTo(mx, h - 24);
+      ctx.moveTo(mx, 42); ctx.lineTo(mx, openCenter - halfOpen);
+      ctx.moveTo(mx, openCenter + halfOpen); ctx.lineTo(mx, h - 20);
       ctx.stroke();
 
-      ctx.fillStyle = "#38bdf8"; ctx.font = "10px ui-monospace, monospace";
-      ctx.fillText("Spalt 1", sx - 25, cy - slitGap + 3);
-      ctx.fillText("Spalt 2", sx - 25, cy + slitGap + 3);
+      ctx.fillStyle = "#38bdf8"; ctx.font = narrow ? "9.5px ui-monospace, monospace" : "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(narrow ? "S1" : "Spalt 1", sx - 6, cy - slitGap + 3);
+      ctx.fillText(narrow ? "S2" : "Spalt 2", sx - 6, cy + slitGap + 3);
 
-      const scrX = boxW + 10, scrW = w - scrX - 16, scrY = 14, scrH = h - 28;
+      const scrX = boxW + 6, scrW = w - scrX - 12, scrY = 12, scrH = h - 24;
       ctx.fillStyle = "#050911"; ctx.fillRect(scrX, scrY, scrW, scrH);
       ctx.strokeStyle = "#1e293b"; ctx.strokeRect(scrX, scrY, scrW, scrH);
 
@@ -307,7 +311,7 @@
     }
 
     function drawHist() {
-      const { w, h, ctx } = syncCanvasSize(histCanvas, 760, 235);
+      const { w, h, ctx } = syncCanvasSize(histCanvas, 760, 235, 175);
       ctx.clearRect(0, 0, w, h);
 
       const padL = 36, padR = 16, padT = 18, padB = 26;

@@ -13,7 +13,7 @@
         <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
         <div class="title-group">
           <h1>Freies Gaußsches Wellenpaket &amp; Dispersion</h1>
-          <p class="subtitle">Synchronisierte Orts- und Impulsdarstellung, Phasengeschwindigkeit v_ph = v_g/2 und Zerfließen</p>
+          <p class="subtitle">Synchronisierte Orts- und Impulsdarstellung, Phasengeschwindigkeit v<sub>ph</sub> = v<sub>g</sub>/2 und Zerfließen</p>
         </div>
       </div>
       <span class="chapter-badge">Kap. 2.5, 2.6</span>
@@ -32,8 +32,8 @@
           <div class="legend">
             <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ(x, t)|²</span>
             <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Re ψ(x, t)</span>
-            <span class="legend-item"><span class="swatch" style="background:#c92a2a"></span>Wellenberg bei x_ph = v_ph t</span>
-            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Schwerpunkt x₀(t) = v_g t</span>
+            <span class="legend-item"><span class="swatch" style="background:#c92a2a"></span>Wellenberg bei x<sub>ph</sub> = v<sub>ph</sub> t</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Schwerpunkt x₀(t) = v<sub>g</sub> t</span>
             <span class="legend-item"><span class="swatch" style="background:#64748b"></span>Gestrichelt: Anfangsbreite (t = 0)</span>
           </div>
         </div>
@@ -76,7 +76,7 @@
 
         <div class="control-group">
           <div class="control-label">
-            <span>Mittlere Wellenzahl k₀ (= v_g, v_ph = k₀/2)</span>
+            <span>Mittlere Wellenzahl k₀ (= v<sub>g</sub>, v<sub>ph</sub> = k₀/2)</span>
             <span class="control-val" id="val-k0">3.60</span>
           </div>
           <input id="sl-k0" type="range" min="0" max="8.0" step="0.2" value="3.6">
@@ -136,7 +136,7 @@
 
         <div class="info-note">
           <strong>Mitbewegtes System:</strong><br>
-          Schalte auf <em>Schwerpunkt folgen</em> um: So bleibt das Paket immer zentriert, und man sieht direkt, wie die grünen Phasenwellen (roter Punkt bei v_ph = v_g/2) relativ zum Schwerpunkt rückwärts wandern und der rote Chirp wächst.
+          Schalte auf <em>Schwerpunkt folgen</em> um: So bleibt das Paket immer zentriert, und man sieht direkt, wie die grünen Phasenwellen (roter Punkt bei v<sub>ph</sub> = v<sub>g</sub>/2) relativ zum Schwerpunkt rückwärts wandern und der violette Chirp wächst.
         </div>
       </aside>
     </div>
@@ -166,11 +166,11 @@
       showRef: true,
     };
 
-    function syncCanvasSize(canvas, aspectW, aspectH) {
+    function syncCanvasSize(canvas, aspectW, aspectH, minH = 0) {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(280, Math.round(rect.width));
-      const h = Math.round(w * (aspectH / aspectW));
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(minH, Math.round(w * (aspectH / aspectW)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -179,6 +179,49 @@
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { w, h, ctx };
+    }
+
+    function drawRichText(ctx, str, x, y, align = "left") {
+      // Renders _{...} as typographic subscripts on canvas
+      const parts = [];
+      let i = 0;
+      while (i < str.length) {
+        const idx = str.indexOf("_{", i);
+        if (idx === -1) {
+          parts.push({ t: str.slice(i), sub: false });
+          break;
+        }
+        if (idx > i) parts.push({ t: str.slice(i, idx), sub: false });
+        const end = str.indexOf("}", idx + 2);
+        if (end === -1) {
+          parts.push({ t: str.slice(idx), sub: false });
+          break;
+        }
+        parts.push({ t: str.slice(idx + 2, end), sub: true });
+        i = end + 1;
+      }
+      const baseFont = ctx.font;
+      const m = baseFont.match(/^(.*?)(\d+(?:\.\d+)?)px(.*)$/);
+      const sz = m ? parseFloat(m[2]) : 11;
+      const subFont = m ? `${m[1]}${Math.max(7.5, sz * 0.72).toFixed(1)}px${m[3]}` : "8px system-ui, sans-serif";
+      let totalW = 0;
+      const widths = parts.map(p => {
+        ctx.font = p.sub ? subFont : baseFont;
+        const w = ctx.measureText(p.t).width;
+        totalW += w;
+        return w;
+      });
+      let cx = x;
+      if (align === "center") cx = x - totalW * 0.5;
+      else if (align === "right") cx = x - totalW;
+      ctx.save();
+      ctx.textAlign = "left";
+      parts.forEach((p, k) => {
+        ctx.font = p.sub ? subFont : baseFont;
+        ctx.fillText(p.t, cx, y + (p.sub ? sz * 0.24 : 0));
+        cx += widths[k];
+      });
+      ctx.restore();
     }
 
     function updateMetrics() {
@@ -275,16 +318,17 @@
     }
 
     function drawXSpace() {
-      const { w, h, ctx } = syncCanvasSize(xCanvas, 760, 280);
+      const { w, h, ctx } = syncCanvasSize(xCanvas, 760, 280, 228);
       ctx.clearRect(0, 0, w, h);
 
+      const narrow = w < 460;
       const x0 = state.k0 * state.t;
       const xMin = state.comoving ? x0 - 11 : -6;
       const xMax = state.comoving ? x0 + 11 : 40;
-      const padL = 42, padR = 16, padT = 24, padB = 28;
+      const padL = narrow ? 24 : 42, padR = 16, padT = 24, padB = 28;
       const pw = w - padL - padR, ph = h - padT - padB;
-      const yZero = padT + ph * 0.62;
-      const yScaleProb = ph * 0.54, yScaleRe = ph * 0.34;
+      const yZero = padT + ph * 0.54;
+      const yScaleProb = ph * 0.48, yScaleRe = ph * 0.28;
       const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
 
       ctx.strokeStyle = "rgba(100, 116, 139, 0.3)";
@@ -295,21 +339,27 @@
       ctx.font = "11px ui-monospace, monospace";
       ctx.textAlign = "center";
       if (!state.comoving) {
-        for (let gx = -5; gx <= 40; gx += 5) {
+        const step = narrow ? 10 : 5;
+        const axisLblX = padL + pw - 20;
+        for (let gx = -5; gx <= 40; gx += step) {
           const px = toX(gx);
           ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
           ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
-          ctx.fillText(String(gx), px, h - 10);
+          if (Math.abs(px - axisLblX) > 36) ctx.fillText(String(gx), px, h - 10);
         }
-        ctx.fillText("Ort x", padL + pw - 16, h - 10);
+        ctx.textAlign = "right";
+        ctx.fillText("Ort x", padL + pw, h - 10);
       } else {
-        for (let d = -10; d <= 10; d += 2.5) {
+        const step = narrow ? 5 : 2.5;
+        const axisLblX = padL + pw - 36;
+        for (let d = -10; d <= 10; d += step) {
           const px = toX(x0 + d);
           ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
           ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
-          ctx.fillText((d >= 0 ? "+" : "") + d.toFixed(1), px, h - 10);
+          if (Math.abs(px - axisLblX) > 48) ctx.fillText((d >= 0 ? "+" : "") + d.toFixed(1), px, h - 10);
         }
-        ctx.fillText("x − x₀(t)", padL + pw - 28, h - 10);
+        ctx.textAlign = "right";
+        ctx.fillText("x − x₀(t)", padL + pw, h - 10);
       }
 
       const peak0 = Math.sqrt(2 / (Math.PI * state.a * state.a));
@@ -324,7 +374,7 @@
         ptsProb.push([toX(x), yZero - (val.prob / normProb) * yScaleProb]);
         ptsRe.push([toX(x), yZero - (val.re / normAmp) * yScaleRe]);
         ptsIm.push([toX(x), yZero - (val.im / normAmp) * yScaleRe]);
-        ptsChirp.push([toX(x), padT + ph * 0.87 - Math.sin(val.chirp) * (ph * 0.09)]);
+        ptsChirp.push([toX(x), padT + ph * 0.87 - Math.sin(val.chirp) * (ph * 0.07)]);
         const refVal = peak0 * Math.exp(-(2 * (x - x0) * (x - x0)) / (state.a * state.a));
         ptsRef.push([toX(x), yZero - (refVal / normProb) * yScaleProb]);
       }
@@ -378,9 +428,8 @@
         ptsChirp.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
         ctx.fillStyle = "#6b46c1";
-        ctx.textAlign = "left";
         ctx.font = "10px system-ui, sans-serif";
-        ctx.fillText("sin(φ_chirp(x,t))", padL + 4, padT + ph * 0.77);
+        drawRichText(ctx, "sin(φ_{chirp}(x,t))", padL + 4, padT + ph * 0.76, "left");
       }
 
       // Phase crest marker at x_ph = (k0 / 2) * t
@@ -391,8 +440,8 @@
         const pyPh = yZero - (valPh.re / normAmp) * yScaleRe;
         ctx.beginPath(); ctx.arc(pxPh, pyPh, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = "#c92a2a"; ctx.fill();
-        ctx.fillStyle = "#c92a2a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
-        ctx.fillText("v_ph=v_g/2", pxPh, pyPh - 9);
+        ctx.fillStyle = "#c92a2a"; ctx.font = "600 10px ui-monospace, monospace";
+        drawRichText(ctx, "v_{ph}=v_{g}/2", pxPh, pyPh - 10, "center");
       }
 
       // Center marker x0(t)
@@ -411,13 +460,14 @@
     }
 
     function drawKSpace() {
-      const { w, h, ctx } = syncCanvasSize(kCanvas, 760, 215);
+      const { w, h, ctx } = syncCanvasSize(kCanvas, 760, 215, 175);
       ctx.clearRect(0, 0, w, h);
 
+      const narrow = w < 460;
       const kMin = -4, kMax = 12;
-      const padL = 42, padR = 16, padT = 18, padB = 26;
+      const padL = narrow ? 24 : 42, padR = 16, padT = 18, padB = 26;
       const pw = w - padL - padR, ph = h - padT - padB;
-      const yZero = padT + ph * 0.72;
+      const yZero = padT + ph * 0.60;
       const toX = k => padL + ((k - kMin) / (kMax - kMin)) * pw;
 
       ctx.strokeStyle = "rgba(100, 116, 139, 0.3)";
@@ -425,8 +475,13 @@
       ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
       ctx.fillStyle = "#526277"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
-      for (let gk = -2; gk <= 10; gk += 2) ctx.fillText(String(gk), toX(gk), h - 8);
-      ctx.fillText("Wellenzahl k", padL + pw - 36, h - 8);
+      const kLblX = padL + pw - 42;
+      for (let gk = -2; gk <= 10; gk += 2) {
+        const gx = toX(gk);
+        if (Math.abs(gx - kLblX) > (narrow ? 60 : 42)) ctx.fillText(String(gk), gx, h - 8);
+      }
+      ctx.textAlign = "right";
+      ctx.fillText("Wellenzahl k", padL + pw, h - 8);
 
       const a2 = state.a * state.a;
       const peakK = Math.sqrt(a2 / (2 * Math.PI));
@@ -437,7 +492,7 @@
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
         const val = peakK * Math.exp(-0.5 * a2 * (k - state.k0) ** 2);
-        ctx.lineTo(toX(k), yZero - (val / peakK) * (ph * 0.60));
+        ctx.lineTo(toX(k), yZero - (val / peakK) * (ph * 0.54));
       }
       ctx.lineTo(toX(kMax), yZero);
       ctx.closePath();
@@ -449,7 +504,7 @@
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
         const val = peakK * Math.exp(-0.5 * a2 * (k - state.k0) ** 2);
-        const px = toX(k), py = yZero - (val / peakK) * (ph * 0.60);
+        const px = toX(k), py = yZero - (val / peakK) * (ph * 0.54);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
@@ -459,13 +514,13 @@
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
-        const px = toX(k), py = padT + ph * 0.88 - Math.cos(-0.5 * k * k * state.t) * (ph * 0.09);
+        const px = toX(k), py = padT + ph * 0.87 - Math.cos(-0.5 * k * k * state.t) * (ph * 0.08);
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
 
       ctx.fillStyle = "#6b46c1"; ctx.textAlign = "left"; ctx.font = "10px system-ui, sans-serif";
-      ctx.fillText("cos(−½ k² t)", padL + 4, padT + ph * 0.81);
+      ctx.fillText("cos(−½ k² t)", padL + 4, padT + ph * 0.74);
     }
 
     let lastTs = performance.now();

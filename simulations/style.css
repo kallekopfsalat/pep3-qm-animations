@@ -21,6 +21,11 @@
   box-sizing: border-box;
 }
 
+sub, sup {
+  font-size: 0.74em;
+  line-height: 0;
+}
+
 html, body {
   margin: 0;
   padding: 0;

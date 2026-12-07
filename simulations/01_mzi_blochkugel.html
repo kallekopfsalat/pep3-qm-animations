@@ -42,8 +42,8 @@
               <span>3D-Blochkugel (Ziehen zum Drehen)</span>
               <span style="font-size:0.78rem;color:var(--muted);">BS₁ → φ → BS₂</span>
             </div>
-            <div class="canvas-box" style="cursor:grab;">
-              <canvas id="blochCanvas" width="460" height="420"></canvas>
+            <div class="canvas-box" style="cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;">
+              <canvas id="blochCanvas" width="460" height="420" style="touch-action:none;"></canvas>
             </div>
             <div class="legend">
               <span class="legend-item"><span class="swatch" style="background:#d97706"></span>1. BS₁</span>
@@ -55,7 +55,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Detektor-Vergleich: Theorie P(D_i) vs. Gemessene Einzelphotonen</span>
+            <span>Detektor-Vergleich: Theorie P(D<sub>i</sub>) vs. Gemessene Einzelphotonen</span>
             <span id="stat-summary" style="font-size:0.78rem;color:var(--muted);">N = 0 Klicks</span>
           </div>
           <div class="canvas-box">
@@ -151,7 +151,7 @@
 
         <div class="info-note">
           <strong>Geometrie auf der Blochkugel:</strong><br>
-          Eingang |↑⟩ = (0, 0, 1) → BS₁ dreht um −π/2 um x nach |+i⟩ = (0, 1, 0) → Phase φ dreht um z auf (−sin φ, cos φ, 0) → BS₂ (+π/2 um x) ergibt <strong>r = (−sin φ, 0, cos φ)</strong> mit P(D₁) = ½(1 + r_z) = cos²(φ/2).
+          Eingang |↑⟩ = (0, 0, 1) → BS₁ dreht um −π/2 um x nach |+i⟩ = (0, 1, 0) → Phase φ dreht um z auf (−sin φ, cos φ, 0) → BS₂ (+π/2 um x) ergibt <strong>r = (−sin φ, 0, cos φ)</strong> mit P(D₁) = ½(1 + r<sub>z</sub>) = cos²(φ/2).
         </div>
       </aside>
     </div>
@@ -182,6 +182,7 @@
       camYaw: -0.65,
       camPitch: 0.35,
       dragging: false,
+      pointerId: null,
       lastX: 0,
       lastY: 0,
     };
@@ -198,11 +199,11 @@
     const autoStatus = document.getElementById("auto-status");
     const btnPause = document.getElementById("btn-pause");
 
-    function syncCanvasSize(canvas, aspectW, aspectH) {
+    function syncCanvasSize(canvas, aspectW, aspectH, minH = 0) {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(260, Math.round(rect.width));
-      const h = Math.round(w * (aspectH / aspectW));
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(minH, Math.round(w * (aspectH / aspectW)));
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -337,24 +338,37 @@
     });
 
     blochCanvas.addEventListener("pointerdown", e => {
+      e.preventDefault();
       state.dragging = true;
+      state.pointerId = e.pointerId;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
+      try { blochCanvas.setPointerCapture(e.pointerId); } catch (_) {}
       blochCanvas.parentElement.style.cursor = "grabbing";
     });
-    window.addEventListener("pointermove", e => {
-      if (!state.dragging) return;
+    blochCanvas.addEventListener("pointermove", e => {
+      if (!state.dragging || e.pointerId !== state.pointerId) return;
+      e.preventDefault();
       const dx = e.clientX - state.lastX;
       const dy = e.clientY - state.lastY;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
-      state.camYaw += dx * 0.01;
-      state.camPitch = Math.max(-1.25, Math.min(1.25, state.camPitch + dy * 0.01));
+      const sens = e.pointerType === "touch" ? 0.016 : 0.011;
+      state.camYaw += dx * sens;
+      state.camPitch = Math.max(-1.25, Math.min(1.25, state.camPitch + dy * sens));
     });
-    window.addEventListener("pointerup", () => {
+    function endBlochDrag(e) {
+      if (state.pointerId !== null && e.pointerId !== state.pointerId) return;
+      if (blochCanvas.hasPointerCapture && blochCanvas.hasPointerCapture(e.pointerId)) {
+        try { blochCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
       state.dragging = false;
+      state.pointerId = null;
       blochCanvas.parentElement.style.cursor = "grab";
-    });
+    }
+    blochCanvas.addEventListener("pointerup", endBlochDrag);
+    blochCanvas.addEventListener("pointercancel", endBlochDrag);
+    blochCanvas.addEventListener("lostpointercapture", endBlochDrag);
 
     function drawWaveSegment(ctx, x1, y1, x2, y2, amp, phaseShift, color, time, alpha = 1) {
       if (alpha <= 0.02) return;
@@ -383,7 +397,7 @@
     }
 
     function drawMZI() {
-      const { w, h } = syncCanvasSize(mziCanvas, 600, 420);
+      const { w, h } = syncCanvasSize(mziCanvas, 600, 420, 220);
       const ctx = mziCtx;
       ctx.clearRect(0, 0, w, h);
 
@@ -391,17 +405,17 @@
       const xBS1 = w * 0.28;
       const xBS2 = w * 0.68;
       const xDet = w * 0.86;
-      const yBot = h * 0.68;
-      const yTop = h * 0.28;
-      const yDet2 = h * 0.87;
+      const yBot = h * 0.80;
+      const yTop = h * 0.42;
+      const yDet2 = h * 0.14;
 
       ctx.strokeStyle = "rgba(100, 116, 139, 0.32)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(xSrc, yBot); ctx.lineTo(xDet, yBot);
-      ctx.moveTo(xBS1, yBot); ctx.lineTo(xBS1, yTop); ctx.lineTo(xBS2, yTop); ctx.lineTo(xBS2, yDet2);
-      ctx.moveTo(xBS2, yTop); ctx.lineTo(xDet, yTop);
+      ctx.moveTo(xSrc, yBot); ctx.lineTo(xBS2, yBot);
+      ctx.moveTo(xBS1, yBot); ctx.lineTo(xBS1, yTop); ctx.lineTo(xDet, yTop);
+      ctx.moveTo(xBS2, yBot); ctx.lineTo(xBS2, yDet2);
       ctx.stroke();
       ctx.setLineDash([]);
 
@@ -417,10 +431,10 @@
         drawWaveSegment(ctx, xBS1, yBot, xBS2, yBot, 5.5, 0, "#d97706", state.time, 0.95);
         drawWaveSegment(ctx, xBS2, yBot, xBS2, yTop, 5.5, 0, "#d97706", state.time, 0.95);
         drawWaveSegment(ctx, xBS2, yTop, xDet - 18, yTop, 7 * Math.sqrt(p1), 0, "#2f855a", state.time, 0.25 + 0.75 * p1);
-        drawWaveSegment(ctx, xBS2, yTop, xBS2, yDet2 - 18, 7 * Math.sqrt(p2), 0, "#d97706", state.time, 0.25 + 0.75 * p2);
+        drawWaveSegment(ctx, xBS2, yTop, xBS2, yDet2 + 18, 7 * Math.sqrt(p2), 0, "#d97706", state.time, 0.25 + 0.75 * p2);
       }
 
-      function drawBS(cx, cy, label) {
+      function drawBS(cx, cy, label, labelDx = 0, labelDy = 28) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-Math.PI / 4);
@@ -433,7 +447,7 @@
         ctx.fillStyle = "#1a365d";
         ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(label, cx, cy + 28);
+        ctx.fillText(label, cx + labelDx, cy + labelDy);
       }
 
       function drawMirror(cx, cy, label) {
@@ -482,9 +496,9 @@
       drawBS(xBS1, yBot, "BS₁");
       drawMirror(xBS1, yTop, "M₁");
       drawMirror(xBS2, yBot, "M₂");
-      drawBS(xBS2, yTop, "BS₂");
+      drawBS(xBS2, yTop, "BS₂", 26, 22);
 
-      function drawDetector(cx, cy, label, prob, flash, color) {
+      function drawDetector(cx, cy, label, prob, flash, color, probSide = "bottom") {
         ctx.save();
         ctx.fillStyle = flash > 0 ? color : "#ffffff";
         ctx.strokeStyle = color;
@@ -498,12 +512,17 @@
         ctx.fillText(label, cx, cy + 5);
         ctx.fillStyle = color;
         ctx.font = "700 11px ui-monospace, monospace";
-        ctx.fillText((prob * 100).toFixed(0) + "%", cx, cy + 32);
+        if (probSide === "right") {
+          ctx.textAlign = "left";
+          ctx.fillText((prob * 100).toFixed(0) + "%", cx + 28, cy + 4);
+        } else {
+          ctx.fillText((prob * 100).toFixed(0) + "%", cx, cy + 32);
+        }
         ctx.restore();
       }
 
-      drawDetector(xDet, yTop, "D₁", p1, state.flashD1, "#2f855a");
-      drawDetector(xBS2, yDet2, "D₂", p2, state.flashD2, "#d97706");
+      drawDetector(xDet, yTop, "D₁", p1, state.flashD1, "#2f855a", "bottom");
+      drawDetector(xBS2, yDet2, "D₂", p2, state.flashD2, "#d97706", "right");
 
       for (const ph of state.photons) {
         let px = xSrc, py = yBot;
@@ -533,7 +552,7 @@
           if (ph.target === 1) {
             px = xBS2 + (xDet - 18 - xBS2) * u; py = yTop;
           } else {
-            px = xBS2; py = yTop + (yDet2 - 18 - yTop) * u;
+            px = xBS2; py = yTop + (yDet2 + 18 - yTop) * u;
           }
         }
         ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#1a365d"; ctx.fill();
@@ -552,7 +571,7 @@
     }
 
     function drawBloch() {
-      const { w, h } = syncCanvasSize(blochCanvas, 460, 420);
+      const { w, h } = syncCanvasSize(blochCanvas, 460, 420, 240);
       const ctx = blochCtx;
       ctx.clearRect(0, 0, w, h);
 
@@ -648,7 +667,7 @@
     }
 
     function drawBarComparison() {
-      const { w, h } = syncCanvasSize(barCanvas, 760, 105);
+      const { w, h } = syncCanvasSize(barCanvas, 760, 105, 114);
       const ctx = barCtx;
       ctx.clearRect(0, 0, w, h);
 
@@ -658,14 +677,15 @@
       const e1 = tot > 0 ? state.clicksD1 / tot : 0;
       const e2 = tot > 0 ? state.clicksD2 / tot : 0;
 
-      const padL = 95, padR = 65;
+      const narrow = w < 440;
+      const padL = narrow ? 38 : 95, padR = narrow ? 44 : 65;
       const bw = w - padL - padR;
 
       function drawRow(y, label, theo, emp, color) {
         ctx.fillStyle = "#1e293b";
         ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(label, padL - 12, y + 12);
+        ctx.fillText(label, padL - 10, y + 12);
 
         // Background track
         ctx.fillStyle = "#e2e8f0";
@@ -690,13 +710,19 @@
         ctx.fillText(empStr, padL + bw + 8, y + 12);
       }
 
-      drawRow(22, "Detektor D₁", p1, e1, "#2f855a");
-      drawRow(56, "Detektor D₂", p2, e2, "#d97706");
+      drawRow(18, narrow ? "D₁" : "Detektor D₁", p1, e1, "#2f855a");
+      drawRow(54, narrow ? "D₂" : "Detektor D₂", p2, e2, "#d97706");
 
       ctx.fillStyle = "#526277";
-      ctx.font = "10px system-ui, sans-serif";
+      ctx.font = narrow ? "9.5px system-ui, sans-serif" : "10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Dunkle Markierung = Theoriewert cos²/sin² · Gefüllter Balken = gemessene Einzelphoton-Häufigkeit", w / 2, h - 6);
+      ctx.fillText(
+        narrow
+          ? "Strich = Theorie (cos²/sin²) · Balken = Messung"
+          : "Dunkle Markierung = Theoriewert cos²/sin² · Gefüllter Balken = gemessene Einzelphoton-Häufigkeit",
+        w / 2,
+        h - 8
+      );
     }
 
     let lastTs = performance.now();
