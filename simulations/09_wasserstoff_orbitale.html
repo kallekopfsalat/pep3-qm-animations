@@ -39,13 +39,13 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.25rem 0.65rem;
+      padding: 0.24rem 0.65rem;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--cyan);
+      background: #ebf4ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
   </style>
@@ -78,9 +78,9 @@
               </div>
             </div>
             <div class="legend" style="margin-top:0.65rem;">
-              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span><span id="legend-mode">Dichte |ψ(r)|²</span></span>
-              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Bohr-Kreis rₙ = n² a₀</span>
-              <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Radiale / polare Knoten</span>
+              <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span><span id="legend-mode">Dichte |ψ(r)|²</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#b45309"></span>Bohr-Kreis rₙ = n² a₀</span>
+              <span class="legend-item"><span class="swatch" style="background:#c92a2a"></span>Radiale / polare Knoten</span>
             </div>
           </div>
 
@@ -96,10 +96,10 @@
                 <canvas id="radialCanvas" width="440" height="225"></canvas>
               </div>
               <div class="legend">
-                <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Pₙₗ(r)</span>
-                <span class="legend-item"><span class="swatch" style="background:#10b981"></span>⟨r⟩</span>
-                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>n² a₀</span>
-                <span class="legend-item" id="veff-legend"><span class="swatch" style="background:#a78bfa"></span>V_eff(r)</span>
+                <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>Pₙₗ(r)</span>
+                <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>⟨r⟩</span>
+                <span class="legend-item"><span class="swatch" style="background:#b45309"></span>n² a₀</span>
+                <span class="legend-item" id="veff-legend"><span class="swatch" style="background:#6b46c1"></span>V_eff(r)</span>
               </div>
             </div>
 
@@ -113,9 +113,9 @@
                 <canvas id="coneCanvas" width="440" height="230"></canvas>
               </div>
               <div class="legend">
-                <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Aktiver Kegel (m)</span>
-                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Vektor L &amp; Projektion L_z</span>
-                <span class="legend-item"><span class="swatch" style="background:#475569"></span>Übrige m-Kegel</span>
+                <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>Aktiver Kegel (m)</span>
+                <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Vektor L &amp; Projektion L_z</span>
+                <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Übrige m-Kegel</span>
               </div>
             </div>
           </div>
@@ -464,25 +464,30 @@
         const a = sliceAmpSigned[i];
         const pNorm = (a * a) * invMax;
         // Perceptual tone curve for high dynamic range orbitals
-        const bright = Math.pow(pNorm, 0.36);
+        const bright = Math.pow(pNorm, 0.40);
         const o = i * 4;
         if (state.colorMode === "dens") {
-          // Deep navy -> electric cyan -> warm white core
-          const rC = Math.round(7 + 65 * Math.pow(bright, 1.35) + 178 * Math.pow(bright, 3.2));
-          const gC = Math.round(12 + 185 * bright + 56 * Math.pow(bright, 2.5));
-          const bC = Math.round(23 + 225 * Math.pow(bright, 0.78));
-          data[o] = Math.min(255, rC);
-          data[o + 1] = Math.min(255, gC);
-          data[o + 2] = Math.min(255, bC);
+          // Light scientific Blues colormap: #fcfdff -> #388cd2 -> #142a58
+          if (bright < 0.5) {
+            const t = bright * 2;
+            data[o]     = Math.round(252 + t * (56 - 252));
+            data[o + 1] = Math.round(253 + t * (140 - 253));
+            data[o + 2] = Math.round(255 + t * (210 - 255));
+          } else {
+            const t = (bright - 0.5) * 2;
+            data[o]     = Math.round(56 + t * (20 - 56));
+            data[o + 1] = Math.round(140 + t * (42 - 140));
+            data[o + 2] = Math.round(210 + t * (88 - 210));
+          }
           data[o + 3] = 255;
         } else {
-          // Complex phase hue (0 -> cyan/blue, pi -> amber/rose) + |psi|^2 brightness
+          // Complex phase hue blended cleanly into paper white (#fcfdff)
           const ang = (sliceBasePhase[i] - tPhase) / (2 * Math.PI);
-          const hue = (ang + 0.52) % 1;
-          const [rr, gg, bb] = hslToRgb(hue, 0.88, 0.04 + 0.54 * bright);
-          data[o] = rr;
-          data[o + 1] = gg;
-          data[o + 2] = bb;
+          const hue = (ang + 0.55) % 1;
+          const [hr, hg, hb] = hslToRgb(hue, 0.86, 0.45);
+          data[o]     = Math.round(252 + bright * (hr - 252));
+          data[o + 1] = Math.round(253 + bright * (hg - 253));
+          data[o + 2] = Math.round(255 + bright * (hb - 255));
           data[o + 3] = 255;
         }
       }
@@ -505,7 +510,7 @@
     function drawOrbitalPanel() {
       renderSliceToOffscreen();
       const { ctx, w, h } = setupCanvas(orbitalCanvas, 520, 500);
-      ctx.fillStyle = "#070c17";
+      ctx.fillStyle = "#fcfdff";
       ctx.fillRect(0, 0, w, h);
 
       // Fit square slice cleanly inside canvas
@@ -526,7 +531,7 @@
       ctx.drawImage(offCanvas, ox, oy, side, side);
 
       // Coordinate axes
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(ox, cy); ctx.lineTo(ox + side, cy);
@@ -535,7 +540,7 @@
 
       // Node overlays
       if (state.showNodes) {
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
+        ctx.strokeStyle = "rgba(201, 42, 42, 0.78)";
         ctx.lineWidth = 1.25;
         ctx.setLineDash([4, 4]);
         for (const rNode of radialNodes) {
@@ -565,7 +570,7 @@
         } else {
           // xy plane: theta = pi/2
           if ((state.l - Math.abs(state.m)) % 2 === 1) {
-            ctx.fillStyle = "rgba(244, 63, 94, 0.08)";
+            ctx.fillStyle = "rgba(201, 42, 42, 0.06)";
             ctx.fillRect(ox, oy, side, side);
           }
         }
@@ -577,15 +582,15 @@
         const rBohr = state.n * state.n;
         const rBohrPx = rBohr * pxPerA0;
         if (rBohrPx < side * 0.72) {
-          ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.9)";
+          ctx.lineWidth = 1.5;
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
           ctx.arc(cx, cy, rBohrPx, 0, Math.PI * 2);
           ctx.stroke();
           ctx.setLineDash([]);
-          ctx.fillStyle = "#f59e0b";
-          ctx.font = "11px ui-monospace, monospace";
+          ctx.fillStyle = "#b45309";
+          ctx.font = "700 11px ui-monospace, monospace";
           ctx.textAlign = "left";
           const lblY = Math.max(oy + 14, cy - rBohrPx - 5);
           ctx.fillText(`r_${state.n} = ${rBohr} a₀`, cx + 6, lblY);
@@ -594,17 +599,20 @@
 
       // Nucleus dot
       ctx.beginPath();
-      ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
-      ctx.fillStyle = "#f8fafc";
+      ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = "#1a365d";
       ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
       ctx.restore();
 
       // Frame border & labels
-      ctx.strokeStyle = "#334155";
+      ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1;
       ctx.strokeRect(ox, oy, side, side);
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#526277";
       ctx.font = "11px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("x / a₀", ox + side - 24, cy - 6);
@@ -619,7 +627,7 @@
 
     function drawRadialPanel() {
       const { ctx, w, h } = setupCanvas(radialCanvas, 440, 225);
-      ctx.fillStyle = "#070c17";
+      ctx.fillStyle = "#fcfdff";
       ctx.fillRect(0, 0, w, h);
 
       const padL = 38, padR = 16, padT = 18, padB = 26;
@@ -639,23 +647,23 @@
       }
 
       // Grid lines
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
       ctx.lineWidth = 1;
       for (let g = 1; g <= 3; g++) {
         const gy = padT + (ph * g) / 4;
         ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + pw, gy); ctx.stroke();
       }
 
-      // Effective potential overlay (Hartree units, zero at y = padT + ph * 0.32)
+      // Effective potential overlay (Hartree units, zero at y = padT + ph * 0.34)
       if (state.showVeff) {
         const yZero = padT + ph * 0.34;
         const vScale = ph * 0.42;
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
         ctx.setLineDash([]);
 
-        ctx.strokeStyle = "#a78bfa";
+        ctx.strokeStyle = "#6b46c1";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         let started = false;
@@ -670,7 +678,7 @@
         }
         ctx.stroke();
 
-        ctx.fillStyle = "#a78bfa";
+        ctx.fillStyle = "#6b46c1";
         ctx.font = "9.5px ui-monospace, monospace";
         ctx.textAlign = "right";
         ctx.fillText("E = 0", padL - 4, yZero + 3);
@@ -687,12 +695,12 @@
       ctx.lineTo(padL + pw, padT + ph);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
-      grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-      grad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+      grad.addColorStop(0, "rgba(43, 108, 176, 0.25)");
+      grad.addColorStop(1, "rgba(43, 108, 176, 0.02)");
       ctx.fillStyle = grad;
       ctx.fill();
 
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = "#1a365d";
       ctx.lineWidth = 2.1;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
@@ -705,7 +713,7 @@
 
       // Radial node dots on axis
       if (state.showNodes) {
-        ctx.fillStyle = "#f43f5e";
+        ctx.fillStyle = "#c92a2a";
         for (const rN of radialNodes) {
           if (rN <= rMax) {
             const nx = padL + (rN / rMax) * pw;
@@ -722,12 +730,12 @@
 
       if (rBohr <= rMax) {
         const bx = padL + (rBohr / rMax) * pw;
-        ctx.strokeStyle = "#f59e0b";
+        ctx.strokeStyle = "#b45309";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(bx, padT); ctx.lineTo(bx, padT + ph); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#b45309";
         ctx.font = "10px ui-monospace, monospace";
         ctx.textAlign = bx > w - 55 ? "right" : "left";
         ctx.fillText(`n²a₀`, bx + (bx > w - 55 ? -4 : 4), padT + 12);
@@ -735,25 +743,25 @@
 
       if (rMean <= rMax) {
         const mx = padL + (rMean / rMax) * pw;
-        ctx.strokeStyle = "#10b981";
+        ctx.strokeStyle = "#2f855a";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 3]);
         ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + ph); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#10b981";
+        ctx.fillStyle = "#2f855a";
         ctx.font = "10px ui-monospace, monospace";
         ctx.textAlign = mx > w - 60 ? "right" : "left";
         ctx.fillText(`⟨r⟩`, mx + (mx > w - 60 ? -4 : 4), padT + 25);
       }
 
       // Axes & ticks
-      ctx.strokeStyle = "#475569";
+      ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph);
       ctx.stroke();
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#526277";
       ctx.font = "10px ui-monospace, monospace";
       ctx.textAlign = "center";
       const tickCount = 5;
@@ -768,7 +776,7 @@
 
     function drawConePanel() {
       const { ctx, w, h } = setupCanvas(coneCanvas, 440, 230);
-      ctx.fillStyle = "#070c17";
+      ctx.fillStyle = "#fcfdff";
       ctx.fillRect(0, 0, w, h);
 
       const cx = w * 0.45;
@@ -779,7 +787,6 @@
       const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
       const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
       function proj(vx, vy, vz) {
-        // Rotate around z by yaw, then tilt pitch so z goes up
         const x1 = vx * cosY - vy * sinY;
         const y1 = vx * sinY + vy * cosY;
         const y2 = y1 * cosP - vz * sinP;
@@ -788,31 +795,30 @@
       }
 
       if (state.l === 0) {
-        // Special clean visualization for s-orbital (L = 0)
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.45)";
         ctx.lineWidth = 1.1;
         const pTop = proj(0, 0, 1.1), pBot = proj(0, 0, -1.1);
         ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
 
         ctx.beginPath();
         ctx.arc(cx, cy, R * 0.32, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.fillStyle = "rgba(43, 108, 176, 0.14)";
         ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
+        ctx.strokeStyle = "#2b6cb0";
         ctx.lineWidth = 1.6;
         ctx.stroke();
 
         ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#f59e0b"; ctx.fill();
+        ctx.fillStyle = "#d97706"; ctx.fill();
 
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillStyle = "#1a365d";
+        ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "left";
         ctx.fillText("s-Zustand (l = 0, m = 0):", cx + R * 0.46, cy - 10);
-        ctx.fillStyle = "#38bdf8";
+        ctx.fillStyle = "#2b6cb0";
         ctx.font = "11px ui-monospace, monospace";
         ctx.fillText("|L| = 0, L_z = 0", cx + R * 0.46, cy + 10);
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = "#526277";
         ctx.font = "10.5px system-ui, sans-serif";
         ctx.fillText("Kein Bahndrehimpuls-Kegel", cx + R * 0.46, cy + 28);
         return;
@@ -823,7 +829,7 @@
       const Lmag = Math.sqrt(l * (l + 1));
 
       // Equatorial xy reference ring
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let i = 0; i <= 64; i++) {
@@ -836,11 +842,11 @@
 
       // z-axis
       const zBot = proj(0, 0, -1.16), zTop = proj(0, 0, 1.18);
-      ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+      ctx.strokeStyle = "#475569";
       ctx.lineWidth = 1.25;
       ctx.beginPath(); ctx.moveTo(zBot.sx, zBot.sy); ctx.lineTo(zTop.sx, zTop.sy); ctx.stroke();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillStyle = "#1a365d";
+      ctx.font = "700 11px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("L_z", zTop.sx - 12, zTop.sy + 6);
 
@@ -851,8 +857,7 @@
         const isActive = (mj === m);
 
         if (isActive) {
-          // Subtle cone fill via fan segments
-          ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+          ctx.fillStyle = "rgba(43, 108, 176, 0.13)";
           const o = proj(0, 0, 0);
           ctx.beginPath();
           ctx.moveTo(o.sx, o.sy);
@@ -866,7 +871,7 @@
         }
 
         // Cone ring at z = mj / |L|
-        ctx.strokeStyle = isActive ? "#38bdf8" : "rgba(100, 116, 139, 0.42)";
+        ctx.strokeStyle = isActive ? "#2b6cb0" : "rgba(148, 163, 184, 0.55)";
         ctx.lineWidth = isActive ? 2.0 : 1.0;
         ctx.beginPath();
         for (let i = 0; i <= 64; i++) {
@@ -877,16 +882,15 @@
         }
         ctx.stroke();
 
-        // z-axis tick & m label on right side
         const pz = proj(0, 0, zNorm);
         const pEdge = proj(rhoNorm, 0, zNorm);
         ctx.beginPath();
         ctx.arc(pz.sx, pz.sy, isActive ? 3.5 : 2, 0, Math.PI * 2);
-        ctx.fillStyle = isActive ? "#f59e0b" : "#64748b";
+        ctx.fillStyle = isActive ? "#d97706" : "#94a3b8";
         ctx.fill();
 
         if (!isActive) {
-          ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
           ctx.lineWidth = 1;
           ctx.setLineDash([2, 3]);
           const o = proj(0, 0, 0);
@@ -903,24 +907,23 @@
       const pTip = proj(rhoAct * Math.cos(precessAngle), rhoAct * Math.sin(precessAngle), zAct);
       const pProjZ = proj(0, 0, zAct);
 
-      // Dashed horizontal projection line from tip to L_z axis
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.72)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(pTip.sx, pTip.sy); ctx.lineTo(pProjZ.sx, pProjZ.sy); ctx.stroke();
       ctx.setLineDash([]);
 
       // Solid L_z highlight along z-axis
-      ctx.strokeStyle = "#a78bfa";
+      ctx.strokeStyle = "#6b46c1";
       ctx.lineWidth = 3.0;
       ctx.beginPath(); ctx.moveTo(pOrigin.sx, pOrigin.sy); ctx.lineTo(pProjZ.sx, pProjZ.sy); ctx.stroke();
 
-      // Bright glowing vector arrow L
-      ctx.strokeStyle = "#f59e0b";
+      // Vector arrow L
+      ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.moveTo(pOrigin.sx, pOrigin.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.stroke();
       const ang2d = Math.atan2(pTip.sy - pOrigin.sy, pTip.sx - pOrigin.sx);
-      ctx.fillStyle = "#f59e0b";
+      ctx.fillStyle = "#d97706";
       ctx.beginPath();
       ctx.moveTo(pTip.sx, pTip.sy);
       ctx.lineTo(pTip.sx - 9 * Math.cos(ang2d - 0.38), pTip.sy - 9 * Math.sin(ang2d - 0.38));
@@ -931,15 +934,15 @@
       // Right info block inside coneCanvas
       const infoX = Math.min(w - 135, cx + R * 1.15);
       ctx.textAlign = "left";
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.fillStyle = "#38bdf8";
+      ctx.font = "600 11px ui-monospace, monospace";
+      ctx.fillStyle = "#2b6cb0";
       ctx.fillText(`m = ${m >= 0 ? "+" + m : m} (von ${2 * l + 1})`, infoX, 28);
       const alphaDeg = (Math.acos(Math.max(-1, Math.min(1, zAct))) * 180) / Math.PI;
-      ctx.fillStyle = "#f59e0b";
+      ctx.fillStyle = "#b45309";
       ctx.fillText(`|L| = ${Lmag.toFixed(2)} ℏ`, infoX, 48);
-      ctx.fillStyle = "#a78bfa";
+      ctx.fillStyle = "#6b46c1";
       ctx.fillText(`L_z = ${m >= 0 ? "+" + m : m} ℏ`, infoX, 68);
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#526277";
       ctx.fillText(`Kegel-∠: ${alphaDeg.toFixed(1)}°`, infoX, 88);
     }
 

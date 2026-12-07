@@ -30,11 +30,11 @@
             <canvas id="xCanvas" width="760" height="280"></canvas>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|²</span>
-            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t)</span>
-            <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Wellenberg bei x_ph = v_ph t</span>
-            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Schwerpunkt x₀(t) = v_g t</span>
-            <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>Gestrichelt: Anfangsbreite (t = 0)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ(x, t)|²</span>
+            <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Re ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#c92a2a"></span>Wellenberg bei x_ph = v_ph t</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Schwerpunkt x₀(t) = v_g t</span>
+            <span class="legend-item"><span class="swatch" style="background:#64748b"></span>Gestrichelt: Anfangsbreite (t = 0)</span>
           </div>
         </div>
 
@@ -47,8 +47,8 @@
             <canvas id="kCanvas" width="760" height="215"></canvas>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ̃(k, t)|² = |ψ̃(k, 0)|²</span>
-            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Impulsphase cos(−½ k² t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ̃(k, t)|² = |ψ̃(k, 0)|²</span>
+            <span class="legend-item"><span class="swatch" style="background:#6b46c1"></span>Impulsphase cos(−½ k² t)</span>
           </div>
         </div>
       </div>
@@ -287,17 +287,17 @@
       const yScaleProb = ph * 0.54, yScaleRe = ph * 0.34;
       const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.3)";
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#526277";
       ctx.font = "11px ui-monospace, monospace";
       ctx.textAlign = "center";
       if (!state.comoving) {
         for (let gx = -5; gx <= 40; gx += 5) {
           const px = toX(gx);
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+          ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
           ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
           ctx.fillText(String(gx), px, h - 10);
         }
@@ -305,7 +305,7 @@
       } else {
         for (let d = -10; d <= 10; d += 2.5) {
           const px = toX(x0 + d);
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+          ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
           ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + ph); ctx.stroke();
           ctx.fillText((d >= 0 ? "+" : "") + d.toFixed(1), px, h - 10);
         }
@@ -331,7 +331,7 @@
 
       if (state.showRef && state.t > 0.05) {
         ctx.save();
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.55)";
         ctx.lineWidth = 1.3;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -346,9 +346,9 @@
         for (const [px, py] of ptsProb) ctx.lineTo(px, py);
         ctx.lineTo(ptsProb[ptsProb.length - 1][0], yZero);
         ctx.closePath();
-        ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+        ctx.fillStyle = "rgba(43, 108, 176, 0.15)";
         ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
+        ctx.strokeStyle = "#1a365d";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
@@ -356,7 +356,7 @@
       }
 
       if (state.showIm) {
-        ctx.strokeStyle = "rgba(167, 139, 250, 0.7)";
+        ctx.strokeStyle = "rgba(107, 70, 193, 0.75)";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ptsIm.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
@@ -364,20 +364,20 @@
       }
 
       if (state.showRe) {
-        ctx.strokeStyle = "#10b981";
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "#2f855a";
+        ctx.lineWidth = 1.7;
         ctx.beginPath();
         ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
       }
 
       if (state.showChirp) {
-        ctx.strokeStyle = "rgba(167, 139, 250, 0.8)";
+        ctx.strokeStyle = "rgba(107, 70, 193, 0.8)";
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ptsChirp.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
-        ctx.fillStyle = "#a78bfa";
+        ctx.fillStyle = "#6b46c1";
         ctx.textAlign = "left";
         ctx.font = "10px system-ui, sans-serif";
         ctx.fillText("sin(φ_chirp(x,t))", padL + 4, padT + ph * 0.77);
@@ -390,20 +390,20 @@
         const pxPh = toX(xPh);
         const pyPh = yZero - (valPh.re / normAmp) * yScaleRe;
         ctx.beginPath(); ctx.arc(pxPh, pyPh, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#f43f5e"; ctx.fill();
-        ctx.fillStyle = "#fda4af"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillStyle = "#c92a2a"; ctx.fill();
+        ctx.fillStyle = "#c92a2a"; ctx.font = "600 10px ui-monospace, monospace"; ctx.textAlign = "center";
         ctx.fillText("v_ph=v_g/2", pxPh, pyPh - 9);
       }
 
       // Center marker x0(t)
       if (x0 >= xMin && x0 <= xMax) {
         const px0 = toX(x0);
-        ctx.strokeStyle = "#f59e0b";
+        ctx.strokeStyle = "#b45309";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(px0, padT); ctx.lineTo(px0, yZero + 12); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#f59e0b";
+        ctx.fillStyle = "#b45309";
         ctx.textAlign = "center";
         ctx.font = "600 11px ui-monospace, monospace";
         ctx.fillText(`x₀=${x0.toFixed(1)}`, px0, padT - 6);
@@ -420,11 +420,11 @@
       const yZero = padT + ph * 0.72;
       const toX = k => padL + ((k - kMin) / (kMax - kMin)) * pw;
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.3)";
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
 
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillStyle = "#526277"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
       for (let gk = -2; gk <= 10; gk += 2) ctx.fillText(String(gk), toX(gk), h - 8);
       ctx.fillText("Wellenzahl k", padL + pw - 36, h - 8);
 
@@ -441,10 +441,10 @@
       }
       ctx.lineTo(toX(kMax), yZero);
       ctx.closePath();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.fillStyle = "rgba(43, 108, 176, 0.15)";
       ctx.fill();
 
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#2b6cb0"; ctx.lineWidth = 2.2;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
         const k = kMin + (i / N) * (kMax - kMin);
@@ -454,7 +454,7 @@
       }
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(167, 139, 250, 0.85)";
+      ctx.strokeStyle = "rgba(107, 70, 193, 0.85)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let i = 0; i <= N; i++) {
@@ -464,7 +464,7 @@
       }
       ctx.stroke();
 
-      ctx.fillStyle = "#a78bfa"; ctx.textAlign = "left"; ctx.font = "10px system-ui, sans-serif";
+      ctx.fillStyle = "#6b46c1"; ctx.textAlign = "left"; ctx.font = "10px system-ui, sans-serif";
       ctx.fillText("cos(−½ k² t)", padL + 4, padT + ph * 0.81);
     }
 

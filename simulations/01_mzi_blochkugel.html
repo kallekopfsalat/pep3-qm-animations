@@ -31,9 +31,9 @@
               <canvas id="mziCanvas" width="600" height="420"></canvas>
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Oberer Arm |↑⟩ (Phase φ)</span>
-              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Unterer Arm |↓⟩</span>
-              <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Ausgang D₁ / D₂</span>
+              <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>Oberer Arm |↑⟩ (Phase φ)</span>
+              <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Unterer Arm |↓⟩</span>
+              <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Ausgang D₁ / D₂</span>
             </div>
           </div>
 
@@ -46,9 +46,9 @@
               <canvas id="blochCanvas" width="460" height="420"></canvas>
             </div>
             <div class="legend">
-              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>1. BS₁</span>
-              <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>2. Phase φ</span>
-              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>3. BS₂ → Endzustand</span>
+              <span class="legend-item"><span class="swatch" style="background:#d97706"></span>1. BS₁</span>
+              <span class="legend-item"><span class="swatch" style="background:#6b46c1"></span>2. Phase φ</span>
+              <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>3. BS₂ → Endzustand</span>
             </div>
           </div>
         </div>
@@ -395,7 +395,7 @@
       const yTop = h * 0.28;
       const yDet2 = h * 0.87;
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.32)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -409,28 +409,28 @@
       const p2 = Math.sin(state.phi / 2) ** 2;
 
       if (state.mode === "wave") {
-        drawWaveSegment(ctx, xSrc + 20, yBot, xBS1, yBot, 7, 0, "#e2e8f0", state.time, 0.95);
+        drawWaveSegment(ctx, xSrc + 20, yBot, xBS1, yBot, 7, 0, "#334155", state.time, 0.9);
         const xPhase = (xBS1 + xBS2) * 0.5;
-        drawWaveSegment(ctx, xBS1, yBot, xBS1, yTop, 5.5, 0, "#38bdf8", state.time, 0.9);
-        drawWaveSegment(ctx, xBS1, yTop, xPhase - 16, yTop, 5.5, 0, "#38bdf8", state.time, 0.9);
-        drawWaveSegment(ctx, xPhase + 16, yTop, xBS2, yTop, 5.5, state.phi, "#38bdf8", state.time, 0.9);
-        drawWaveSegment(ctx, xBS1, yBot, xBS2, yBot, 5.5, 0, "#f59e0b", state.time, 0.9);
-        drawWaveSegment(ctx, xBS2, yBot, xBS2, yTop, 5.5, 0, "#f59e0b", state.time, 0.9);
-        drawWaveSegment(ctx, xBS2, yTop, xDet - 18, yTop, 7 * Math.sqrt(p1), 0, "#10b981", state.time, 0.2 + 0.8 * p1);
-        drawWaveSegment(ctx, xBS2, yTop, xBS2, yDet2 - 18, 7 * Math.sqrt(p2), 0, "#f59e0b", state.time, 0.2 + 0.8 * p2);
+        drawWaveSegment(ctx, xBS1, yBot, xBS1, yTop, 5.5, 0, "#2b6cb0", state.time, 0.95);
+        drawWaveSegment(ctx, xBS1, yTop, xPhase - 16, yTop, 5.5, 0, "#2b6cb0", state.time, 0.95);
+        drawWaveSegment(ctx, xPhase + 16, yTop, xBS2, yTop, 5.5, state.phi, "#2b6cb0", state.time, 0.95);
+        drawWaveSegment(ctx, xBS1, yBot, xBS2, yBot, 5.5, 0, "#d97706", state.time, 0.95);
+        drawWaveSegment(ctx, xBS2, yBot, xBS2, yTop, 5.5, 0, "#d97706", state.time, 0.95);
+        drawWaveSegment(ctx, xBS2, yTop, xDet - 18, yTop, 7 * Math.sqrt(p1), 0, "#2f855a", state.time, 0.25 + 0.75 * p1);
+        drawWaveSegment(ctx, xBS2, yTop, xBS2, yDet2 - 18, 7 * Math.sqrt(p2), 0, "#d97706", state.time, 0.25 + 0.75 * p2);
       }
 
       function drawBS(cx, cy, label) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-Math.PI / 4);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
-        ctx.strokeStyle = "#38bdf8";
+        ctx.fillStyle = "rgba(43, 108, 176, 0.2)";
+        ctx.strokeStyle = "#2b6cb0";
         ctx.lineWidth = 2;
         ctx.fillRect(-20, -4, 40, 8);
         ctx.strokeRect(-20, -4, 40, 8);
         ctx.restore();
-        ctx.fillStyle = "#f1f5f9";
+        ctx.fillStyle = "#1a365d";
         ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(label, cx, cy + 28);
@@ -440,43 +440,43 @@
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-Math.PI / 4);
-        ctx.fillStyle = "#64748b";
-        ctx.strokeStyle = "#cbd5e1";
+        ctx.fillStyle = "#94a3b8";
+        ctx.strokeStyle = "#475569";
         ctx.lineWidth = 2;
         ctx.fillRect(-20, -3, 40, 6);
         ctx.strokeRect(-20, -3, 40, 6);
         ctx.restore();
-        ctx.fillStyle = "#94a3b8";
+        ctx.fillStyle = "#475569";
         ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(label, cx - 22, cy - 16);
       }
 
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#64748b";
+      ctx.fillStyle = "#f1f5f9";
+      ctx.strokeStyle = "#475569";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.roundRect(xSrc - 26, yBot - 16, 46, 32, 6);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#1a365d";
       ctx.font = "600 11px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("Quelle", xSrc - 3, yBot + 4);
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#475569";
       ctx.fillText("|↑⟩", xSrc - 3, yBot + 32);
 
       const xPhase = (xBS1 + xBS2) * 0.5;
-      ctx.fillStyle = "rgba(167, 139, 250, 0.22)";
-      ctx.strokeStyle = "#a78bfa";
+      ctx.fillStyle = "rgba(107, 70, 193, 0.14)";
+      ctx.strokeStyle = "#6b46c1";
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.roundRect(xPhase - 18, yTop - 16, 36, 32, 6);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#e9d5ff";
+      ctx.fillStyle = "#553c9a";
       ctx.font = "700 13px system-ui, sans-serif";
       ctx.fillText("φ", xPhase, yTop + 5);
-      ctx.font = "500 11px system-ui, sans-serif";
-      ctx.fillStyle = "#a78bfa";
+      ctx.font = "600 11px system-ui, sans-serif";
+      ctx.fillStyle = "#6b46c1";
       ctx.fillText("Phasenschieber", xPhase, yTop - 24);
 
       drawBS(xBS1, yBot, "BS₁");
@@ -486,24 +486,24 @@
 
       function drawDetector(cx, cy, label, prob, flash, color) {
         ctx.save();
-        ctx.fillStyle = flash > 0 ? color : "#1e293b";
+        ctx.fillStyle = flash > 0 ? color : "#ffffff";
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.roundRect(cx - 22, cy - 17, 44, 34, 7);
         ctx.fill(); ctx.stroke();
-        ctx.fillStyle = flash > 0 ? "#0b1120" : "#f8fafc";
+        ctx.fillStyle = flash > 0 ? "#ffffff" : "#1a365d";
         ctx.font = "700 13px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(label, cx, cy + 5);
         ctx.fillStyle = color;
-        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.font = "700 11px ui-monospace, monospace";
         ctx.fillText((prob * 100).toFixed(0) + "%", cx, cy + 32);
         ctx.restore();
       }
 
-      drawDetector(xDet, yTop, "D₁", p1, state.flashD1, "#10b981");
-      drawDetector(xBS2, yDet2, "D₂", p2, state.flashD2, "#f59e0b");
+      drawDetector(xDet, yTop, "D₁", p1, state.flashD1, "#2f855a");
+      drawDetector(xBS2, yDet2, "D₂", p2, state.flashD2, "#d97706");
 
       for (const ph of state.photons) {
         let px = xSrc, py = yBot;
@@ -516,16 +516,16 @@
           const u = (s - 0.25) / 0.47;
           const pts = u < 0.42
             ? [
-                { x: xBS1, y: yBot + (yTop - yBot) * (u / 0.42), c: "#38bdf8" },
-                { x: xBS1 + (xBS2 - xBS1) * (u / 0.42), y: yBot, c: "#f59e0b" },
+                { x: xBS1, y: yBot + (yTop - yBot) * (u / 0.42), c: "#2b6cb0" },
+                { x: xBS1 + (xBS2 - xBS1) * (u / 0.42), y: yBot, c: "#d97706" },
               ]
             : [
-                { x: xBS1 + (xBS2 - xBS1) * ((u - 0.42) / 0.58), y: yTop, c: "#38bdf8" },
-                { x: xBS2, y: yBot + (yTop - yBot) * ((u - 0.42) / 0.58), c: "#f59e0b" },
+                { x: xBS1 + (xBS2 - xBS1) * ((u - 0.42) / 0.58), y: yTop, c: "#2b6cb0" },
+                { x: xBS2, y: yBot + (yTop - yBot) * ((u - 0.42) / 0.58), c: "#d97706" },
               ];
           for (const pt of pts) {
             ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fillStyle = pt.c; ctx.fill();
-            ctx.beginPath(); ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); ctx.fillStyle = pt.c + "44"; ctx.fill();
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); ctx.fillStyle = pt.c + "33"; ctx.fill();
           }
           continue;
         } else {
@@ -536,8 +536,8 @@
             px = xBS2; py = yTop + (yDet2 - 18 - yTop) * u;
           }
         }
-        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#f8fafc"; ctx.fill();
-        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = "rgba(56, 189, 248, 0.35)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fillStyle = "#1a365d"; ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fillStyle = "rgba(43, 108, 176, 0.25)"; ctx.fill();
       }
     }
 
@@ -559,15 +559,15 @@
       const cx = w * 0.5, cy = h * 0.52;
       const R = Math.min(w, h) * 0.35;
 
-      const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
-      grad.addColorStop(0, "rgba(56, 189, 248, 0.12)");
-      grad.addColorStop(1, "rgba(15, 23, 42, 0.45)");
+      const grad = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.08, cx, cy, R);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      grad.addColorStop(1, "rgba(219, 234, 254, 0.55)");
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.38)";
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1.3;
       ctx.stroke();
 
       function drawArc3D(t0, t1, steps, fn, color, width = 2, dash = []) {
@@ -587,18 +587,18 @@
         ctx.restore();
       }
 
-      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), Math.sin(a), 0], "rgba(148, 163, 184, 0.3)", 1);
-      drawArc3D(0, Math.PI * 2, 72, a => [0, Math.cos(a), Math.sin(a)], "rgba(148, 163, 184, 0.15)", 1, [3, 4]);
-      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), 0, Math.sin(a)], "rgba(148, 163, 184, 0.15)", 1, [3, 4]);
+      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), Math.sin(a), 0], "rgba(100, 116, 139, 0.42)", 1.1);
+      drawArc3D(0, Math.PI * 2, 72, a => [0, Math.cos(a), Math.sin(a)], "rgba(100, 116, 139, 0.25)", 1, [3, 4]);
+      drawArc3D(0, Math.PI * 2, 72, a => [Math.cos(a), 0, Math.sin(a)], "rgba(100, 116, 139, 0.25)", 1, [3, 4]);
 
       const o = projectBloch(0, 0, 0, cx, cy, R);
       const axes = [
-        { v: [0, 0, 1.18], lbl: "|↑⟩ (D₁)", c: "#10b981" },
-        { v: [0, 0, -1.18], lbl: "|↓⟩ (D₂)", c: "#f59e0b" },
-        { v: [1.18, 0, 0], lbl: "|+⟩", c: "#94a3b8" },
-        { v: [-1.18, 0, 0], lbl: "|−⟩", c: "#94a3b8" },
-        { v: [0, 1.18, 0], lbl: "|+i⟩", c: "#94a3b8" },
-        { v: [0, -1.18, 0], lbl: "|−i⟩", c: "#94a3b8" },
+        { v: [0, 0, 1.18], lbl: "|↑⟩ (D₁)", c: "#2f855a" },
+        { v: [0, 0, -1.18], lbl: "|↓⟩ (D₂)", c: "#d97706" },
+        { v: [1.18, 0, 0], lbl: "|+⟩", c: "#475569" },
+        { v: [-1.18, 0, 0], lbl: "|−⟩", c: "#475569" },
+        { v: [0, 1.18, 0], lbl: "|+i⟩", c: "#475569" },
+        { v: [0, -1.18, 0], lbl: "|−i⟩", c: "#475569" },
       ];
       ctx.font = "600 12px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -606,7 +606,7 @@
       for (const ax of axes) {
         const p = projectBloch(ax.v[0] * 0.85, ax.v[1] * 0.85, ax.v[2] * 0.85, cx, cy, R);
         const pl = projectBloch(ax.v[0], ax.v[1], ax.v[2], cx, cy, R);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
         ctx.fillStyle = ax.c;
@@ -615,32 +615,32 @@
 
       // 3-step great-circle rotation trail on Bloch sphere
       // 1) BS1: (0,0,1) -> (0,1,0)
-      drawArc3D(0, Math.PI / 2, 24, t => [0, Math.sin(t), Math.cos(t)], "rgba(245, 158, 11, 0.8)", 2.2);
+      drawArc3D(0, Math.PI / 2, 24, t => [0, Math.sin(t), Math.cos(t)], "rgba(217, 119, 6, 0.85)", 2.2);
       // 2) Phase phi on equator: (0,1,0) -> (-sin phi, cos phi, 0)
       if (state.phi > 0.01) {
-        drawArc3D(0, state.phi, 36, t => [-Math.sin(t), Math.cos(t), 0], "rgba(167, 139, 250, 0.85)", 2.4);
+        drawArc3D(0, state.phi, 36, t => [-Math.sin(t), Math.cos(t), 0], "rgba(107, 70, 193, 0.85)", 2.4);
       }
       // 3) BS2: (-sin phi, cos phi, 0) -> (-sin phi, 0, cos phi)
-      drawArc3D(0, Math.PI / 2, 24, t => [-Math.sin(state.phi), Math.cos(state.phi) * Math.cos(t), Math.cos(state.phi) * Math.sin(t)], "rgba(56, 189, 248, 0.85)", 2.2);
+      drawArc3D(0, Math.PI / 2, 24, t => [-Math.sin(state.phi), Math.cos(state.phi) * Math.cos(t), Math.cos(state.phi) * Math.sin(t)], "rgba(43, 108, 176, 0.9)", 2.2);
 
       // Intermediate point after phi on equator
       const pEq = projectBloch(-Math.sin(state.phi), Math.cos(state.phi), 0, cx, cy, R);
       ctx.beginPath(); ctx.arc(pEq.sx, pEq.sy, 4.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#a78bfa"; ctx.fill();
+      ctx.fillStyle = "#6b46c1"; ctx.fill();
 
       // Final state Bloch vector r = (-sin phi, 0, cos phi)
       const rx = -Math.sin(state.phi), ry = 0, rz = Math.cos(state.phi);
       const pEnd = projectBloch(rx, ry, rz, cx, cy, R);
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = "#1a365d";
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(pEnd.sx, pEnd.sy); ctx.stroke();
       ctx.beginPath(); ctx.arc(pEnd.sx, pEnd.sy, 6.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8"; ctx.fill();
-      ctx.strokeStyle = "#0b1120"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#2b6cb0"; ctx.fill();
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
 
       // Projection dashed line onto z-axis
       const pZ = projectBloch(0, 0, rz, cx, cy, R);
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+      ctx.strokeStyle = "rgba(47, 133, 90, 0.65)";
       ctx.lineWidth = 1.3;
       ctx.setLineDash([3, 3]);
       ctx.beginPath(); ctx.moveTo(pEnd.sx, pEnd.sy); ctx.lineTo(pZ.sx, pZ.sy); ctx.stroke();
@@ -662,13 +662,13 @@
       const bw = w - padL - padR;
 
       function drawRow(y, label, theo, emp, color) {
-        ctx.fillStyle = "#e2e8f0";
+        ctx.fillStyle = "#1e293b";
         ctx.font = "600 12px system-ui, sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(label, padL - 12, y + 12);
 
         // Background track
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "#e2e8f0";
         ctx.beginPath(); ctx.roundRect(padL, y, bw, 16, 5); ctx.fill();
 
         // Empirical fill bar
@@ -679,24 +679,24 @@
 
         // Theory vertical marker
         const tx = padL + theo * bw;
-        ctx.strokeStyle = "#f8fafc";
+        ctx.strokeStyle = "#1a365d";
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(tx, y - 3); ctx.lineTo(tx, y + 19); ctx.stroke();
 
         ctx.fillStyle = color;
-        ctx.font = "600 11px ui-monospace, monospace";
+        ctx.font = "700 11px ui-monospace, monospace";
         ctx.textAlign = "left";
         const empStr = tot > 0 ? `${(emp * 100).toFixed(1)}%` : "–";
         ctx.fillText(empStr, padL + bw + 8, y + 12);
       }
 
-      drawRow(22, "Detektor D₁", p1, e1, "#10b981");
-      drawRow(56, "Detektor D₂", p2, e2, "#f59e0b");
+      drawRow(22, "Detektor D₁", p1, e1, "#2f855a");
+      drawRow(56, "Detektor D₂", p2, e2, "#d97706");
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = "#526277";
       ctx.font = "10px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Weiße Markierung = Theoriewert cos²/sin² · Gefüllter Balken = gemessene Einzelphoton-Häufigkeit", w / 2, h - 6);
+      ctx.fillText("Dunkle Markierung = Theoriewert cos²/sin² · Gefüllter Balken = gemessene Einzelphoton-Häufigkeit", w / 2, h - 6);
     }
 
     let lastTs = performance.now();

@@ -264,50 +264,41 @@
         ]
       ]
 
-      #v(1.4em)
+      #v(1.1em)
 
-      // Drei Leitformel-Karten als visuelles Physik-Element
+      // Zwei Begleitmaterial-Karten (Website/Simulationen & Cheat-Sheet)
       #grid(
-        columns: (1fr, 1fr, 1fr),
-        column-gutter: 10pt,
+        columns: (1fr, 1fr),
+        column-gutter: 12pt,
         block(
           width: 100%,
           fill: luma(250),
           stroke: (top: 2pt + col-accent, rest: 0.5pt + col-rule),
           radius: 4pt,
-          inset: (x: 10pt, y: 9pt),
+          inset: (x: 11pt, y: 9.5pt),
         )[
-          #align(center)[
-            #text(size: 7.5pt, weight: "bold", fill: col-muted, tracking: 0.1em)[LICHTQUANTEN]
-            #v(0.25em)
-            #text(size: 11pt, fill: col-primary)[$E = h nu$]
+          #text(size: 7.4pt, weight: "bold", fill: col-accent, tracking: 0.08em)[WEBSITE & SIMULATIONEN]
+          #v(0.25em)
+          #text(size: 8.8pt, fill: luma(40))[
+            Aktuelle PDF-Fassung (wird bei neuen Kapiteln automatisch unter demselben Link aktualisiert) & 10 interaktive HTML5-Simulationen:
           ]
+          #v(0.3em)
+          #link(sim-base-url)[#text(size: 8.3pt, weight: "bold", fill: col-primary)[kallekopfsalat.github.io/pep3-qm-animations ↗]]
         ],
         block(
           width: 100%,
           fill: luma(250),
-          stroke: (top: 2pt + col-primary, rest: 0.5pt + col-rule),
+          stroke: (top: 2pt + rgb("#2f855a"), rest: 0.5pt + col-rule),
           radius: 4pt,
-          inset: (x: 10pt, y: 9pt),
+          inset: (x: 11pt, y: 9.5pt),
         )[
-          #align(center)[
-            #text(size: 7.5pt, weight: "bold", fill: col-muted, tracking: 0.1em)[MATERIEWELLE]
-            #v(0.25em)
-            #text(size: 11pt, fill: col-primary)[$lambda_"dB" = h / p$]
+          #text(size: 7.4pt, weight: "bold", fill: rgb("#2f855a"), tracking: 0.08em)[FORMEL- & CHEAT-SHEET]
+          #v(0.25em)
+          #text(size: 8.8pt, fill: luma(40))[
+            Kompakte 4-Seiten-Schnellübersicht mit allen zentralen Definitionen, Operatoren, Potentialen und Naturkonstanten für die Übungsblätter:
           ]
-        ],
-        block(
-          width: 100%,
-          fill: luma(250),
-          stroke: (top: 2pt + col-accent, rest: 0.5pt + col-rule),
-          radius: 4pt,
-          inset: (x: 10pt, y: 9pt),
-        )[
-          #align(center)[
-            #text(size: 7.5pt, weight: "bold", fill: col-muted, tracking: 0.1em)[UNSCHÄRFE]
-            #v(0.25em)
-            #text(size: 11pt, fill: col-primary)[$Delta x dot Delta p >= planck / 2$]
-          ]
+          #v(0.3em)
+          #link(sim-base-url + "/PEP3_CheatSheet.pdf")[#text(size: 8.3pt, weight: "bold", fill: rgb("#2f855a"))[Cheat-Sheet direkt öffnen (PDF) ↗]]
         ],
       )
 

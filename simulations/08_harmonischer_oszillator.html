@@ -30,10 +30,10 @@
             <canvas id="hoCanvas" width="760" height="310"></canvas>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|ψ(x, t)|² (Dichte)</span>
-            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Re ψ(x, t)</span>
-            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Im ψ(x, t)</span>
-            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Klassische Verteilung P_cl(x) / Umkehrpunkte</span>
+            <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ(x, t)|² (Dichte)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Re ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#6b46c1"></span>Im ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Klassische Verteilung P_cl(x) / Umkehrpunkte</span>
           </div>
         </div>
 
@@ -326,7 +326,7 @@
       const toY = E => padT + ph - (E / eMaxView) * ph;
 
       // Parabola V(x) = 0.5 x^2
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.7)";
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.72)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let i = 0; i <= 200; i++) {
@@ -342,7 +342,7 @@
       const yBase = toY(Elevel);
 
       // Energy level baseline
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.42)";
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(padL + pw, yBase); ctx.stroke();
@@ -352,20 +352,20 @@
       const xu = state.mode === "eigen" ? Math.sqrt(2 * state.n + 1) : state.shift;
       for (const sx of [-xu, xu]) {
         const px = toX(sx);
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.7)";
         ctx.lineWidth = 1.2;
         ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(px, yBase); ctx.lineTo(px, toY(0)); ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath(); ctx.arc(px, yBase, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#f59e0b"; ctx.fill();
+        ctx.fillStyle = "#d97706"; ctx.fill();
       }
 
       // Classical P_cl(x) overlay in eigenmode
       const probScale = ph * 0.48;
       const wfScale = ph * 0.24;
       if (state.mode === "eigen" && state.showPcl) {
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.88)";
         ctx.lineWidth = 1.7;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
@@ -411,23 +411,23 @@
         ctx.beginPath(); ctx.moveTo(toX(-xMaxView), yBase);
         for (const [px, py] of ptsProb) ctx.lineTo(px, py);
         ctx.lineTo(toX(xMaxView), yBase); ctx.closePath();
-        ctx.fillStyle = "rgba(56, 189, 248, 0.20)"; ctx.fill();
-        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath();
+        ctx.fillStyle = "rgba(43, 108, 176, 0.16)"; ctx.fill();
+        ctx.strokeStyle = "#1a365d"; ctx.lineWidth = 2.2; ctx.beginPath();
         ptsProb.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
       }
       if (state.showIm) {
-        ctx.strokeStyle = "rgba(167, 139, 250, 0.8)"; ctx.lineWidth = 1.4; ctx.beginPath();
+        ctx.strokeStyle = "rgba(107, 70, 193, 0.82)"; ctx.lineWidth = 1.4; ctx.beginPath();
         ptsIm.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
       }
       if (state.showRe) {
-        ctx.strokeStyle = "#10b981"; ctx.lineWidth = 1.8; ctx.beginPath();
+        ctx.strokeStyle = "#2f855a"; ctx.lineWidth = 1.8; ctx.beginPath();
         ptsRe.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillStyle = "#526277"; ctx.font = "11px ui-monospace, monospace"; ctx.textAlign = "center";
       for (const gx of [-6, -4, -2, 0, 2, 4, 6]) ctx.fillText(String(gx), toX(gx), h - 8);
       ctx.fillText("x / a_ho", padL + pw - 22, h - 8);
       ctx.textAlign = "left";
@@ -445,7 +445,7 @@
       const nMax = 15;
       const nBar = 0.5 * state.shift * state.shift;
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
       ctx.beginPath(); ctx.moveTo(padL, padT + bh); ctx.lineTo(padL + bw, padT + bh); ctx.stroke();
 
       // Calculate P(n)
@@ -467,20 +467,20 @@
       for (let k = 0; k <= nMax; k++) {
         const px = padL + k * colW + 2;
         const barH = (probs[k] / (pMax * 1.1)) * bh;
-        ctx.fillStyle = state.mode === "eigen" ? (k === state.n ? "#38bdf8" : "#1e293b") : "#10b981";
+        ctx.fillStyle = state.mode === "eigen" ? (k === state.n ? "#2b6cb0" : "#e2e8f0") : "#2f855a";
         if (barH > 0.5) ctx.fillRect(px, padT + bh - barH, Math.max(2, colW - 4), barH);
         if (k % 2 === 0 || k === state.n) {
-          ctx.fillStyle = "#94a3b8"; ctx.font = "9.5px ui-monospace, monospace"; ctx.textAlign = "center";
+          ctx.fillStyle = "#526277"; ctx.font = "9.5px ui-monospace, monospace"; ctx.textAlign = "center";
           ctx.fillText(String(k), px + (colW - 4) / 2, h - 8);
         }
       }
-      ctx.fillStyle = "#94a3b8"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = "#526277"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
       ctx.fillText("Besetzung P(n) über Quantenzahl n", padL, 12);
 
       // Right pane: Phase space (<x>, <p>)
       const cx = splitX + (w - splitX) * 0.5, cy = h * 0.52;
       const R = Math.min(w - splitX, h) * 0.34;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.3)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
       ctx.beginPath();
       ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy);
       ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10);
@@ -489,16 +489,16 @@
       const wt = 2 * Math.PI * state.tFrac;
       const rAmp = state.mode === "eigen" ? 0 : (state.shift / 3.6) * R;
       if (rAmp > 1) {
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.5)"; ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.6)"; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.arc(cx, cy, rAmp, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
 
       const px = cx + rAmp * Math.cos(wt);
-      const py = cy + rAmp * Math.sin(wt); // p = -m w x_shift sin(wt), upward = +p -> minus sin -> +py in screen down!
+      const py = cy + rAmp * Math.sin(wt);
       ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#f59e0b"; ctx.fill();
-      ctx.fillStyle = "#94a3b8"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#d97706"; ctx.fill();
+      ctx.fillStyle = "#526277"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("Phasenraum (⟨x⟩, ⟨p⟩)", cx, 12);
       ctx.fillText("⟨x⟩", cx + R + 12, cy + 4);
       ctx.fillText("⟨p⟩", cx, cy - R - 12);

@@ -26,7 +26,7 @@
             <span>Piezo-Maske &amp; 2D-MCP-Detektorschirm (Leuchtpunkte)</span>
             <span id="mask-tag" style="font-size:0.8rem;color:var(--cyan);">Maske: Beide Spalte offen</span>
           </div>
-          <div class="canvas-box">
+          <div class="canvas-box dark-screen">
             <canvas id="screenCanvas" width="760" height="225"></canvas>
           </div>
         </div>
@@ -40,9 +40,9 @@
             <canvas id="histCanvas" width="760" height="235"></canvas>
           </div>
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Detektierte Elektronen (Histogramm)</span>
-            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Theorie P(x)</span>
-            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Klassische Summe P₁ + P₂ (V = 0)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>Detektierte Elektronen (Histogramm)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Theorie P(x)</span>
+            <span class="legend-item"><span class="swatch" style="background:#d97706"></span>Klassische Summe P₁ + P₂ (V = 0)</span>
           </div>
         </div>
       </div>
@@ -314,7 +314,7 @@
       const pw = w - padL - padR, ph = h - padT - padB;
       const yBase = padT + ph;
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
       ctx.beginPath(); ctx.moveTo(padL, yBase); ctx.lineTo(padL + pw, yBase); ctx.stroke();
 
       const dxBin = (2 * X_RANGE) / NUM_BINS;
@@ -342,7 +342,7 @@
 
       const barW = pw / NUM_BINS;
       if (state.total > 0) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.fillStyle = "rgba(43, 108, 176, 0.42)";
         for (let b = 0; b < NUM_BINS; b++) {
           const dens = state.bins[b] / (state.total * dxBin);
           const bh = Math.min(ph, (dens / (maxDens * 1.1)) * ph);
@@ -358,7 +358,7 @@
             const x = -X_RANGE + ((i + 0.5) / 400) * (2 * X_RANGE);
             areaSum += (evalDist(x, "slit1") + evalDist(x, "slit2")) * ((2 * X_RANGE) / 400);
           }
-          ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.78)";
           ctx.lineWidth = 1.5;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
@@ -373,7 +373,7 @@
           ctx.setLineDash([]);
         }
 
-        ctx.strokeStyle = "#10b981";
+        ctx.strokeStyle = "#2f855a";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         for (let i = 0; i <= 280; i++) {
@@ -386,7 +386,7 @@
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#526277"; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("Schirmposition x", padL + pw / 2, h - 7);
     }
 
