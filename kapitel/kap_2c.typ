@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../template.typ": *
 
 == Beobachtung und Anwendung von Materiewellen-Beugung
 

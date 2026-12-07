@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../template.typ": *
 
 == Revival in der Quantenmechanik
 

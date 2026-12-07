@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../template.typ": *
 
 == Die Polarisation eines Photons – ein anderes Zwei-Zustandssystem
 

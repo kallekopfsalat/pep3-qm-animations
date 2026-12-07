@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 · Wasserstoff-Orbitale, Radialdichte &amp; Drehimpuls</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .orbital-panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+    .orbital-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .orbital-right-stack .card {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (max-width: 820px) {
+      .orbital-panels {
+        grid-template-columns: 1fr;
+      }
+    }
+    #coneCanvas {
+      cursor: grab;
+      touch-action: none;
+    }
+    #coneCanvas:active {
+      cursor: grabbing;
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Wasserstoff-Orbitale, Radialdichte &amp; Drehimpuls-Kegel</h1>
+          <p class="subtitle">Exakte Eigenfunktionen ψₙₗₘ(r, θ, φ) = Rₙₗ(r) · Yₗᵐ(θ, φ), Knotenflächen und Richtungsquantelung</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 5.4–5.7</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="orbital-panels">
+          <!-- Panel 1: Haupt-Canvas (links) -->
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="card-title">
+                <span>2D-Schnitt durch Elektronenwolke (<span id="plane-label">xz-Ebene</span>)</span>
+                <span class="spec-pill" id="spec-badge">1s (m = 0)</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="orbitalCanvas" width="520" height="500"></canvas>
+              </div>
+            </div>
+            <div class="legend" style="margin-top:0.65rem;">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span><span id="legend-mode">Dichte |ψ(r)|²</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Bohr-Kreis rₙ = n² a₀</span>
+              <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Radiale / polare Knoten</span>
+            </div>
+          </div>
+
+          <!-- Panels 2 & 3 (rechts oben & rechts unten) -->
+          <div class="orbital-right-stack">
+            <!-- Panel 2: Radialdichte & Effektivpotential -->
+            <div class="card">
+              <div class="card-title">
+                <span>Radiale Dichte Pₙₗ(r) = r² |Rₙₗ(r)|²</span>
+                <span id="radial-tag" style="font-size:0.78rem;color:var(--emerald);">⟨r⟩ = 1.50 a₀</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="radialCanvas" width="440" height="225"></canvas>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Pₙₗ(r)</span>
+                <span class="legend-item"><span class="swatch" style="background:#10b981"></span>⟨r⟩</span>
+                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>n² a₀</span>
+                <span class="legend-item" id="veff-legend"><span class="swatch" style="background:#a78bfa"></span>V_eff(r)</span>
+              </div>
+            </div>
+
+            <!-- Panel 3: 3D-Vektorkegel -->
+            <div class="card">
+              <div class="card-title">
+                <span>3D-Vektorkegel des Drehimpulses L</span>
+                <span style="font-size:0.76rem;color:var(--muted);">Maus ziehen zum Drehen</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="coneCanvas" width="440" height="230"></canvas>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Aktiver Kegel (m)</span>
+                <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Vektor L &amp; Projektion L_z</span>
+                <span class="legend-item"><span class="swatch" style="background:#475569"></span>Übrige m-Kegel</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Schnelle Presets</span></div>
+          <div class="btn-row" id="preset-row">
+            <button class="btn active" type="button" data-preset="1,0,0">1s</button>
+            <button class="btn" type="button" data-preset="2,0,0">2s (1 Knoten)</button>
+            <button class="btn" type="button" data-preset="2,1,0">2p₀</button>
+            <button class="btn" type="button" data-preset="3,2,0">3d₀</button>
+            <button class="btn emerald" type="button" data-preset="5,4,4">5g Rydberg (n=5, l=4, m=4)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Hauptquantenzahl n (1 … 5)</span>
+            <span class="control-val" id="val-n">n = 1</span>
+          </div>
+          <input id="sl-n" type="range" min="1" max="5" step="1" value="1">
+
+          <div class="control-label">
+            <span>Drehimpuls l (0 … n − 1)</span>
+            <span class="control-val" id="val-l">l = 0 (s)</span>
+          </div>
+          <input id="sl-l" type="range" min="0" max="0" step="1" value="0">
+
+          <div class="control-label">
+            <span>Magnetische Quantenzahl m (−l … +l)</span>
+            <span class="control-val" id="val-m">m = 0</span>
+          </div>
+          <input id="sl-m" type="range" min="0" max="0" step="1" value="0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Darstellung, Schnittebene &amp; Zoom</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="btn-xz">xz-Ebene (θ)</button>
+            <button class="btn" type="button" id="btn-xy">xy-Ebene (φ)</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="btn-dens">|ψ|² Helligkeit</button>
+            <button class="btn" type="button" id="btn-phase">Phase arg(ψ)</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-bohr">Bohr-Kreis n² a₀</button>
+            <button class="btn active" type="button" id="tog-nodes">Knotenflächen</button>
+            <button class="btn active" type="button" id="tog-veff">V_eff(r)</button>
+          </div>
+          <div class="control-label">
+            <span>Zoom (Radius-Ausschnitt)</span>
+            <span class="control-val" id="val-zoom">1.0×</span>
+          </div>
+          <input id="sl-zoom" type="range" min="0.5" max="2.5" step="0.1" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Phasenrotation &amp; Kegel-Präzession</span></div>
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-reset-view">Ansicht zurücksetzen</button>
+          </div>
+          <div class="control-label">
+            <span>Geschwindigkeit</span>
+            <span class="control-val" id="val-speed">1.0×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Live-Quantenzahlen &amp; Messgrößen</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Energie Eₙ</div>
+              <div class="metric-val cyan" id="m-energy">−13.60 eV</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">|L| = √(l(l+1)) ℏ</div>
+              <div class="metric-val amber" id="m-ltot">0.000 ℏ</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Projektion L_z = m ℏ</div>
+              <div class="metric-val purple" id="m-lz">0 ℏ</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Erwartungswert ⟨r⟩</div>
+              <div class="metric-val emerald" id="m-rmean">1.50 a₀</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Radialknoten (n − l − 1)</div>
+              <div class="metric-val rose" id="m-nrad">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Winkelknoten (l)</div>
+              <div class="metric-val rose" id="m-nang">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note" id="physics-note">
+          <strong>Grundzustand 1s:</strong> Kugelsymmetrisch ohne Knoten. Während |ψ₁₀₀|² direkt am Kern (r = 0) maximal ist, erreicht die radiale Schalenwahrscheinlichkeit r²|R₁₀|² ihr Maximum exakt beim Bohrschen Radius a₀.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const orbitalCanvas = document.getElementById("orbitalCanvas");
+    const radialCanvas = document.getElementById("radialCanvas");
+    const coneCanvas = document.getElementById("coneCanvas");
+
+    const letters = ["s", "p", "d", "f", "g"];
+    const slN = document.getElementById("sl-n");
+    const slL = document.getElementById("sl-l");
+    const slM = document.getElementById("sl-m");
+    const slZoom = document.getElementById("sl-zoom");
+    const slSpeed = document.getElementById("sl-speed");
+    const btnPlay = document.getElementById("btn-play");
+
+    const state = {
+      n: 1,
+      l: 0,
+      m: 0,
+      plane: "xz",       // "xz" | "xy"
+      colorMode: "dens", // "dens" | "phase"
+      showBohr: true,
+      showNodes: true,
+      showVeff: true,
+      zoom: 1.0,
+      speed: 1.0,
+      playing: true,
+      phaseTime: 0,
+      yaw: 0.45,
+      pitch: 0.38,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      dirtySlice: true,
+    };
+
+    // Factorials up to 20
+    const fact = [1];
+    for (let i = 1; i <= 20; i++) fact.push(fact[i - 1] * i);
+
+    // Generalized Laguerre polynomial L_k^alpha(x)
+    function assocLaguerre(k, alpha, x) {
+      if (k === 0) return 1;
+      let l0 = 1;
+      let l1 = 1 + alpha - x;
+      if (k === 1) return l1;
+      for (let j = 1; j < k; j++) {
+        const lNext = ((2 * j + 1 + alpha - x) * l1 - (j + alpha) * l0) / (j + 1);
+        l0 = l1;
+        l1 = lNext;
+      }
+      return l1;
+    }
+
+    // Exact normalized radial wavefunction R_{n,l}(r) in units a0 = 1, Z = 1
+    function radialR(n, l, r) {
+      const rho = (2 * r) / n;
+      const k = n - l - 1;
+      const pre = Math.sqrt(Math.pow(2 / n, 3) * (fact[k] / (2 * n * fact[n + l])));
+      const rhoPow = l === 0 ? 1 : Math.pow(rho, l);
+      return pre * Math.exp(-0.5 * rho) * rhoPow * assocLaguerre(k, 2 * l + 1, rho);
+    }
+
+    // Associated Legendre polynomial P_l^{mAbs}(x), x = cos(theta) in [-1, 1], mAbs >= 0
+    function assocLegendre(l, mAbs, x) {
+      const xc = Math.max(-1, Math.min(1, x));
+      let pmm = 1.0;
+      if (mAbs > 0) {
+        const somx2 = Math.sqrt(Math.max(0, 1 - xc * xc));
+        let factOdd = 1.0;
+        for (let i = 1; i <= mAbs; i++) {
+          pmm *= -factOdd * somx2;
+          factOdd += 2.0;
+        }
+      }
+      if (l === mAbs) return pmm;
+      let pmmp1 = xc * (2 * mAbs + 1) * pmm;
+      if (l === mAbs + 1) return pmmp1;
+      let pll = 0;
+      for (let ll = mAbs + 2; ll <= l; ll++) {
+        pll = ((2 * ll - 1) * xc * pmmp1 - (ll + mAbs - 1) * pmm) / (ll - mAbs);
+        pmm = pmmp1;
+        pmmp1 = pll;
+      }
+      return pll;
+    }
+
+    // Real spherical harmonic magnitude N_{l,m} P_l^{|m|}(cos theta) / sqrt(2 pi)
+    // Complex value: Y_{l,m}(theta, phi) = yTheta * exp(i * m * phi)
+    function sphericalYMag(l, m, cosTheta) {
+      const ma = Math.abs(m);
+      const norm = Math.sqrt(((2 * l + 1) * fact[l - ma]) / (4 * Math.PI * fact[l + ma]));
+      const sign = (m < 0 && (ma % 2 === 1)) ? -1 : 1;
+      return sign * norm * assocLegendre(l, ma, cosTheta);
+    }
+
+    // Full complex orbital amplitude psi_{n,l,m}(x, y, z) -> { re, im, prob, amp }
+    function evalPsi(n, l, m, x, y, z, timeOffset = 0) {
+      const r = Math.hypot(x, y, z);
+      const cosTheta = r < 1e-12 ? 1.0 : z / r;
+      const phi = (x === 0 && y === 0) ? 0.0 : Math.atan2(y, x);
+      const R = radialR(n, l, r);
+      const Y0 = sphericalYMag(l, m, cosTheta);
+      const ampSigned = R * Y0;
+      const phaseAngle = m * phi - timeOffset;
+      const re = ampSigned * Math.cos(phaseAngle);
+      const im = ampSigned * Math.sin(phaseAngle);
+      return { re, im, ampSigned, prob: ampSigned * ampSigned };
+    }
+
+    // Numerically find radial nodes and polar nodes for overlay
+    let radialNodes = [];
+    let polarNodesCos = [];
+
+    function updateNodeCaches() {
+      radialNodes = [];
+      const nr = state.n - state.l - 1;
+      if (nr > 0) {
+        const rSearchMax = 4.5 * state.n * state.n + 6;
+        const steps = 600;
+        let prevR = 0.05;
+        let prevV = assocLaguerre(nr, 2 * state.l + 1, (2 * prevR) / state.n);
+        for (let i = 1; i <= steps; i++) {
+          const curR = 0.05 + (rSearchMax * i) / steps;
+          const curV = assocLaguerre(nr, 2 * state.l + 1, (2 * curR) / state.n);
+          if (prevV * curV <= 0) {
+            let lo = prevR, hi = curR, vLo = prevV;
+            for (let b = 0; b < 24; b++) {
+              const mid = 0.5 * (lo + hi);
+              const vMid = assocLaguerre(nr, 2 * state.l + 1, (2 * mid) / state.n);
+              if (vLo * vMid <= 0) hi = mid;
+              else { lo = mid; vLo = vMid; }
+            }
+            radialNodes.push(0.5 * (lo + hi));
+          }
+          prevR = curR;
+          prevV = curV;
+        }
+      }
+
+      polarNodesCos = [];
+      const ma = Math.abs(state.m);
+      const np = state.l - ma;
+      if (np > 0) {
+        const steps = 400;
+        let prevT = 0.002;
+        let prevV = assocLegendre(state.l, ma, Math.cos(prevT));
+        for (let i = 1; i < steps; i++) {
+          const curT = 0.002 + ((Math.PI - 0.004) * i) / steps;
+          const curV = assocLegendre(state.l, ma, Math.cos(curT));
+          if (prevV * curV <= 0) {
+            let lo = prevT, hi = curT, vLo = prevV;
+            for (let b = 0; b < 24; b++) {
+              const mid = 0.5 * (lo + hi);
+              const vMid = assocLegendre(state.l, ma, Math.cos(mid));
+              if (vLo * vMid <= 0) hi = mid;
+              else { lo = mid; vLo = vMid; }
+            }
+            polarNodesCos.push(0.5 * (lo + hi));
+          }
+          prevT = curT;
+          prevV = curV;
+        }
+      }
+    }
+
+    function getRMaxView() {
+      const base = [6.0, 14.0, 26.0, 41.0, 58.0][state.n - 1];
+      return base / state.zoom;
+    }
+
+    // Offscreen ImageData cache for crisp, smooth 60fps orbital rendering
+    const bufSize = 270;
+    const offCanvas = document.createElement("canvas");
+    offCanvas.width = bufSize;
+    offCanvas.height = bufSize;
+    const offCtx = offCanvas.getContext("2d");
+    const imgData = offCtx.createImageData(bufSize, bufSize);
+
+    // Precompute spatial slice (R * Y_mag and base angle m*phi) so phase animation only rotates hue cleanly!
+    const sliceAmpSigned = new Float32Array(bufSize * bufSize);
+    const sliceBasePhase = new Float32Array(bufSize * bufSize);
+    let sliceMaxProb = 1e-12;
+
+    function recomputeSliceGrid() {
+      const rView = getRMaxView();
+      let maxP = 1e-24;
+      for (let py = 0; py < bufSize; py++) {
+        const coordB = rView * (1 - 2 * (py + 0.5) / bufSize); // +up
+        for (let px = 0; px < bufSize; px++) {
+          const coordA = rView * (2 * (px + 0.5) / bufSize - 1); // +right
+          const x = coordA;
+          const y = state.plane === "xy" ? coordB : 0;
+          const z = state.plane === "xz" ? coordB : 0;
+          const r = Math.hypot(x, y, z);
+          const cosT = r < 1e-12 ? 1.0 : z / r;
+          const phi = (x === 0 && y === 0) ? 0.0 : Math.atan2(y, x);
+          const val = radialR(state.n, state.l, r) * sphericalYMag(state.l, state.m, cosT);
+          const idx = py * bufSize + px;
+          sliceAmpSigned[idx] = val;
+          // Negative real sign adds pi to phase
+          sliceBasePhase[idx] = state.m * phi + (val < 0 ? Math.PI : 0);
+          const p = val * val;
+          if (p > maxP) maxP = p;
+        }
+      }
+      sliceMaxProb = maxP;
+      state.dirtySlice = false;
+    }
+
+    function hslToRgb(hNorm, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const hp = (hNorm % 1 + 1) % 1 * 6;
+      const x = c * (1 - Math.abs((hp % 2) - 1));
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (hp < 1) { r1 = c; g1 = x; }
+      else if (hp < 2) { r1 = x; g1 = c; }
+      else if (hp < 3) { g1 = c; b1 = x; }
+      else if (hp < 4) { g1 = x; b1 = c; }
+      else if (hp < 5) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+      const m = l - 0.5 * c;
+      return [
+        Math.round((r1 + m) * 255),
+        Math.round((g1 + m) * 255),
+        Math.round((b1 + m) * 255)
+      ];
+    }
+
+    function renderSliceToOffscreen() {
+      if (state.dirtySlice) recomputeSliceGrid();
+      const data = imgData.data;
+      const invMax = 1 / Math.max(sliceMaxProb, 1e-24);
+      const tPhase = state.phaseTime;
+
+      for (let i = 0; i < bufSize * bufSize; i++) {
+        const a = sliceAmpSigned[i];
+        const pNorm = (a * a) * invMax;
+        // Perceptual tone curve for high dynamic range orbitals
+        const bright = Math.pow(pNorm, 0.36);
+        const o = i * 4;
+        if (state.colorMode === "dens") {
+          // Deep navy -> electric cyan -> warm white core
+          const rC = Math.round(7 + 65 * Math.pow(bright, 1.35) + 178 * Math.pow(bright, 3.2));
+          const gC = Math.round(12 + 185 * bright + 56 * Math.pow(bright, 2.5));
+          const bC = Math.round(23 + 225 * Math.pow(bright, 0.78));
+          data[o] = Math.min(255, rC);
+          data[o + 1] = Math.min(255, gC);
+          data[o + 2] = Math.min(255, bC);
+          data[o + 3] = 255;
+        } else {
+          // Complex phase hue (0 -> cyan/blue, pi -> amber/rose) + |psi|^2 brightness
+          const ang = (sliceBasePhase[i] - tPhase) / (2 * Math.PI);
+          const hue = (ang + 0.52) % 1;
+          const [rr, gg, bb] = hslToRgb(hue, 0.88, 0.04 + 0.54 * bright);
+          data[o] = rr;
+          data[o + 1] = gg;
+          data[o + 2] = bb;
+          data[o + 3] = 255;
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+    }
+
+    function setupCanvas(canvas, cssW, cssH) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || cssW;
+      const h = canvas.clientHeight || cssH;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawOrbitalPanel() {
+      renderSliceToOffscreen();
+      const { ctx, w, h } = setupCanvas(orbitalCanvas, 520, 500);
+      ctx.fillStyle = "#070c17";
+      ctx.fillRect(0, 0, w, h);
+
+      // Fit square slice cleanly inside canvas
+      const pad = 28;
+      const side = Math.min(w, h) - 2 * pad;
+      const ox = (w - side) * 0.5;
+      const oy = (h - side) * 0.5;
+      const cx = ox + side * 0.5;
+      const cy = oy + side * 0.5;
+      const rView = getRMaxView();
+      const pxPerA0 = (side * 0.5) / rView;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ox, oy, side, side);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offCanvas, ox, oy, side, side);
+
+      // Coordinate axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(ox, cy); ctx.lineTo(ox + side, cy);
+      ctx.moveTo(cx, oy); ctx.lineTo(cx, oy + side);
+      ctx.stroke();
+
+      // Node overlays
+      if (state.showNodes) {
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([4, 4]);
+        for (const rNode of radialNodes) {
+          const radPx = rNode * pxPerA0;
+          if (radPx > 2 && radPx < side * 0.72) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, radPx, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        if (state.plane === "xz") {
+          for (const thetaNode of polarNodesCos) {
+            const dx = Math.sin(thetaNode) * side * 0.75;
+            const dz = Math.cos(thetaNode) * side * 0.75;
+            ctx.beginPath();
+            ctx.moveTo(cx - dx, cy + dz);
+            ctx.lineTo(cx + dx, cy - dz);
+            ctx.stroke();
+          }
+          if (Math.abs(state.m) > 0) {
+            // Nodal axis along z (theta = 0, pi)
+            ctx.beginPath();
+            ctx.moveTo(cx, oy);
+            ctx.lineTo(cx, oy + side);
+            ctx.stroke();
+          }
+        } else {
+          // xy plane: theta = pi/2
+          if ((state.l - Math.abs(state.m)) % 2 === 1) {
+            ctx.fillStyle = "rgba(244, 63, 94, 0.08)";
+            ctx.fillRect(ox, oy, side, side);
+          }
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Bohr circle r_n = n^2 a0
+      if (state.showBohr) {
+        const rBohr = state.n * state.n;
+        const rBohrPx = rBohr * pxPerA0;
+        if (rBohrPx < side * 0.72) {
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rBohrPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#f59e0b";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.textAlign = "left";
+          const lblY = Math.max(oy + 14, cy - rBohrPx - 5);
+          ctx.fillText(`r_${state.n} = ${rBohr} a₀`, cx + 6, lblY);
+        }
+      }
+
+      // Nucleus dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.restore();
+
+      // Frame border & labels
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(ox, oy, side, side);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("x / a₀", ox + side - 24, cy - 6);
+      ctx.fillText(state.plane === "xz" ? "z / a₀" : "y / a₀", cx + 22, oy + 14);
+      ctx.textAlign = "left";
+      ctx.fillText(`−${rView.toFixed(1)} a₀`, ox, oy + side + 15);
+      ctx.textAlign = "right";
+      ctx.fillText(`+${rView.toFixed(1)} a₀`, ox + side, oy + side + 15);
+      ctx.textAlign = "center";
+      ctx.fillText("0", cx, oy + side + 15);
+    }
+
+    function drawRadialPanel() {
+      const { ctx, w, h } = setupCanvas(radialCanvas, 440, 225);
+      ctx.fillStyle = "#070c17";
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 38, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const rMax = Math.max(10, Math.min(72, 2.2 * state.n * state.n + 5));
+
+      const N = 260;
+      const pVals = new Float64Array(N + 1);
+      let pMax = 1e-12;
+      for (let i = 0; i <= N; i++) {
+        const r = (rMax * i) / N;
+        const R = radialR(state.n, state.l, r);
+        const P = r * r * R * R;
+        pVals[i] = P;
+        if (P > pMax) pMax = P;
+      }
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g++) {
+        const gy = padT + (ph * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + pw, gy); ctx.stroke();
+      }
+
+      // Effective potential overlay (Hartree units, zero at y = padT + ph * 0.32)
+      if (state.showVeff) {
+        const yZero = padT + ph * 0.34;
+        const vScale = ph * 0.42;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(padL + pw, yZero); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        let started = false;
+        const vFactor = state.n * state.n * 0.65;
+        for (let i = 1; i <= N; i++) {
+          const r = (rMax * i) / N;
+          const vEff = -1 / r + (state.l * (state.l + 1)) / (2 * r * r);
+          const py = yZero - Math.max(-1.4, Math.min(0.75, vEff * vFactor)) * vScale;
+          const px = padL + (pw * i) / N;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#a78bfa";
+        ctx.font = "9.5px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("E = 0", padL - 4, yZero + 3);
+      }
+
+      // Radial probability P_{n,l}(r) filled area + stroke
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + ph);
+      for (let i = 0; i <= N; i++) {
+        const px = padL + (pw * i) / N;
+        const py = padT + ph - (pVals[i] / pMax) * (ph * 0.88);
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+      grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0.02)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const px = padL + (pw * i) / N;
+        const py = padT + ph - (pVals[i] / pMax) * (ph * 0.88);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Radial node dots on axis
+      if (state.showNodes) {
+        ctx.fillStyle = "#f43f5e";
+        for (const rN of radialNodes) {
+          if (rN <= rMax) {
+            const nx = padL + (rN / rMax) * pw;
+            ctx.beginPath();
+            ctx.arc(nx, padT + ph, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // Bohr radius & <r> markers
+      const rBohr = state.n * state.n;
+      const rMean = 0.5 * (3 * state.n * state.n - state.l * (state.l + 1));
+
+      if (rBohr <= rMax) {
+        const bx = padL + (rBohr / rMax) * pw;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(bx, padT); ctx.lineTo(bx, padT + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f59e0b";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.textAlign = bx > w - 55 ? "right" : "left";
+        ctx.fillText(`n²a₀`, bx + (bx > w - 55 ? -4 : 4), padT + 12);
+      }
+
+      if (rMean <= rMax) {
+        const mx = padL + (rMean / rMax) * pw;
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath(); ctx.moveTo(mx, padT); ctx.lineTo(mx, padT + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#10b981";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.textAlign = mx > w - 60 ? "right" : "left";
+        ctx.fillText(`⟨r⟩`, mx + (mx > w - 60 ? -4 : 4), padT + 25);
+      }
+
+      // Axes & ticks
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      const tickCount = 5;
+      for (let t = 0; t <= tickCount; t++) {
+        const rv = (rMax * t) / tickCount;
+        const tx = padL + (pw * t) / tickCount;
+        ctx.fillText(`${Math.round(rv)}`, tx, padT + ph + 14);
+      }
+      ctx.textAlign = "right";
+      ctx.fillText("r / a₀", padL + pw, padT + ph + 23);
+    }
+
+    function drawConePanel() {
+      const { ctx, w, h } = setupCanvas(coneCanvas, 440, 230);
+      ctx.fillStyle = "#070c17";
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.45;
+      const cy = h * 0.52;
+      const R = Math.min(w * 0.42, h * 0.42);
+
+      // 3D orthographic projection with yaw & pitch
+      const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+      function proj(vx, vy, vz) {
+        // Rotate around z by yaw, then tilt pitch so z goes up
+        const x1 = vx * cosY - vy * sinY;
+        const y1 = vx * sinY + vy * cosY;
+        const y2 = y1 * cosP - vz * sinP;
+        const z2 = y1 * sinP + vz * cosP;
+        return { sx: cx + x1 * R, sy: cy - z2 * R, depth: y2 };
+      }
+
+      if (state.l === 0) {
+        // Special clean visualization for s-orbital (L = 0)
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.1;
+        const pTop = proj(0, 0, 1.1), pBot = proj(0, 0, -1.1);
+        ctx.beginPath(); ctx.moveTo(pBot.sx, pBot.sy); ctx.lineTo(pTop.sx, pTop.sy); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#f59e0b"; ctx.fill();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("s-Zustand (l = 0, m = 0):", cx + R * 0.46, cy - 10);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText("|L| = 0, L_z = 0", cx + R * 0.46, cy + 10);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10.5px system-ui, sans-serif";
+        ctx.fillText("Kein Bahndrehimpuls-Kegel", cx + R * 0.46, cy + 28);
+        return;
+      }
+
+      const l = state.l;
+      const m = state.m;
+      const Lmag = Math.sqrt(l * (l + 1));
+
+      // Equatorial xy reference ring
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const p = proj(Math.cos(a), Math.sin(a), 0);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.stroke();
+
+      // z-axis
+      const zBot = proj(0, 0, -1.16), zTop = proj(0, 0, 1.18);
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(zBot.sx, zBot.sy); ctx.lineTo(zTop.sx, zTop.sy); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("L_z", zTop.sx - 12, zTop.sy + 6);
+
+      // Draw all 2l+1 quantized rings + inactive rays
+      for (let mj = -l; mj <= l; mj++) {
+        const zNorm = mj / Lmag;
+        const rhoNorm = Math.sqrt(Math.max(0, 1 - zNorm * zNorm));
+        const isActive = (mj === m);
+
+        if (isActive) {
+          // Subtle cone fill via fan segments
+          ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+          const o = proj(0, 0, 0);
+          ctx.beginPath();
+          ctx.moveTo(o.sx, o.sy);
+          for (let i = 0; i <= 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const p = proj(rhoNorm * Math.cos(a), rhoNorm * Math.sin(a), zNorm);
+            ctx.lineTo(p.sx, p.sy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Cone ring at z = mj / |L|
+        ctx.strokeStyle = isActive ? "#38bdf8" : "rgba(100, 116, 139, 0.42)";
+        ctx.lineWidth = isActive ? 2.0 : 1.0;
+        ctx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const p = proj(rhoNorm * Math.cos(a), rhoNorm * Math.sin(a), zNorm);
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        }
+        ctx.stroke();
+
+        // z-axis tick & m label on right side
+        const pz = proj(0, 0, zNorm);
+        const pEdge = proj(rhoNorm, 0, zNorm);
+        ctx.beginPath();
+        ctx.arc(pz.sx, pz.sy, isActive ? 3.5 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = isActive ? "#f59e0b" : "#64748b";
+        ctx.fill();
+
+        if (!isActive) {
+          ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          const o = proj(0, 0, 0);
+          ctx.beginPath(); ctx.moveTo(o.sx, o.sy); ctx.lineTo(pEdge.sx, pEdge.sy); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      // Active precessing 3D vector L
+      const precessAngle = state.phaseTime * 1.4;
+      const zAct = m / Lmag;
+      const rhoAct = Math.sqrt(Math.max(0, 1 - zAct * zAct));
+      const pOrigin = proj(0, 0, 0);
+      const pTip = proj(rhoAct * Math.cos(precessAngle), rhoAct * Math.sin(precessAngle), zAct);
+      const pProjZ = proj(0, 0, zAct);
+
+      // Dashed horizontal projection line from tip to L_z axis
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(pTip.sx, pTip.sy); ctx.lineTo(pProjZ.sx, pProjZ.sy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Solid L_z highlight along z-axis
+      ctx.strokeStyle = "#a78bfa";
+      ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(pOrigin.sx, pOrigin.sy); ctx.lineTo(pProjZ.sx, pProjZ.sy); ctx.stroke();
+
+      // Bright glowing vector arrow L
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(pOrigin.sx, pOrigin.sy); ctx.lineTo(pTip.sx, pTip.sy); ctx.stroke();
+      const ang2d = Math.atan2(pTip.sy - pOrigin.sy, pTip.sx - pOrigin.sx);
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.moveTo(pTip.sx, pTip.sy);
+      ctx.lineTo(pTip.sx - 9 * Math.cos(ang2d - 0.38), pTip.sy - 9 * Math.sin(ang2d - 0.38));
+      ctx.lineTo(pTip.sx - 9 * Math.cos(ang2d + 0.38), pTip.sy - 9 * Math.sin(ang2d + 0.38));
+      ctx.closePath();
+      ctx.fill();
+
+      // Right info block inside coneCanvas
+      const infoX = Math.min(w - 135, cx + R * 1.15);
+      ctx.textAlign = "left";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText(`m = ${m >= 0 ? "+" + m : m} (von ${2 * l + 1})`, infoX, 28);
+      const alphaDeg = (Math.acos(Math.max(-1, Math.min(1, zAct))) * 180) / Math.PI;
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillText(`|L| = ${Lmag.toFixed(2)} ℏ`, infoX, 48);
+      ctx.fillStyle = "#a78bfa";
+      ctx.fillText(`L_z = ${m >= 0 ? "+" + m : m} ℏ`, infoX, 68);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(`Kegel-∠: ${alphaDeg.toFixed(1)}°`, infoX, 88);
+    }
+
+    function syncQuantumControls(markPreset = false) {
+      // Auto-clamp l and m
+      slL.max = String(state.n - 1);
+      if (state.l > state.n - 1) state.l = state.n - 1;
+      slL.value = String(state.l);
+
+      slM.min = String(-state.l);
+      slM.max = String(state.l);
+      if (state.m > state.l) state.m = state.l;
+      if (state.m < -state.l) state.m = -state.l;
+      slM.value = String(state.m);
+
+      const letter = letters[state.l] || `l=${state.l}`;
+      const mStr = state.m > 0 ? `+${state.m}` : `${state.m}`;
+      document.getElementById("val-n").textContent = `n = ${state.n}`;
+      document.getElementById("val-l").textContent = `l = ${state.l} (${letter})`;
+      document.getElementById("val-m").textContent = `m = ${mStr}`;
+      document.getElementById("spec-badge").textContent = `${state.n}${letter} (m = ${mStr})`;
+
+      const En = -13.6 / (state.n * state.n);
+      const Lmag = Math.sqrt(state.l * (state.l + 1));
+      const rMean = 0.5 * (3 * state.n * state.n - state.l * (state.l + 1));
+      const nRad = state.n - state.l - 1;
+      const nAng = state.l;
+
+      document.getElementById("m-energy").textContent = `${En.toFixed(2)} eV`;
+      document.getElementById("m-ltot").textContent = `${Lmag.toFixed(3)} ℏ`;
+      document.getElementById("m-lz").textContent = `${mStr} ℏ`;
+      document.getElementById("m-rmean").textContent = `${rMean.toFixed(2)} a₀`;
+      document.getElementById("m-nrad").textContent = String(nRad);
+      document.getElementById("m-nang").textContent = String(nAng);
+      document.getElementById("radial-tag").textContent = `⟨r⟩ = ${rMean.toFixed(2)} a₀ · n²a₀ = ${state.n * state.n} a₀`;
+
+      // Physics note
+      const note = document.getElementById("physics-note");
+      if (state.n === 5 && state.l === 4 && Math.abs(state.m) === 4) {
+        note.innerHTML = `<strong>Zirkularer Rydberg-Zustand 5g (m=${mStr}):</strong> Maximaler Drehimpuls (l = n − 1, keine radialen Knoten) lokalisiert die Wolke als engen Ring genau bei r = n²a₀ = 25 a₀ in der Äquatorebene – das Bohrsche Korrespondenzprinzip!`;
+      } else if (state.l === 0) {
+        note.innerHTML = `<strong>${state.n}s-Orbital:</strong> Kugelsymmetrisch (l = 0, |L| = 0) mit ${nRad} radialen Knotenschale(n). Am Kernort (r = 0) bleibt |ψ|² endlich, die Schalenwahrscheinlichkeit r²|R|² beginnt wegen r² bei Null.`;
+      } else if (Math.abs(state.m) > 0) {
+        note.innerHTML = `<strong>${state.n}${letter} (m = ${mStr}):</strong> |ψ|² ∝ sin<sup>${2 * Math.abs(state.m)}</sup>θ ist rotationssymmetrisch um die z-Achse (Torus, <em>keine</em> Hantel entlang x/y!). Im Phasen-Modus wird die Wahrscheinlichkeitsströmung e<sup>i·m·φ</sup> sichtbar.`;
+      } else {
+        note.innerHTML = `<strong>${state.n}${letter}₀ (m = 0):</strong> ${nRad} radiale und ${nAng} polare Knotenfläche(n). Das Drehimpulsvektor-Modell zeigt L senkrecht zur z-Achse präzedierend (L_z = 0).`;
+      }
+
+      if (markPreset) {
+        document.querySelectorAll("#preset-row button").forEach((btn) => {
+          const [pn, pl, pm] = btn.dataset.preset.split(",").map(Number);
+          btn.classList.toggle("active", pn === state.n && pl === state.l && pm === state.m);
+        });
+      }
+
+      updateNodeCaches();
+      state.dirtySlice = true;
+    }
+
+    // Event listeners
+    slN.addEventListener("input", () => {
+      state.n = Number(slN.value);
+      syncQuantumControls(true);
+    });
+    slL.addEventListener("input", () => {
+      state.l = Number(slL.value);
+      syncQuantumControls(true);
+    });
+    slM.addEventListener("input", () => {
+      state.m = Number(slM.value);
+      syncQuantumControls(true);
+    });
+    slZoom.addEventListener("input", () => {
+      state.zoom = Number(slZoom.value);
+      document.getElementById("val-zoom").textContent = `${state.zoom.toFixed(1)}×`;
+      state.dirtySlice = true;
+    });
+    slSpeed.addEventListener("input", () => {
+      state.speed = Number(slSpeed.value);
+      document.getElementById("val-speed").textContent = `${state.speed.toFixed(1)}×`;
+    });
+
+    document.querySelectorAll("#preset-row button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [pn, pl, pm] = btn.dataset.preset.split(",").map(Number);
+        state.n = pn;
+        state.l = pl;
+        state.m = pm;
+        slN.value = String(pn);
+        // Auto switch to xy-plane for circular Rydberg state or back to xz for m=0
+        if (Math.abs(pm) > 0 && state.plane === "xz") {
+          setPlane("xy");
+        } else if (pm === 0 && state.plane === "xy") {
+          setPlane("xz");
+        }
+        syncQuantumControls(true);
+      });
+    });
+
+    function setPlane(plane) {
+      state.plane = plane;
+      document.getElementById("btn-xz").classList.toggle("active", plane === "xz");
+      document.getElementById("btn-xy").classList.toggle("active", plane === "xy");
+      document.getElementById("plane-label").textContent = plane === "xz" ? "xz-Ebene" : "xy-Ebene (Äquator)";
+      state.dirtySlice = true;
+    }
+
+    document.getElementById("btn-xz").addEventListener("click", () => setPlane("xz"));
+    document.getElementById("btn-xy").addEventListener("click", () => setPlane("xy"));
+
+    document.getElementById("btn-dens").addEventListener("click", () => {
+      state.colorMode = "dens";
+      document.getElementById("btn-dens").classList.add("active");
+      document.getElementById("btn-phase").classList.remove("active");
+      document.getElementById("legend-mode").textContent = "Dichte |ψ(r)|²";
+    });
+    document.getElementById("btn-phase").addEventListener("click", () => {
+      state.colorMode = "phase";
+      document.getElementById("btn-phase").classList.add("active");
+      document.getElementById("btn-dens").classList.remove("active");
+      document.getElementById("legend-mode").textContent = "Phase arg(ψ) · Helligkeit |ψ|²";
+    });
+
+    document.getElementById("tog-bohr").addEventListener("click", (e) => {
+      state.showBohr = !state.showBohr;
+      e.currentTarget.classList.toggle("active", state.showBohr);
+    });
+    document.getElementById("tog-nodes").addEventListener("click", (e) => {
+      state.showNodes = !state.showNodes;
+      e.currentTarget.classList.toggle("active", state.showNodes);
+    });
+    document.getElementById("tog-veff").addEventListener("click", (e) => {
+      state.showVeff = !state.showVeff;
+      e.currentTarget.classList.toggle("active", state.showVeff);
+      document.getElementById("veff-legend").style.opacity = state.showVeff ? "1" : "0.35";
+    });
+
+    btnPlay.addEventListener("click", () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? "Pause" : "Weiter";
+      btnPlay.classList.toggle("primary", state.playing);
+    });
+
+    document.getElementById("btn-reset-view").addEventListener("click", () => {
+      state.yaw = 0.45;
+      state.pitch = 0.38;
+      state.zoom = 1.0;
+      slZoom.value = "1.0";
+      document.getElementById("val-zoom").textContent = "1.0×";
+      state.dirtySlice = true;
+    });
+
+    // Interactive mouse/touch drag on 3D vector cone canvas
+    coneCanvas.addEventListener("pointerdown", (e) => {
+      state.dragging = true;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      coneCanvas.setPointerCapture(e.pointerId);
+    });
+    coneCanvas.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX;
+      const dy = e.clientY - state.lastY;
+      state.lastX = e.clientX;
+      state.lastY = e.clientY;
+      state.yaw += dx * 0.012;
+      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.012));
+    });
+    coneCanvas.addEventListener("pointerup", (e) => {
+      state.dragging = false;
+      coneCanvas.releasePointerCapture(e.pointerId);
+    });
+    coneCanvas.addEventListener("pointercancel", () => { state.dragging = false; });
+
+    // Animation loop
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) {
+        state.phaseTime = (state.phaseTime + dt * 1.9 * state.speed) % (Math.PI * 200);
+      }
+      drawOrbitalPanel();
+      drawRadialPanel();
+      drawConePanel();
+      requestAnimationFrame(tick);
+    }
+
+    syncQuantumControls(true);
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

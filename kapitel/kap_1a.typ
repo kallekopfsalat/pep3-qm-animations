@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../template.typ": *
 
 == Ein historisches Experiment: Der Photoeffekt
 

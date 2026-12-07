@@ -1,4 +1,4 @@
-#import "template.typ": *
+#import "../template.typ": *
 
 == Materiewellen – Historische Herleitung von de Broglie
 

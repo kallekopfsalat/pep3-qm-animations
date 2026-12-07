@@ -10,19 +10,23 @@
 )
 
 = Von Hertz bis BB84
-#include "kap_1a.typ"
-#include "kap_1b.typ"
-#include "kap_1c.typ"
+#include "kapitel/kap_1a.typ"
+#include "kapitel/kap_1b.typ"
+#include "kapitel/kap_1c.typ"
 
 = Materiewellen
-#include "kap_2a.typ"
-#include "kap_2b.typ"
-#include "kap_2c.typ"
+#include "kapitel/kap_2a.typ"
+#include "kapitel/kap_2b.typ"
+#include "kapitel/kap_2c.typ"
 
 = Operatoren, Observablen und Zeitentwicklung
-#include "kap_3.typ"
+#include "kapitel/kap_3.typ"
 
 = Gebundene Zustände und Potentiale
-#include "kap_4a.typ"
-#include "kap_4b.typ"
-#include "kap_4c.typ"
+#include "kapitel/kap_4a.typ"
+#include "kapitel/kap_4b.typ"
+#include "kapitel/kap_4c.typ"
+
+= Das Wasserstoffatom
+#include "kapitel/kap_5a.typ"
+#include "kapitel/kap_5b.typ"

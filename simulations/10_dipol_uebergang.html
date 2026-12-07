@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10 · Optische Übergänge &amp; Dipol-Superpositionsdynamik</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .preset-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .status-banner {
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+    }
+    .status-banner.allowed {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.09);
+    }
+    .status-banner.forbidden {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.09);
+    }
+    .status-banner.stationary {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(148, 163, 184, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Optische Übergänge &amp; Dipol-Superpositionsdynamik</h1>
+          <p class="subtitle">Zeitentwicklung ψ(r, t) = cos θ · ψ₁(r) e^(−iE₁t/ℏ) + sin θ · ψ₂(r) e^(−iE₂t/ℏ) und elektrisches Dipolmoment ⟨r⟩(t)</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 5.1 &amp; 5.6</span>
+    </nav>
+
+    <div class="preset-tabs" id="preset-tabs">
+      <button class="tab-btn active" type="button" data-mode="pi">|1s⟩ + |2p₀⟩ (Δm = 0, π)</button>
+      <button class="tab-btn" type="button" data-mode="sigmaPlus">|1s⟩ + |2p₊₁⟩ (Δm = +1, σ⁺)</button>
+      <button class="tab-btn" type="button" data-mode="sigmaMinus">|1s⟩ + |2p₋₁⟩ (Δm = −1, σ⁻)</button>
+      <button class="tab-btn" type="button" data-mode="forbidden">|1s⟩ + |2s⟩ (Δl = 0, verboten)</button>
+      <button class="tab-btn" type="button" data-mode="pure">|2p₀⟩ (reiner Eigenzustand)</button>
+    </div>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="card">
+          <div class="card-title">
+            <span>2D-Wahrscheinlichkeitsdichte |ψ(r, t)|² (<span id="view-label">xz-Ebene</span>) &amp; Dipol-Schwerpunkt ⟨r⟩(t)</span>
+            <span id="pol-badge" class="chapter-badge" style="color:var(--emerald);border-color:rgba(16,185,129,0.4);background:rgba(16,185,129,0.12);">Erlaubt · π (linear)</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="densityCanvas" width="760" height="390"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Dichte |ψ(r, t)|²</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Dipol-Schwerpunkt ⟨r⟩(t) (vergrößert dargestellt)</span>
+            <span class="legend-item"><span class="swatch" style="background:#f8fafc"></span>Atomkern (r = 0)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Zeitverlauf der Dipolkomponenten ⟨x⟩(t), ⟨y⟩(t), ⟨z⟩(t)</span>
+            <span style="font-size:0.78rem;color:var(--amber);">ω₁₂ = (E₂ − E₁)/ℏ = 10.2 eV / ℏ (Lyman-α)</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="traceCanvas" width="760" height="175"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>⟨x⟩(t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>⟨y⟩(t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981"></span>⟨z⟩(t)</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Schnittebene (Ansicht)</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="btn-xz">xz-Ebene (π / 2s)</button>
+            <button class="btn" type="button" id="btn-xy">xy-Ebene (σ⁺ / σ⁻)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Mischungswinkel θ (|c₁|² : |c₂|²)</span>
+            <span class="control-val" id="val-mix">45° (50 : 50)</span>
+          </div>
+          <input id="sl-mix" type="range" min="0" max="90" step="1" value="45">
+          <div class="btn-row">
+            <button class="btn" type="button" id="btn-5050">50 : 50 (Max. Dipol)</button>
+            <button class="btn" type="button" id="tog-boost">Dipol-Pfeil 5× Zoom</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Zeitkontrolle (Periode T₁₂ = 2π / ω₁₂)</span></div>
+          <div class="control-label">
+            <span>Phase ω₁₂ t / (2π)</span>
+            <span class="control-val" id="val-t">0.00 T₁₂</span>
+          </div>
+          <input id="sl-t" type="range" min="0" max="1" step="0.005" value="0">
+          <div class="control-label">
+            <span>Simulationsgeschwindigkeit</span>
+            <span class="control-val" id="val-speed">1.0×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.1" max="3.0" step="0.1" value="1.0">
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-step-back">−Δt</button>
+            <button class="btn" type="button" id="btn-step-fwd">+Δt</button>
+            <button class="btn" type="button" id="btn-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Live-Dipolmoment &amp; Besetzung</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">⟨x⟩(t) / a₀</div>
+              <div class="metric-val cyan" id="m-x">0.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">⟨y⟩(t) / a₀</div>
+              <div class="metric-val purple" id="m-y">0.000</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">⟨z⟩(t) / a₀</div>
+              <div class="metric-val emerald" id="m-z">+0.745</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">|⟨r⟩(t)| / a₀</div>
+              <div class="metric-val amber" id="m-r">0.745</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-banner allowed" id="status-box">
+          <strong>Erlaubter π-Übergang (Δl = +1, Δm = 0):</strong><br>
+          Durch die Interferenz von geradem |1s⟩ und ungeradem |2p₀⟩ verschiebt sich die Ladungswolke periodisch entlang der z-Achse und strahlt linear polarisiertes Licht ab.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const densityCanvas = document.getElementById("densityCanvas");
+    const traceCanvas = document.getElementById("traceCanvas");
+
+    const slMix = document.getElementById("sl-mix");
+    const slT = document.getElementById("sl-t");
+    const slSpeed = document.getElementById("sl-speed");
+    const btnPlay = document.getElementById("btn-play");
+
+    const state = {
+      mode: "pi", // "pi" | "sigmaPlus" | "sigmaMinus" | "forbidden" | "pure"
+      plane: "xz",
+      mixDeg: 45,
+      tCycles: 0,
+      speed: 1.0,
+      playing: true,
+      arrowBoost: true,
+    };
+
+    const INV_SQRT_PI = 1 / Math.sqrt(Math.PI);
+    const INV_4_SQRT_2PI = 1 / (4 * Math.sqrt(2 * Math.PI));
+    const INV_8_SQRT_PI = 1 / (8 * Math.sqrt(Math.PI));
+
+    // Analytic dipole amplitude constants in units a0
+    // d_z = <1s|z|2p_0> * 2 * cos(theta)*sin(theta) = (256 / (243 * sqrt(2))) * sin(2*theta)
+    const DIPOLE_Z_MAX = 256 / (243 * Math.sqrt(2)); // ~0.744935 a0
+    const DIPOLE_XY_MAX = 128 / 243;                 // ~0.526749 a0 (= DIPOLE_Z_MAX / sqrt(2))
+
+    function evalDensityAt(x, y, z, phiTime) {
+      const r = Math.hypot(x, y, z);
+      const psi1s = INV_SQRT_PI * Math.exp(-r);
+
+      let c1, c2;
+      if (state.mode === "pure") {
+        c1 = 0;
+        c2 = 1;
+      } else {
+        const th = (state.mixDeg * Math.PI) / 180;
+        c1 = Math.cos(th);
+        c2 = Math.sin(th);
+      }
+
+      const exp2 = Math.exp(-0.5 * r);
+      let re2 = 0, im2 = 0;
+
+      if (state.mode === "pi" || state.mode === "pure") {
+        re2 = INV_4_SQRT_2PI * z * exp2;
+      } else if (state.mode === "forbidden") {
+        re2 = INV_4_SQRT_2PI * (2 - r) * exp2;
+      } else if (state.mode === "sigmaPlus") {
+        // Y_1^{+1} includes Condon-Shortley minus sign: -(x + i y)
+        re2 = -INV_8_SQRT_PI * x * exp2;
+        im2 = -INV_8_SQRT_PI * y * exp2;
+      } else if (state.mode === "sigmaMinus") {
+        // Y_1^{-1}: +(x - i y)
+        re2 = INV_8_SQRT_PI * x * exp2;
+        im2 = -INV_8_SQRT_PI * y * exp2;
+      }
+
+      const cosW = Math.cos(phiTime);
+      const sinW = Math.sin(phiTime);
+      // psi(r,t) = c1*psi1s + c2*(re2 + i*im2)*e^{-i*omega12*t} (overall global phase e^{-i*E1*t} drops out in |psi|^2)
+      const reTot = c1 * psi1s + c2 * (re2 * cosW + im2 * sinW);
+      const imTot = c2 * (im2 * cosW - re2 * sinW);
+      return reTot * reTot + imTot * imTot;
+    }
+
+    function getDipoleVec(tCycles) {
+      const phiTime = 2 * Math.PI * tCycles;
+      const th = (state.mixDeg * Math.PI) / 180;
+      const sin2 = state.mode === "pure" ? 0 : Math.sin(2 * th);
+
+      if (state.mode === "pi") {
+        return { x: 0, y: 0, z: sin2 * DIPOLE_Z_MAX * Math.cos(phiTime) };
+      } else if (state.mode === "sigmaPlus") {
+        // Cloud center rotates counter-clockwise in xy-plane
+        return {
+          x: -sin2 * DIPOLE_XY_MAX * Math.cos(phiTime),
+          y: -sin2 * DIPOLE_XY_MAX * Math.sin(phiTime),
+          z: 0,
+        };
+      } else if (state.mode === "sigmaMinus") {
+        // Cloud center rotates clockwise in xy-plane
+        return {
+          x: sin2 * DIPOLE_XY_MAX * Math.cos(phiTime),
+          y: -sin2 * DIPOLE_XY_MAX * Math.sin(phiTime),
+          z: 0,
+        };
+      }
+      return { x: 0, y: 0, z: 0 };
+    }
+
+    // Offscreen density buffer
+    const bufW = 280;
+    const bufH = 210;
+    const offCanvas = document.createElement("canvas");
+    offCanvas.width = bufW;
+    offCanvas.height = bufH;
+    const offCtx = offCanvas.getContext("2d");
+    const imgData = offCtx.createImageData(bufW, bufH);
+    const rView = 9.5; // +/- 9.5 a0 along vertical half-height
+
+    function renderDensityBuffer() {
+      const data = imgData.data;
+      const phiTime = 2 * Math.PI * state.tCycles;
+      const aspect = bufW / bufH;
+      const rXMax = rView * aspect;
+
+      // Dynamic normalization scale tuned to 1s peak vs pure 2p0 peak so breathing & shift are clearly visible
+      const refPeak = state.mode === "pure" ? 0.0082 : 0.14;
+      const invPeak = 1 / refPeak;
+
+      for (let py = 0; py < bufH; py++) {
+        const coordV = rView * (1 - 2 * (py + 0.5) / bufH);
+        for (let px = 0; px < bufW; px++) {
+          const coordH = rXMax * (2 * (px + 0.5) / bufW - 1);
+          const x = coordH;
+          const y = state.plane === "xy" ? coordV : 0;
+          const z = state.plane === "xz" ? coordV : 0;
+
+          const prob = evalDensityAt(x, y, z, phiTime);
+          const b = Math.pow(Math.min(1, prob * invPeak), 0.36);
+          const idx = (py * bufW + px) * 4;
+
+          data[idx]     = Math.min(255, Math.round(7 + 68 * Math.pow(b, 1.35) + 175 * Math.pow(b, 3.0)));
+          data[idx + 1] = Math.min(255, Math.round(12 + 185 * b + 58 * Math.pow(b, 2.4)));
+          data[idx + 2] = Math.min(255, Math.round(23 + 225 * Math.pow(b, 0.78)));
+          data[idx + 3] = 255;
+        }
+      }
+      offCtx.putImageData(imgData, 0, 0);
+    }
+
+    function setupCanvas(canvas, cssW, cssH) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || cssW;
+      const h = canvas.clientHeight || cssH;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawDensityPanel() {
+      renderDensityBuffer();
+      const { ctx, w, h } = setupCanvas(densityCanvas, 760, 390);
+      ctx.fillStyle = "#070c17";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offCanvas, 0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const pxPerA0 = (h * 0.5) / rView;
+
+      // Subtle axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(w, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, h);
+      ctx.stroke();
+
+      // Reference circle r = 4 a0 (2p Bohr radius)
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4 * pxPerA0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Nucleus dot
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+
+      // Dipole trajectory trace & glowing <r>(t) arrow
+      const dip = getDipoleVec(state.tCycles);
+      const scaleArrow = state.arrowBoost ? 5.0 : 1.0;
+      const compH = dip.x;
+      const compV = state.plane === "xz" ? dip.z : dip.y;
+      const tipX = cx + compH * scaleArrow * pxPerA0;
+      const tipY = cy - compV * scaleArrow * pxPerA0;
+
+      const th = (state.mixDeg * Math.PI) / 180;
+      const sin2 = state.mode === "pure" ? 0 : Math.sin(2 * th);
+
+      if (sin2 > 0.02) {
+        if (state.mode === "pi" && state.plane === "xz") {
+          const ampPx = sin2 * DIPOLE_Z_MAX * scaleArrow * pxPerA0;
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - ampPx);
+          ctx.lineTo(cx, cy + ampPx);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if ((state.mode === "sigmaPlus" || state.mode === "sigmaMinus") && state.plane === "xy") {
+          const radPx = sin2 * DIPOLE_XY_MAX * scaleArrow * pxPerA0;
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, radPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      const vecLenPx = Math.hypot(tipX - cx, tipY - cy);
+      if (vecLenPx > 3) {
+        ctx.save();
+        ctx.shadowColor = "rgba(245, 158, 11, 0.85)";
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        const ang = Math.atan2(tipY - cy, tipX - cx);
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - 10 * Math.cos(ang - 0.4), tipY - 10 * Math.sin(ang - 0.4));
+        ctx.lineTo(tipX - 10 * Math.cos(ang + 0.4), tipY - 10 * Math.sin(ang + 0.4));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 11.5px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`⟨r⟩(t)`, tipX + 10, tipY + 4);
+      } else {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(
+          state.plane === "xy" && state.mode === "pi"
+            ? "Dipol ⟨z⟩(t) schwingt senkrecht zur Bildebene!"
+            : "Dipolmoment ⟨r⟩(t) = 0",
+          14,
+          h - 14
+        );
+      }
+
+      // Axis labels
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("x / a₀", w - 12, cy - 6);
+      ctx.textAlign = "left";
+      ctx.fillText(state.plane === "xz" ? "z / a₀" : "y / a₀", cx + 8, 16);
+      ctx.fillText("r = 4 a₀", cx + 4 * pxPerA0 + 6, cy + 14);
+    }
+
+    function drawTracePanel() {
+      const { ctx, w, h } = setupCanvas(traceCanvas, 760, 175);
+      ctx.fillStyle = "#070c17";
+      ctx.fillRect(0, 0, w, h);
+
+      const padL = 48, padR = 18, padT = 20, padB = 26;
+      const pw = w - padL - padR;
+      const ph = h - padT - padB;
+      const cy = padT + ph * 0.5;
+      const yAmp = ph * 0.42;
+      const maxPlot = 0.80; // a0
+
+      // Zero line & bounds
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, cy); ctx.lineTo(padL + pw, cy);
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph);
+      ctx.stroke();
+
+      const cyclesShown = 2.0;
+      const N = 240;
+
+      function plotComponent(getter, color, dashed = false) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.0;
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const frac = i / N;
+          const tc = frac * cyclesShown;
+          const v = getter(tc);
+          const px = padL + frac * pw;
+          const py = cy - (v / maxPlot) * yAmp;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      plotComponent((tc) => getDipoleVec(tc).z, "#10b981");
+      plotComponent((tc) => getDipoleVec(tc).x, "#38bdf8");
+      plotComponent((tc) => getDipoleVec(tc).y, "#a78bfa", true);
+
+      // Current time marker (wraps modulo 2 cycles)
+      const curMod = ((state.tCycles % cyclesShown) + cyclesShown) % cyclesShown;
+      const curX = padL + (curMod / cyclesShown) * pw;
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.75)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, padT + ph); ctx.stroke();
+
+      const curDip = getDipoleVec(state.tCycles);
+      const pts = [
+        { val: curDip.x, col: "#38bdf8" },
+        { val: curDip.y, col: "#a78bfa" },
+        { val: curDip.z, col: "#10b981" },
+      ];
+      for (const pt of pts) {
+        const py = cy - (pt.val / maxPlot) * yAmp;
+        ctx.beginPath(); ctx.arc(curX, py, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = pt.col; ctx.fill();
+      }
+
+      // Labels
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText("+0.8 a₀", padL - 6, padT + 6);
+      ctx.fillText("0", padL - 6, cy + 3);
+      ctx.fillText("−0.8 a₀", padL - 6, padT + ph);
+
+      ctx.textAlign = "center";
+      ctx.fillText("0", padL, padT + ph + 15);
+      ctx.fillText("T₁₂", padL + pw * 0.5, padT + ph + 15);
+      ctx.fillText("2 T₁₂", padL + pw, padT + ph + 15);
+    }
+
+    function setPlane(plane) {
+      state.plane = plane;
+      document.getElementById("btn-xz").classList.toggle("active", plane === "xz");
+      document.getElementById("btn-xy").classList.toggle("active", plane === "xy");
+      document.getElementById("view-label").textContent = plane === "xz" ? "xz-Ebene" : "xy-Ebene (Äquator)";
+    }
+
+    function updateStatusAndMetrics() {
+      const dip = getDipoleVec(state.tCycles);
+      const rNorm = Math.hypot(dip.x, dip.y, dip.z);
+      const fmt = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+      document.getElementById("m-x").textContent = Math.abs(dip.x) < 1e-4 ? "0.000" : fmt(dip.x);
+      document.getElementById("m-y").textContent = Math.abs(dip.y) < 1e-4 ? "0.000" : fmt(dip.y);
+      document.getElementById("m-z").textContent = Math.abs(dip.z) < 1e-4 ? "0.000" : fmt(dip.z);
+      document.getElementById("m-r").textContent = rNorm.toFixed(3);
+      document.getElementById("val-t").textContent = `${state.tCycles.toFixed(2)} T₁₂`;
+
+      const p1 = state.mode === "pure" ? 0 : Math.round(100 * Math.pow(Math.cos((state.mixDeg * Math.PI) / 180), 2));
+      const p2 = 100 - p1;
+      document.getElementById("val-mix").textContent = state.mode === "pure"
+        ? "0 : 100 (rein)"
+        : `${state.mixDeg}° (${p1} : ${p2})`;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll("#preset-tabs button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+
+      // Automatic optimal plane
+      if (mode === "sigmaPlus" || mode === "sigmaMinus") {
+        setPlane("xy");
+      } else {
+        setPlane("xz");
+      }
+
+      slMix.disabled = (mode === "pure");
+      const badge = document.getElementById("pol-badge");
+      const box = document.getElementById("status-box");
+
+      if (mode === "pi") {
+        badge.textContent = "Erlaubt · π (linear längs z)";
+        badge.style.color = "var(--emerald)";
+        badge.style.borderColor = "rgba(16,185,129,0.4)";
+        badge.style.background = "rgba(16,185,129,0.12)";
+        box.className = "status-banner allowed";
+        box.innerHTML = `<strong>Erlaubter π-Übergang (Δl = +1, Δm = 0):</strong><br>Die Interferenz von |1s⟩ und |2p₀⟩ verschiebt den Elektronenschwerpunkt ⟨z⟩(t) periodisch längs der z-Achse – ein oszillierender Hertzscher Dipol (linear polarisiertes Licht).`;
+      } else if (mode === "sigmaPlus") {
+        badge.textContent = "Erlaubt · σ⁺ (rotierend CCW)";
+        badge.style.color = "var(--cyan)";
+        badge.style.borderColor = "rgba(56,189,248,0.4)";
+        badge.style.background = "rgba(56,189,248,0.12)";
+        box.className = "status-banner allowed";
+        box.innerHTML = `<strong>Erlaubter σ⁺-Übergang (Δl = +1, Δm = +1):</strong><br>Der azimutale Phasenfaktor e<sup>iφ</sup> treibt eine Rotation der Elektronenwolke gegen den Uhrzeigersinn in der xy-Ebene an → zirkular polarisierte Strahlung.`;
+      } else if (mode === "sigmaMinus") {
+        badge.textContent = "Erlaubt · σ⁻ (rotierend CW)";
+        badge.style.color = "var(--purple)";
+        badge.style.borderColor = "rgba(167,139,250,0.4)";
+        badge.style.background = "rgba(167,139,250,0.12)";
+        box.className = "status-banner allowed";
+        box.innerHTML = `<strong>Erlaubter σ⁻-Übergang (Δl = +1, Δm = −1):</strong><br>Durch e<sup>−iφ</sup> rotiert die Ladungsverteilung im Uhrzeigersinn in der xy-Ebene → entgegengesetzt zirkular polarisierte Strahlung.`;
+      } else if (mode === "forbidden") {
+        badge.textContent = "Dipolverboten · Δl = 0";
+        badge.style.color = "var(--rose)";
+        badge.style.borderColor = "rgba(244,63,94,0.45)";
+        badge.style.background = "rgba(244,63,94,0.12)";
+        box.className = "status-banner forbidden";
+        box.innerHTML = `<strong>Dipolverbotener Übergang (Δl = 0):</strong><br>Die Wolke pulsiert zwar mit ω₁₂ ("Atmen" zwischen innerer und äußerer Schale), bleibt aber exakt kugelsymmetrisch! Daher ist ⟨r⟩(t) = 0 konstant → keine elektrische Dipolstrahlung.`;
+      } else {
+        badge.textContent = "Stationärer Eigenzustand";
+        badge.style.color = "var(--muted)";
+        badge.style.borderColor = "rgba(148,163,184,0.35)";
+        badge.style.background = "rgba(148,163,184,0.12)";
+        box.className = "status-banner stationary";
+        box.innerHTML = `<strong>Reiner Energieeigenzustand |2p₀⟩:</strong><br>Die globale Zeitphase e<sup>−iE₂t/ℏ</sup> kürzt sich in |ψ(r,t)|² komplett heraus. Die Ladungsdichte steht still (⟨r⟩ = 0) – ohne Superposition gibt es keine spontane/dipolare Oszillation.`;
+      }
+
+      updateStatusAndMetrics();
+    }
+
+    // Event bindings
+    document.querySelectorAll("#preset-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    document.getElementById("btn-xz").addEventListener("click", () => setPlane("xz"));
+    document.getElementById("btn-xy").addEventListener("click", () => setPlane("xy"));
+
+    slMix.addEventListener("input", () => {
+      state.mixDeg = Number(slMix.value);
+      updateStatusAndMetrics();
+    });
+    document.getElementById("btn-5050").addEventListener("click", () => {
+      state.mixDeg = 45;
+      slMix.value = "45";
+      updateStatusAndMetrics();
+    });
+    document.getElementById("tog-boost").addEventListener("click", (e) => {
+      state.arrowBoost = !state.arrowBoost;
+      e.currentTarget.classList.toggle("active", state.arrowBoost);
+    });
+    document.getElementById("tog-boost").classList.add("active");
+
+    slT.addEventListener("input", () => {
+      state.playing = false;
+      btnPlay.textContent = "Weiter";
+      btnPlay.classList.remove("primary");
+      state.tCycles = Number(slT.value);
+      updateStatusAndMetrics();
+    });
+    slSpeed.addEventListener("input", () => {
+      state.speed = Number(slSpeed.value);
+      document.getElementById("val-speed").textContent = `${state.speed.toFixed(1)}×`;
+    });
+
+    btnPlay.addEventListener("click", () => {
+      state.playing = !state.playing;
+      btnPlay.textContent = state.playing ? "Pause" : "Weiter";
+      btnPlay.classList.toggle("primary", state.playing);
+    });
+    document.getElementById("btn-step-back").addEventListener("click", () => {
+      state.playing = false;
+      btnPlay.textContent = "Weiter";
+      btnPlay.classList.remove("primary");
+      state.tCycles = (state.tCycles - 0.04 + 1) % 1;
+      slT.value = state.tCycles.toFixed(3);
+      updateStatusAndMetrics();
+    });
+    document.getElementById("btn-step-fwd").addEventListener("click", () => {
+      state.playing = false;
+      btnPlay.textContent = "Weiter";
+      btnPlay.classList.remove("primary");
+      state.tCycles = (state.tCycles + 0.04) % 1;
+      slT.value = state.tCycles.toFixed(3);
+      updateStatusAndMetrics();
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.tCycles = 0;
+      slT.value = "0";
+      updateStatusAndMetrics();
+    });
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) {
+        state.tCycles = (state.tCycles + dt * 0.45 * state.speed) % 2;
+        slT.value = (state.tCycles % 1).toFixed(3);
+        updateStatusAndMetrics();
+      }
+      drawDensityPanel();
+      drawTracePanel();
+      requestAnimationFrame(tick);
+    }
+
+    setMode("pi");
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
