@@ -13,7 +13,7 @@ Betrachten wir eine ebene elektromagnetische Welle, die sich entlang der $+z$-Ac
 $ arrow(E)(z,t) = E_0 "Re"{ arrow(e)_"pol" e^(i(k z - omega t)) } $
 wobei $arrow(e)_"pol" in CC^2$ den komplexen Polarisationsvektor (Jones-Vektor) darstellt.
 
-Je nach Phasenbeziehung und Amplitudenverhältnis der Feldkomponenten $E_x$ und $E_y$ unterscheidet man drei fundamentale Polarisationsformen (Folie 1.9):
+Je nach Phasenbeziehung und Amplitudenverhältnis der Feldkomponenten $E_x$ und $E_y$ unterscheiden wir drei fundamentale Polarisationsformen:
 + *Lineare Polarisation:*
   Schwingen $E_x$ und $E_y$ in Phase, schwingt der resultierende Feldvektor auf einer festen Geraden unter dem Winkel $theta$ zur $x$-Achse:
   $ arrow(E)(z,t) = E_0 "Re"{ [ cos theta vec(1, 0) + sin theta vec(0, 1) ] e^(i(k z - omega t)) } $
@@ -31,7 +31,7 @@ Je nach Phasenbeziehung und Amplitudenverhältnis der Feldkomponenten $E_x$ und 
   Tritt bei beliebigem Amplitudenverhältnis und beliebiger Phasendifferenz $Delta phi != 0, pi$ auf; die Spitze des Feldvektors beschreibt eine Ellipse.
 
 === Quantenmechanische Basen des Polarisationsraums
-Im quantenmechanischen Hilbertraum $cal(H)_2$ entspricht der Polarisationszustand einem normierten Ket-Vektor. Man definiert drei komplementäre Orthonormalbasen (Folie 1.9):
+Im quantenmechanischen Hilbertraum $cal(H)_2$ entspricht der Polarisationszustand einem normierten Ket-Vektor. Für die experimentelle Praxis definieren wir drei komplementäre Orthonormalbasen:
 
 #definition(title: "Polarisationsbasen eines Photons")[
   + *Standardbasis (Horizontale/Vertikale Basis, $+$-Basis):*
@@ -87,7 +87,7 @@ Im quantenmechanischen Hilbertraum $cal(H)_2$ entspricht der Polarisationszustan
 ]
 
 === Geometrische Darstellung: Die Poincaré-Kugel
-Auf den Folien (Folie 1.9) wird hervorgehoben: Die Blochkugel für den Polarisationszustand eines Photons wird in der Optik historisch als *Poincaré-Kugel* bezeichnet:
+In der Optik wird die Blochkugel für den Polarisationszustand eines Photons historisch als *Poincaré-Kugel* bezeichnet:
 - *Nordpol ($+z$):* Zustand $ket(R)$ (rechtshändig zirkular).
 - *Südpol ($-z$):* Zustand $ket(L)$ (linkshändig zirkular).
 - *Äquatorebene ($z = 0$):* Alle linearen Polarisationszustände:
@@ -210,7 +210,7 @@ Die Bitwerte $0$ und $1$ werden in beiden Basen identisch kodiert:
   Die gesamte Fehlerwahrscheinlichkeit (Quantum Bit Error Rate, QBER) im gesifteten Schlüssel beträgt daher:
   $ "QBER" = P(B_E != B_A) dot P("Fehler bei falscher Basis") = 1/2 dot 1/2 = 1/4 = 25 thin % $
   
-  Bereits bei einer Abhörquote weniger Photonen steigt die Fehlerrate messbar über das unvermeidliche Detektorrauschen an. Alice und Bob bemerken den Spion sofort, verwerfen den Schlüssel und wissen, dass die Leitung kompromittiert wurde (Folie 1.10).
+  Bereits bei einer geringen Abhörquote steigt die Fehlerrate messbar über das unvermeidliche Detektorrauschen an. Alice und Bob bemerken den Spion sofort, verwerfen den Schlüssel und wissen, dass die Leitung kompromittiert wurde.
 ]
 
 #simulation("02_polarisation_bb84.html", "Polarisation, Wellenplatten & BB84-Simulator")[
@@ -242,7 +242,7 @@ Ein *Schwarzer Körper* ist ein idealisierter Körper, der alle auf ihn treffend
 *Experimentelle Realisierung:* Ein großer, geschlossener Hohlraum des Volumens $V$, dessen Wände auf konstanter Temperatur $T$ gehalten werden, mit einer winzigen Austrittsöffnung $d A$ ($d A << A_("gesamt")$). Jeder Strahl, der von außen in die Öffnung eintritt, erfährt zahllos viele Reflexionen an den Wänden und wird praktisch zu $100 thin %$ verschluckt ($A approx 1$, Demtröder Abb. 3.1). Die aus der Öffnung austretende Strahlung ist daher idealer Natur.
 
 === Zusammenhang zwischen Energiedichte und austretender Intensität
-Auf den Vorlesungsfolien (Folie 1.11, S. 2) leitet der Dozent den geometrischen Zusammenhang zwischen der räumlichen Energiedichte $rho_T (nu)$ im Hohlraum und der austretenden spektralen Bestrahlungsstärke $I(nu)$ her:
+Um das Spektrum aus einer Hohlraumöffnung mit der inneren Energiedichte $rho_T (nu)$ zu verknüpfen, betrachten wir die Geometrie an der Austrittsöffnung $d A$:
 - Ein Volumenelement $d V$ im Abstand $r$ emittiert Kugelwellen mit Lichtgeschwindigkeit $c$.
 - Nur der Bruchteil, der in den Raumwinkel der Öffnung $d A$ unter dem Polarwinkel $theta$ zur Flächennormale $arrow(e)_z$ fällt, tritt aus:
   $ d E_("out")(nu) d nu = frac(d A, 4 pi) rho_T (nu) d nu integral_0^(pi / 2) sin theta cos theta d theta integral_0^(2 pi) d phi.alt integral_0^(c d t) d r $
@@ -255,7 +255,7 @@ Auf den Vorlesungsfolien (Folie 1.11, S. 2) leitet der Dozent den geometrischen 
   $ I(nu) d nu = frac(d E_("out")(nu) d nu, d A d t) = c / 4 rho_T (nu) d nu $
 
 #herleitung(title: "Herleitung der spektralen Modendichte im 3D-Hohlraum")[
-  Betrachten wir nach Folie 1.11 (S. 4–6) stehende elektromagnetische Wellen in einem kubischen Hohlraum mit metallisch reflektierenden Wänden der Kantenlänge $L$ ($V = L^3$).
+  Wir betrachten stehende elektromagnetische Wellen in einem kubischen Hohlraum mit metallisch reflektierenden Wänden der Kantenlänge $L$ ($V = L^3$).
   
   + *Randbedingungen:* An den Metallwänden muss die tangentiale Komponente des elektrischen Feldes verschwinden ($arrow(E)_parallel = 0$). Dies erzwingt stehende Wellen mit Knoten an den Rändern:
     $ arrow(k) = (k_x, k_y, k_z) = vec(n_x, n_y, n_z) pi / L quad "mit" quad n_x, n_y, n_z in {1, 2, 3, dots} $
@@ -271,7 +271,7 @@ Auf den Vorlesungsfolien (Folie 1.11, S. 2) leitet der Dozent den geometrischen 
     $ N(nu) = frac(V_k (k), d V_k) = frac(frac(4 pi^4, 3 c^3) nu^3, (pi / L)^3) = frac(4 pi, 3 c^3) nu^3 L^3 = frac(4 pi, 3 c^3) nu^3 V $
   
   + *Differentielle Modendichte inklusive Polarisation:*
-    Da jede elektromagnetische Mode zwei voneinander linear unabhängige transversale Polarisationsrichtungen besitzt (Folie 1.11, S. 6: *"Jede Mode hat 2 Polarisationen"*), verdoppelt sich die Modenzahl:
+    Da jede elektromagnetische Mode zwei voneinander linear unabhängige transversale Polarisationsrichtungen besitzt, verdoppelt sich die Modenzahl:
     $ d N_nu = 2 dot frac(d N(nu), d nu) d nu = 2 dot [ frac(4 pi, c^3) nu^2 V ] d nu = frac(8 pi nu^2, c^3) V d nu $
     Die spektrale Modendichte pro Einheitsvolumen lautet somit exakt:
     $ frac(cal(N)_nu, V) d nu = frac(8 pi nu^2, c^3) d nu $
@@ -354,13 +354,13 @@ Planck erkannte: Die Modendichte $frac(8 pi nu^2, c^3)$ aus der Elektrodynamik i
   mit der kanonischen Zustandssumme $Z$. Mit der Abkürzung $q = e^(-(h nu) / (k_B T)) < 1$ summiert sich $Z$ über eine geometrische Reihe:
   $ Z = sum_(n=0)^infinity q^n = frac(1, 1 - q) $
   
-  Der Erwartungswert der Modenenergie berechnet sich über (Folie 1.11, S. 8):
+  Der Erwartungswert der Modenenergie berechnet sich über die Zustandssumme $Z$:
   $ expval(E_nu)_T = sum_(n=0)^infinity (n h nu) p(n) = frac(h nu sum_(n=0)^infinity n q^n, sum_(n=0)^infinity q^n) $
   Unter Verwendung der Identität für abgeleitete geometrische Reihen $sum_(n=0)^infinity n q^n = frac(q, (1 - q)^2)$:
   $ expval(E_nu)_T = h nu dot frac(frac(q, (1 - q)^2), frac(1, 1 - q)) = h nu frac(q, 1 - q) = frac(h nu, q^(-1) - 1) $
   Setzt man $q^(-1) = e^((h nu) / (k_B T))$ wieder ein, folgt das fundamentale Ergebnis:
   $ expval(E_nu)_T = frac(h nu, e^((h nu) / (k_B T)) - 1) $
-  Der Faktor $frac(1, e^((h nu) / (k_B T)) - 1) = expval(n)$ ist die *Bose-Einstein-Besetzungszahl* für Photonen (Folie 1.11, S. 8).
+  Der Faktor $frac(1, e^((h nu) / (k_B T)) - 1) = expval(n)$ ist die mittlere *Bose-Einstein-Besetzungszahl* pro Photonenmode.
 ]
 
 #definition(title: "Plancksches Strahlungsgesetz")[
@@ -381,7 +381,7 @@ Planck erkannte: Die Modendichte $frac(8 pi nu^2, c^3)$ aus der Elektrodynamik i
   Die Energiedichte fällt für $nu arrow.r infinity$ exponentiell gegen null ab. Die Ultraviolettkatastrophe ist vollständig eliminiert!
 
 === Folgesätze: Stefan-Boltzmann und Wien
-Aus der Integration bzw. Extremwertbildung des Planckschen Gesetzes folgen zwei fundamentale historische Strahlungsgesetze (Folie 1.11, S. 9):
+Aus der Integration und Extremwertbildung des Planckschen Strahlungsgesetzes ergeben sich zwei zentrale Strahlungsgesetze für Schwarze Körper:
 
 #definition(title: "Stefan-Boltzmann-Gesetz")[
   Die gesamte Energiedichte im Hohlraum über alle Frequenzen skaliert mit der vierten Potenz der absoluten Temperatur:

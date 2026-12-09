@@ -12,7 +12,7 @@
 ]
 
 === Klassischer Dipol und Übergang zur Quantenmechanik
-In der klassischen Elektrodynamik erzeugt eine periodisch oszillierende Ladung $q$ mit Ortsauslenkung $arrow(x)(t) = vec(0, 0, z_0 cos(omega t))$ ein schwingendes elektrisches Dipolmoment (Folie 5.6 Seite 1):
+In der klassischen Elektrodynamik erzeugt eine periodisch oszillierende Ladung $q$ mit Ortsauslenkung $arrow(x)(t) = vec(0, 0, z_0 cos(omega t))$ ein schwingendes elektrisches Dipolmoment:
 $ arrow(d)(t) = q dot arrow(x)(t) $
 Ein solcher Hertzscher Dipol entlang der $z$-Achse strahlt elektromagnetische Wellen mit einer zur $z$-Achse rotationssymmetrischen Intensitätsverteilung $|arrow(E)|^2 prop sin^2 theta$ ab: Die Abstrahlung ist in der $x$-$y$-Ebene ($theta = 90 degree$) maximal und verschwindet entlang der Schwingungsachse ($theta = 0 degree, 180 degree$).
 
@@ -20,18 +20,18 @@ Ein solcher Hertzscher Dipol entlang der $z$-Achse strahlt elektromagnetische We
 $ expval(op(arrow(d))) = bra(psi) op(arrow(d)) ket(psi) $
 
 === Warum stationäre Eigenzustände nicht strahlen
-Betrachten wir einen reinen Energieeigenzustand $ket(n\, l\, m)$ (z. B. den Grundzustand $ket(1\, 0\, 0)$ auf Folie 5.6 Seite 1):
+Betrachten wir einen reinen Energieeigenzustand $ket(n\, l\, m)$ (z. B. den Grundzustand $ket(1\, 0\, 0)$):
 $ bra(100) e op(z) ket(100) = integral psi_(100)^*(r, theta, phi.alt) thin (e z) thin psi_(100)(r, theta, phi.alt) thin d V = 0 $
 *Begründung über die Parität:*
-Unter Raumspiegelung ($arrow(r) arrow.r -arrow(r)$) besitzt jede Kugelflächenfunktion die feste Parität $(-1)^l$. Damit ist $|psi_(n l m)(arrow(r))|^2 = psi_(n l m)^*(arrow(r)) psi_(n l m)(arrow(r))$ stets eine *gerade* Funktion des Ortes. Der Ortsoperator $arrow(r)$ (und speziell $z$) wechselt hingegen das Vorzeichen und ist eine *ungerade* Funktion. Das Produkt im Integranden ist folglich ungerade, sodass das Integral über den gesamten Raum für jeden einzelnen Eigenzustand exakt verschwindet (Folie 5.6 Seite 1):
+Unter Raumspiegelung ($arrow(r) arrow.r -arrow(r)$) besitzt jede Kugelflächenfunktion die feste Parität $(-1)^l$. Damit ist $|psi_(n l m)(arrow(r))|^2 = psi_(n l m)^*(arrow(r)) psi_(n l m)(arrow(r))$ stets eine *gerade* Funktion des Ortes. Der Ortsoperator $arrow(r)$ (und speziell $z$) wechselt hingegen das Vorzeichen und ist eine *ungerade* Funktion. Das Produkt im Integranden ist folglich ungerade, sodass das Integral über den gesamten Raum für jeden einzelnen Eigenzustand exakt verschwindet:
 $ bra(psi_(n l m)) e op(arrow(x)) ket(psi_(n l m)) = 0 $
 
 === Zeitentwicklung einer Superposition zweier Eigenzustände
-Erst eine Überlagerung zweier Zustände unterschiedlicher Energie liefert ein nichtverschwindendes, zeitlich oszillierendes Dipolmoment. Auf Folie 5.6 (Seite 2) betrachtet der Dozent eine gleichgewichtete Superposition aus dem Grundzustand $ket(phi.alt_s) = ket(1\, 0\, 0)$ (Energie $E_1$) und dem angeregten $2p$-Zustand mit $m = 0$, $ket(phi.alt_p) = ket(2\, 1\, 0)$ (Energie $E_2$, Energiedifferenz $Delta E = E_2 - E_1 = planck omega_(12)$):
+Erst eine Überlagerung zweier Zustände unterschiedlicher Energie liefert ein nichtverschwindendes, zeitlich oszillierendes Dipolmoment. Betrachten wir daher eine gleichgewichtete Superposition aus dem Grundzustand $ket(phi.alt_s) = ket(1\, 0\, 0)$ (Energie $E_1$) und dem angeregten $2p$-Zustand mit $m = 0$, $ket(phi.alt_p) = ket(2\, 1\, 0)$ (Energie $E_2$, Energiedifferenz $Delta E = E_2 - E_1 = planck omega_(12)$):
 $ ket(psi)_(t=0) = frac(1, sqrt(2)) (ket(phi.alt_s) + ket(phi.alt_p)) $
 
 #herleitung(title: "Schwingendes Dipolmoment aus der Superpositionsdynamik")[
-  + *Zeitentwicklung des Zustands (Folie 5.6 Seite 2):*
+  + *Zeitentwicklung des Zustands:*
     Mit den stationären Zeitentwicklungsfaktoren $e^(-i E_k t / planck)$ und nach Ausklammern der globalen Phase $e^(-i E_1 t / planck)$ erhalten wir:
     $ ket(psi(t)) = e^(-i frac(E_1, planck) t) frac(1, sqrt(2)) { ket(phi.alt_s) + e^(-i omega_(12) t) ket(phi.alt_p) } quad "mit" quad omega_(12) = frac(E_2 - E_1, planck) $
 
@@ -39,22 +39,22 @@ $ ket(psi)_(t=0) = frac(1, sqrt(2)) (ket(phi.alt_s) + ket(phi.alt_p)) $
     $ expval(op(arrow(d)))(t) = frac(e, 2) { bra(phi.alt_s) op(arrow(x)) ket(phi.alt_s) + bra(phi.alt_p) op(arrow(x)) ket(phi.alt_p) + e^(-i omega_(12) t) bra(phi.alt_s) op(arrow(x)) ket(phi.alt_p) + e^(+i omega_(12) t) bra(phi.alt_p) op(arrow(x)) ket(phi.alt_s) } $
     Die beiden Diagonalterme verschwinden aus Paritätsgründen. Die beiden Mischterme sind zueinander komplex konjugiert, sodass ihre Summe dem doppelten Realteil entspricht.
 
-  + *Auswertung der $z$-Komponente (Folie 5.6 Seite 2):*
+  + *Auswertung der $z$-Komponente:*
     Mit dem reellen Übergangsmatrixelement $D_z = bra(phi.alt_s) op(z) ket(phi.alt_p)$ folgt:
     $ expval(op(d)_z)(t) = e dot Re{ e^(-i omega_(12) t) bra(phi.alt_s) op(z) ket(phi.alt_p) } = e D_z cos(omega_(12) t) $
 ]
 
-*Physikalische Konsequenz (Folie 5.6 Seite 2):*
+*Physikalische Konsequenz:*
 - Der Erwartungswert schwingt exakt mit der Bohrschen Übergangsfrequenz $omega_(12) = (E_2 - E_1) / planck$.
 - Da $phi.alt_s$ und $phi.alt_p$ ($m = 0$) beide rotationssymmetrisch um $z$ sind, liegt der Dipol in $z$-Richtung: Das Atom emittiert eine *in $z$-Richtung linear polarisierte* Lichtwelle bevorzugt in die $x$-$y$-Ebene.
 
-*Räumliche Veranschaulichung durch Interferenz (Folie 5.6 Seite 4/5):*
-Der Dozent skizziert die kohärente Summe $phi.alt_s + e^(-i omega_(12) t) phi.alt_p$:
+*Räumliche Veranschaulichung durch Interferenz:*
+Verfolgen wir die räumliche Struktur der kohärenten Summe $phi.alt_s + e^(-i omega_(12) t) phi.alt_p$:
 - Zum Zeitpunkt $t = 0$ gilt $e^0 = +1$. Da $phi.alt_p$ für $z > 0$ positiv und für $z < 0$ negativ ist, interferiert $phi.alt_s + phi.alt_p$ bei $z > 0$ *konstruktiv* (Aufenthaltswahrscheinlichkeit oben maximal) und bei $z < 0$ *destruktiv*.
 - Nach einer halben Schwingungsperiode $t_(1/2) = frac(pi planck, planck omega_(12)) = frac(pi, omega_(12))$ (mit $2 t_(1/2) = frac(2 pi, omega_(12))$) wechselt der Phasenfaktor das Vorzeichen ($e^(-i pi) = -1$). Nun liegt oben ein Knoten (Null) und unten konstruktive Interferenz (Maximum). Die Elektronenwolke schwingt tatsächlich räumlich zwischen oben und unten!
 
 === Übergangsmatrixelement und Dipol-Auswahlregeln
-Allgemein wird die Stärke eines optischen Übergangs zwischen Anfangszustand $ket(i) = ket(n_i\, l_i\, m_i)$ und Endzustand $ket(f) = ket(n_f\, l_f\, m_f)$ durch das *Übergangsmatrixelement* $arrow(D)_(f i)$ bestimmt (Folie 5.6 Seite 3/4):
+Allgemein wird die Stärke eines optischen Übergangs zwischen Anfangszustand $ket(i) = ket(n_i\, l_i\, m_i)$ und Endzustand $ket(f) = ket(n_f\, l_f\, m_f)$ durch das *Übergangsmatrixelement* $arrow(D)_(f i)$ bestimmt:
 $ arrow(D)_(f i) &= bra(f) op(arrow(r)) ket(i) = integral psi_f^*(r, theta, phi.alt) thin arrow(r) thin psi_i (r, theta, phi.alt) thin d V \
   &= (integral_0^oo R_(n_f l_f)(r) thin r^3 R_(n_i l_i)(r) thin d r) dot (integral (Y_(l_f)^(m_f))^* hat(e)_r Y_(l_i)^(m_i) thin d Omega) $
 Aus dem Winkelintegral über die Kugelflächenfunktionen folgen strenge *Dipol-Auswahlregeln*:
@@ -67,7 +67,7 @@ Aus dem Winkelintegral über die Kugelflächenfunktionen folgen strenge *Dipol-A
   + *Magnetische Auswahlregel:*
     $ Delta m = m_f - m_i in {0, +1, -1} $
 
-  *Polarisation des emittierten Lichts (Folie 5.6 Seite 9 & Demtröder Abb. 5.11):*
+  *Polarisation des emittierten Lichts (Demtröder Abb. 5.11):*
   - *$Delta m = 0$ ($pi$-Übergang):* Nur die $z$-Komponente des Dipoloperators ($z = r cos theta$) trägt bei. Das emittierte Licht ist *linear polarisiert* (mit elektrischem Feldvektor $arrow(E) parallel z$-Achse).
   - *$Delta m = plus.minus 1$ ($sigma^(plus.minus)$-Übergänge):* Die Kombinationen $x plus.minus i y = r sin theta thin e^(plus.minus i phi.alt)$ verknüpfen Zustände mit $Delta m = plus.minus 1$. Der Dipol rotiert in der $x$-$y$-Ebene; in Richtung der $z$-Achse wird *zirkular polarisiertes Licht* ($sigma^+$ bzw. $sigma^-$) abgestrahlt.
 ]
@@ -77,31 +77,28 @@ Aus dem Winkelintegral über die Kugelflächenfunktionen folgen strenge *Dipol-A
 - *Drehimpulserhaltung:* Ein einzelnes Photon trägt unabhängig von seiner Wellenlänge den intrinsischen *Photonenspin* $|arrow(s)_"Ph"| = planck$ (Quantenzahl $s_"Ph" = 1$, Projektion $m_"Ph" = plus.minus 1$ bei zirkularer Polarisation, Demtröder Gl. 3.43). Bei der Emission oder Absorption muss der Gesamtdrehimpuls von Atom und Photon erhalten bleiben: $arrow(L)_i = arrow(L)_f + arrow(s)_"Ph"$, was $Delta l = plus.minus 1$ (da $Delta l = 0$ durch die Parität ausgeschlossen ist) und $Delta m = 0, plus.minus 1$ erzwingt.
 
 === Spontane Emission, natürliche Lebensdauer und Linienbreite
-Auf Folie 5.6 (Seite 6–8) stellt der Dozent die entscheidende Frage der Quantenelektrodynamik (QED):
-#quote(attribution: [Vorlesungsnotiz Folie 5.6 Seite 6])[
-  _ABER: Wie lange gibt es die Superposition? In der QED-Beschreibung findet man, dass $c_g^* c_e != 0$, d.h. es gibt für eine gewisse Zeit eine Superposition ... Man findet, dass die Superposition exponentiell zerfällt $arrow.r$ natürliche Lebensdauer._
-]
+Eine in sich geschlossene Superposition würde im isolierten Zweizustandssystem ewig weiteroszillieren – in der Realität klingt die Lichtemission eines angeregten Atoms jedoch wieder ab. Wie lange bleibt eine solche Superposition tatsächlich bestehen? In der Quantenelektrodynamik (QED) koppelt das Atom an die Vakuumfluktuationen des elektromagnetischen Feldes, sodass ein nichtverschwindender Mischterm $c_g^* c_e != 0$ nur vorübergehend existiert: Die Superposition zerfällt exponentiell mit einer charakteristischen *natürlichen Lebensdauer* $tau$.
 
-Durch die Kopplung des angeregten Atoms an die Vakuumfluktuationen des elektromagnetischen Feldes klingt die Amplitude $c_e(t)$ des angeregten Zustands $ket(e)$ exponentiell ab (*spontane Emission*):
-$ ket(psi(t)) = c_g(t) ket(g) + c_e(t) ket(e) quad "mit" quad c_e(t) prop e^(- frac(Gamma, 2) t) $
+Genauer klingt die Amplitude $c_e (t)$ des angeregten Zustands $ket(e)$ bei der *spontanen Emission* exponentiell ab:
+$ ket(psi(t)) = c_g (t) ket(g) + c_e (t) ket(e) quad "mit" quad c_e (t) prop e^(- frac(Gamma, 2) t) $
 Damit zerfällt die Besetzungswahrscheinlichkeit des angeregten Niveaus gemäß:
-$ P(ket(e)) = |c_e(t)|^2 prop e^(-Gamma t) = e^(- t / tau) $
-wobei $tau = 1 / Gamma$ die *natürliche Lebensdauer* bezeichnet (typisch $tau ~ 10 thin "ns"$ für erlaubte optische Übergänge, während eine Lichtschwingung bei $lambda = 600 thin "nm"$ eine Periode von $T = h / (Delta E) = (2 pi) / omega_0 ~ 2 thin "fs"$ besitzt, sodass das Atom rund $10^6$ bis $10^7$ Zyklen lang abstrahlt, Folie 5.6 Seite 7).
+$ P(ket(e)) = |c_e (t)|^2 prop e^(-Gamma t) = e^(- t / tau) $
+wobei $tau = 1 / Gamma$ die *natürliche Lebensdauer* bezeichnet (typisch $tau ~ 10 thin "ns"$ für erlaubte optische Übergänge, während eine Lichtschwingung bei $lambda = 600 thin "nm"$ eine Periode von $T = h / (Delta E) = (2 pi) / omega_0 ~ 2 thin "fs"$ besitzt, sodass das Atom rund $10^6$ bis $10^7$ Zyklen lang abstrahlt).
 
 #herleitung(title: "Natürliche Linienbreite und Lorentz-Profil")[
-  Das abgestrahlte elektrische Feld entspricht einem exponentiell gedämpften Wellenzug (Folie 5.6 Seite 7/8):
+  Das abgestrahlte elektrische Feld entspricht einem exponentiell gedämpften Wellenzug:
   $ E(t) = cases(E_0 e^(- t / tau) e^(i omega_0 t) & quad "für" t >= 0, 0 & quad "für" t < 0) $
 
-  + *Fourier-Transformation in den Frequenzraum (Folie 5.6 Seite 8):*
+  + *Fourier-Transformation in den Frequenzraum:*
     $ E(omega) &= frac(E_0, sqrt(2 pi)) integral_0^oo e^(- t / tau) e^(i omega_0 t) e^(-i omega t) thin d t \
       &= frac(E_0, sqrt(2 pi)) lr([ frac(e^((i(omega_0 - omega) - 1/tau) t), i(omega_0 - omega) - 1/tau) ])_0^oo = frac(E_0, sqrt(2 pi)) (frac(1, 1/tau - i(omega_0 - omega))) $
 
   + *Spektrale Intensitätsverteilung $I(omega) prop |E(omega)|^2$:*
-    Mit der Verstimmung $Delta = omega_0 - omega$ und $Gamma / 2 = 1 / tau$ erhalten wir eine *Lorentz-Funktion* (Folie 5.6 Seite 8):
+    Mit der Verstimmung $Delta = omega_0 - omega$ und $Gamma / 2 = 1 / tau$ erhalten wir eine *Lorentz-Funktion*:
     $ I(omega) prop frac(1, (1/tau)^2 + (omega_0 - omega)^2) = frac(1, (Gamma/2)^2 + Delta^2) prop frac(1, 1 + (frac(2 Delta, Gamma))^2) $
 ]
 
-*Eigenschaften des Lorentz-Profils (Folie 5.6 Seite 8):*
+*Eigenschaften des Lorentz-Profils:*
 - In den fernen Flügeln ($|Delta| >> Gamma$) fällt die Intensität langsam mit $I(omega) prop 1 / Delta^2$ ab.
 - Die volle Halbwertsbreite (*Full Width at Half Maximum*, FWHM) entspricht exakt der Zerfallsrate:
   $ "FWHM" = Gamma = frac(1, tau) $
@@ -124,28 +121,28 @@ wobei $tau = 1 / Gamma$ die *natürliche Lebensdauer* bezeichnet (typisch $tau ~
 ]
 
 === Quantenmechanische Herleitung über das Vektorpotential
-Auf Folie 5.7 (Seite 1) leitet der Dozent den Hamilton-Operator im homogenen Magnetfeld $arrow(B) = vec(0, 0, B_z)$ exakt aus der minimalen Kopplung her. Zu $arrow(B) = nabla times arrow(A)$ wählen wir die symmetrische Eichung des Vektorpotentials:
+Um die Wechselwirkung des gebundenen Elektrons mit dem homogenen Magnetfeld $arrow(B) = vec(0, 0, B_z)$ exakt zu erfassen, leiten wir den Hamilton-Operator aus der minimalen Kopplung her. Zu $arrow(B) = nabla times arrow(A)$ wählen wir die symmetrische Eichung des Vektorpotentials:
 $ arrow(A) = frac(B_z, 2) vec(-y, x, 0) $
 
 #herleitung(title: "Zeeman-Hamilton-Operator aus der minimalen Kopplung")[
   Ersetzen wir den kanonischen Impuls durch $op(arrow(p)) arrow.r op(arrow(p)) + e op(arrow(A))$ (mit Elektronenladung $q = -e$), lautet der kinetische Term:
   $ frac(1, 2 m_e) (op(arrow(p)) + e op(arrow(A)))^2 = frac(op(arrow(p))^2, 2 m_e) + frac(e, 2 m_e) (op(arrow(p)) dot op(arrow(A)) + op(arrow(A)) dot op(arrow(p))) + frac(e^2, 2 m_e) op(arrow(A))^2 $
 
-  + *Auswertung des gemischten (paramagnetischen) Terms (Folie 5.7 Seite 1):*
+  + *Auswertung des gemischten (paramagnetischen) Terms:*
     Mit $op(arrow(p)) = -i planck nabla$ gilt:
     $ op(arrow(p)) dot op(arrow(A)) + op(arrow(A)) dot op(arrow(p)) = -i planck frac(B_z, 2) { vec(partial_x, partial_y, partial_z) dot vec(-y, x, 0) + vec(-y, x, 0) dot vec(partial_x, partial_y, partial_z) } $
     Da $partial_x (-y) + partial_y (x) = 0$ (Coulomb-Eichung $nabla dot arrow(A) = 0$), kommutieren die Ableitungen mit den Faktoren:
     $ = -i planck B_z (x partial_y - y partial_x) = B_z (x op(p)_y - y op(p)_x) = B_z op(L)_z $
 
-  + *Vollständiger Hamilton-Operator (Folie 5.7 Seite 1):*
+  + *Vollständiger Hamilton-Operator:*
     $ op(H) = underbrace(- frac(planck^2, 2 m_e) Delta + V(arrow(r)), op(H)_0) + frac(e, 2 m_e) B_z op(L)_z + frac(e^2, 2 m_e) frac(B_z^2, 4) (x^2 + y^2) $
 ]
 
-*Größenabschätzung des diamagnetischen Terms (Folie 5.7 Seite 1):*
+*Größenabschätzung des diamagnetischen Terms:*
 Der in $B_z^2$ quadratische (diamagnetische) Term $frac(e^2 B_z^2, 8 m_e) (x^2 + y^2)$ ist für typische atomare Radien ($r ~ a_0$) um den Faktor $~ 10^(-6) B / (1 thin "T")$ kleiner als der lineare Zeeman-Term $expval(B_z op(L)_z)$. Bei üblichen Laborfeldern ($B ~ 1 thin "T"$ bis $10 thin "T"$) ist er völlig vernachlässigbar!
 
 === Magnetisches Moment, Bohrsches Magneton und Energieaufspaltung
-Dasselbe Resultat liefert das *halbklassische Kreisbahnmodell* (Folie 5.7 Seite 4 & Demtröder Kap. 5.2): Ein Elektron auf einer Kreisbahn (Radius $r$, Geschwindigkeit $v$) entspricht einem Kreisstrom $I = -e frac(v, 2 pi r)$, der die Fläche $A = pi r^2$ umschließt.
+Dasselbe Resultat liefert das *halbklassische Kreisbahnmodell* (Demtröder Kap. 5.2): Ein Elektron auf einer Kreisbahn (Radius $r$, Geschwindigkeit $v$) entspricht einem Kreisstrom $I = -e frac(v, 2 pi r)$, der die Fläche $A = pi r^2$ umschließt.
 
 #definition(title: "Magnetisches Bahnmoment und Bohrsches Magneton")[
   Das magnetische Dipolmoment des Bahndrehimpulses ist diesem entgegengerichtet (wegen der negativen Elektronenladung):
@@ -154,7 +151,7 @@ Dasselbe Resultat liefert das *halbklassische Kreisbahnmodell* (Folie 5.7 Seite 
   $ mu_B = frac(e planck, 2 m_e) approx 9.274 dot 10^(-24) thin "J/T" approx 5.788 dot 10^(-5) thin "eV/T" $
 ]
 
-Im homogenen Magnetfeld $arrow(B) = B_z hat(e)_z$ lautet der Zeeman-Zusatzterm im Hamilton-Operator (Folie 5.7 Seite 2):
+Im homogenen Magnetfeld $arrow(B) = B_z hat(e)_z$ lautet der Zeeman-Zusatzterm im Hamilton-Operator:
 $ op(H) = op(H)_0 + op(H)_Z = op(H)_0 - op(arrow(mu))_L dot arrow(B) = op(H)_0 + frac(e, 2 m_e) B_z op(L)_z $
 Da die Energieeigenzustände $ket(n\, l\, m)$ des ungestörten Wasserstoffatoms gleichzeitig Eigenzustände zu $op(L)^2$ und $op(L)_z$ sind ($op(L)_z ket(n\, l\, m) = m planck ket(n\, l\, m)$), bleiben sie auch im Magnetfeld exakte Eigenzustände und die $m$-Entartung wird aufgehoben:
 $ op(H) ket(n\, l\, m) = (E_n + frac(e planck, 2 m_e) m B_z) ket(n\, l\, m) = (E_n + m mu_B B_z) ket(n\, l\, m) $
@@ -162,11 +159,11 @@ $ op(H) ket(n\, l\, m) = (E_n + frac(e planck, 2 m_e) m B_z) ket(n\, l\, m) = (E
 #definition(title: "Normaler Zeeman-Effekt")[
   Beim *normalen Zeeman-Effekt* (reiner Bahndrehimpuls bzw. Gesamtspin $S = 0$) spaltet jedes Niveau mit Drehimpuls $l$ in $2l + 1$ äquidistante Zeeman-Komponenten mit der Energieverschiebung
   $ Delta E = E_(n, l, m) - E_n = m mu_B B_z quad (m = -l, dots, +l) $
-  auf (Folie 5.7 Seite 2). Der Abstand benachbarter $m$-Niveaus beträgt $mu_B B_z$ und ist unabhängig von $n$ und $l$.
+  auf. Der Abstand benachbarter $m$-Niveaus beträgt $mu_B B_z$ und ist unabhängig von $n$ und $l$.
 ]
 
 === Das Zeeman-Triplett ($pi$- und $sigma^(plus.minus)$-Linien)
-Betrachten wir als Beispiel den Übergang $2p arrow.r 1s$ ($l = 1 arrow.r l = 0$, Folie 5.7 Seite 2/3):
+Betrachten wir als Beispiel den Übergang $2p arrow.r 1s$ ($l = 1 arrow.r l = 0$):
 - Der Grundzustand $1s$ ($l = 0, m = 0$) spaltet nicht auf.
 - Der angeregte Zustand $2p$ ($l = 1$) spaltet in drei Niveaus ($m = +1, 0, -1$) mit Abstand $mu_B B_z$ auf.
 - Gemäß den Dipol-Auswahlregeln ($Delta m = 0, plus.minus 1$) entstehen genau *drei* Spektrallinien (*Zeeman-Triplett*):
@@ -274,8 +271,8 @@ Je nachdem, ob wir das emittierte Licht senkrecht oder parallel zur Magnetfeldri
   content((0.5, -2.8), text(size: 8pt)[Longitudinal:], anchor: "east", padding: 2pt, fill: white)
 })
 
-=== Das Vorlesungsexperiment an Cadmium (Cd)
-In der Experimentalphysik-Vorlesung wird der normale Zeeman-Effekt klassisch an der roten Spektrallinie von *Cadmium* ($lambda = 643.8 thin "nm"$, Übergang $""^1 D_2 arrow.r ""^1 P_1$) demonstriert:
+=== Experimenteller Nachweis an Cadmium (Cd)
+Im Experiment wird der normale Zeeman-Effekt klassisch an der roten Spektrallinie von *Cadmium* ($lambda = 643.8 thin "nm"$, Übergang $""^1 D_2 arrow.r ""^1 P_1$) untersucht:
 - *Warum Cadmium statt Wasserstoff?* Im Wasserstoffatom trägt das einzelne Elektron stets einen Spin $s = 1/2$, was zum *anomalen Zeeman-Effekt* mit mehr als drei Komponenten führt (Demtröder Kap. 5.5.4). Im Cadmiumatom stehen die Spins der beiden Valenzelektronen im Singulett-Zustand antiparallel ($S = 0$), sodass kein Gesamtspin vorliegt und der reine *normale Zeeman-Effekt* sichtbar wird!
 - *Experimenteller Aufbau und Beobachtung:*
   1. Eine Cadmium-Spektrallampe befindet sich zwischen den Polschuhen eines starken Elektromagneten ($B approx 0.5$ bis $1 thin "T"$). Durch eine axiale Bohrung in einem Polschuh lässt sich wahlweise transversal oder longitudinal beobachten.

@@ -121,7 +121,7 @@ Wir verallgemeinern diese Struktur nun auf beliebige physikalische Messgrößen:
     $ (Delta A)^2 = "Var"(A) = expval(A^2) - expval(A)^2 = a^2 - a^2 = 0 $
 ]
 
-*Zentrale Vorlesungsnotiz:*
+*Physikalische Konsequenz:*
 Wenn $ket(alpha)$ ein Eigenzustand zum Operator $op(A)$ ist, dann ergibt jede Messung der entsprechenden Observablen (z. B. Impuls, Drehimpuls, Energie) *immer denselben Wert* $a$. Das System befindet sich in einem Zustand, in dem die Messgröße frei von statistischen Quantenfluktuationen ist:
 $ "Var"(A) = 0 = expval(A^2) - expval(A)^2 $
 
@@ -183,7 +183,7 @@ Wir untersuchen nun, wie der abstrakte Impulsoperator $op(p)$ wirkt, wenn wir ih
     $ bra(x) op(p) ket(psi) = -i planck frac(partial, partial x) braket(x, psi) = -i planck frac(partial, partial x) psi(x) $
 ]
 
-*Zusammenfassung der Operatordarstellungen:*
+*Übersicht der Operatordarstellungen:*
 #definition(title: "Orts- und Impulsoperator in beiden Darstellungen")[
   #table(
     columns: (1.5fr, 2fr, 2fr),

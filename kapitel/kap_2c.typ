@@ -12,7 +12,7 @@
 Der erste zweifelsfreie Nachweis der Wellennatur massiver Teilchen gelang 1927 auf zwei komplementären Wegen:
 
 + *Das Davisson-Germer-Experiment (Reflexion an Einkristallen):*
-  Clinton Davisson und Lester Germer bestrahlten die Oberfläche eines gereinigten Nickel-Einkristalls unter Normalinzidenz mit niederenergetischen Elektronen ($E = 54 thin "eV"$) und maßen die Intensität der elastisch reflektierten Elektronen als Funktion des Streuwinkels $alpha$ (Folie 2.8).
+  Clinton Davisson und Lester Germer bestrahlten die Oberfläche eines gereinigten Nickel-Einkristalls unter Normalinzidenz mit niederenergetischen Elektronen ($E = 54 thin "eV"$) und maßen die Intensität der elastisch reflektierten Elektronen als Funktion des Streuwinkels $alpha$.
   - *Experimenteller Befund:* Bei einer kinetischen Energie von $E = 54 thin "eV"$ trat unter dem Streuwinkel $alpha approx 50 degree$ ein ausgeprägtes relatives Intensitätsmaximum auf.
   - *Klassische De-Broglie-Vorhersage:* Für $E = 54 thin "eV"$ berechnet sich der Impuls und die Wellenlänge zu:
     $ lambda_"dB" = h / sqrt(2 m_e E) = (1239.84 thin "eV nm") / sqrt(2 dot (511 thin 000 thin "eV") dot (54 thin "eV")) approx 0.167 thin "nm" = 1.67 thin "Å" $
@@ -25,13 +25,13 @@ Der erste zweifelsfreie Nachweis der Wellennatur massiver Teilchen gelang 1927 a
   - *Beobachtung:* Es zeigten sich scharfe, konzentrische Interferenzringe (Debye-Scherrer-Ringe), die völlig identisch zu den Beugungsbildern von Röntgenstrahlen gleicher Wellenlänge an Pulverproben waren (Demtröder Abb. 3.18).
   - *Nobelpreis 1937:* Davisson und Thomson erhielten gemeinsam den Nobelpreis für Physik – eine bemerkenswerte historische Pointe: J. J. Thomson hatte 1906 den Nobelpreis für den Nachweis erhalten, dass das Elektron ein *Teilchen* ist; sein Sohn G. P. Thomson erhielt ihn 1937 für den Nachweis, dass das Elektron eine *Welle* ist.
 
-*Handschriftliche Foliennotiz zum Beugungswinkel:*
-Auf Folie 2.8 betont der Dozent: Bei typischen Beschleunigungsspannungen in Elektronenbeugungsapparaturen ergibt sich für einen Schirmabstand von $L = 1 thin "m"$ ein Beugungsring-Radius von $r approx 40 thin "cm"$:
+*Größenordnung des Beugungswinkels:*
+Bei typischen Beschleunigungsspannungen in Elektronenbeugungsapparaturen ergibt sich für einen Schirmabstand von $L = 1 thin "m"$ ein Beugungsring-Radius von $r approx 40 thin "cm"$:
 $ frac(r, L) approx frac(40 thin "cm", 1 thin "m") = 0.4 quad arrow.r quad alpha approx 23 degree ! $
-Elektronenbeugung liefert demnach makroskopisch riesige, mit bloßem Auge auf einem Fluoreszenzschirm sichtbare Beugungswinkel.
+Elektronenbeugung liefert demnach makroskopisch große, mit bloßem Auge auf einem Fluoreszenzschirm sichtbare Beugungswinkel.
 
 === Vergleich: Elektronenbeugung vs. Röntgenstrahlung
-Röntgenphotonen und Elektronen können dieselbe Wellenlänge besitzen ($lambda approx 0.1 thin "nm"$). Ihr physikalisches Wechselwirkungsverhalten unterscheidet sich jedoch grundlegend (Folie 2.8 Seite 2):
+Röntgenphotonen und Elektronen können dieselbe Wellenlänge besitzen ($lambda approx 0.1 thin "nm"$). Ihr physikalisches Wechselwirkungsverhalten unterscheidet sich jedoch grundlegend:
 - *Röntgenstrahlung:* Besitzt keine elektrische Ladung. Sie wechselwirkt schwach elektromagnetisch mit der Elektronendichte der Atome und dringt viele Mikrometer bis Millimeter tief in den Kristall ein (*Volumenbeugung*).
 - *Elektronen:* Tragen die Elementarladung $e$. Sie spüren das ungeschirmte elektrostatische Coulombpotential der Atomkerne und die Hüllenelektronen über elastische und inelastische Streuprozesse.
 - *Geringe Eindringtiefe:* Elektronen besitzen im Energiebereich von $10$ bis $500 thin "eV"$ eine extrem geringe freie Weglänge ($lambda_"inel" approx 0.5$ bis $2 thin "nm"$). Sie werden praktisch ausschließlich an den obersten $1$ bis $3$ Atomlagen gestreut.
@@ -51,10 +51,10 @@ Da Beugung eine universelle Welleneigenschaft ist, tritt sie bei allen Quantenob
 *Atombeugung an Oberflächen:*
 Bereits 1930 demonstrierten Immanuel Estermann und Otto Stern die Beugung von Wasserstoffmolekülen und Heliumatomen an Lithiumfluorid-Kristallen ($"LiF"$).
 - Ein Heliumatomstrahl aus einem Ofen ($T approx 300 thin "K"$, $v approx 800$ bis $1300 thin "m/s"$) besitzt $lambda_"dB" approx 0.08$ bis $0.12 thin "nm"$.
-- Auf Folie 2.8 (Seite 4) wird der Beugungswinkel abgeschätzt:
+- Der typische Beugungswinkel ergibt sich aus dem Verhältnis von Wellenlänge zu Gitterperiode zu:
   $ theta approx frac(lambda_"dB", d) approx 1.25 dot 10^(-4) thin "rad" $
 - Da Neutralatome thermischer Energie nicht einmal in die oberste Atomlage eindringen können, tastet die Heliumbeugung rein die äußere quantenmechanische Elektronendichtekontur der Oberfläche ab (*Helium-Atom-Streuung*, HAS).
-- *Detektion metastabiler Atome:* Energetisch angeregte Heliumatome im langlebigen metastabilen Zustand ($"He"^*$) schlagen beim Auftreffen auf eine Metallplatte Sekundärelektronen heraus (Auger-Deexzitation), die über ein Channeltron (Elektronenvervielfacher) als einzelne elektrische Strompulse nachgewiesen werden (Folie 2.9).
+- *Detektion metastabiler Atome:* Energetisch angeregte Heliumatome im langlebigen metastabilen Zustand ($"He"^*$) schlagen beim Auftreffen auf eine Metallplatte Sekundärelektronen heraus (Auger-Deexzitation), die über ein Channeltron (Elektronenvervielfacher) als einzelne elektrische Strompulse nachgewiesen werden.
 
 === Materiewellen am Doppelspalt: Das Experiment von Bach et al. (2013)
 Richard Feynman bezeichnete das Doppelspaltexperiment mit Elektronen in seinen berühmten *Lectures on Physics* als ein Phänomen, _"which has in it the heart of quantum mechanics. In reality, it contains the only mystery."_ Feynman ging damals davon aus, dass dieses Experiment ein reines Gedankenexperiment bleiben müsse, da die erforderlichen Dimensionen technisch unmöglich zu fertigen seien.
@@ -159,8 +159,8 @@ In der Arbeitsgruppe von Markus Arndt (Wien) wurde die Materiewellen-Interferenz
 - Komplexe organische Farbstoffmoleküle (Phthalocyanin, Tetraphenylporphyrin, Abb. 3.22).
 - Bis hin zu künstlichen Riesenmolekülen und Clustern aus ca. $7500$ Natrium-Atomen mit einer Gesamtmasse von $M = 172 thin 000 thin "u"$ (*Nature* 2026).
 
-*Fundamentale Fragestellung (Folie 2.8 Seite 6):*
-_"Gibt es eine kritische Grenze, ab der die Quantenmechanik klassisch wird?"_
+Damit drängt sich eine grundlegende Frage auf:
+_"Gibt es eine kritische Massengrenze, ab der die Quantenmechanik klassisch wird?"_
 Die Antwort der modernen Quantenphysik lautet: *Nein, es gibt keine prinzipielle Massenobergrenze.* Der Übergang zur klassischen Physik wird durch *Dekohärenz* erzwungen:
 Wird ein großes Molekül auf seinem Weg durch den Raum von einem thermischen Photon der Hintergrundstrahlung getroffen oder stößt es mit einem Restgasmolekül zusammen, so überträgt der Stoß Weg-Information in die Umgebung. Sobald die Umgebung prinzipiell "weiß", welchen Weg das Molekül genommen hat, bricht die quantenmechanische Phasenbeziehung zusammen und das Interferenzmuster wird vollständig ausgewaschen. Um Quanteninterferenz makroskopischer Objekte zu beobachten, muss die Wechselwirkung mit der Umwelt durch Ultrahochvakuum und kryogene Kühlung extrem unterdrückt werden.
 
@@ -175,7 +175,7 @@ Wird ein großes Molekül auf seinem Weg durch den Raum von einem thermischen Ph
 ]
 
 === Das Drei-Gitter-Mach-Zehnder-Interferometer
-Auf den Vorlesungsfolien (Folie 2.9) wird das Funktionsprinzip eines mechanischen Drei-Gitter-Interferometers für Atomstrahlen (z. B. Natrium oder Cäsium) analysiert:
+Ein anschauliches Beispiel ist das mechanische Drei-Gitter-Interferometer für Atomstrahlen (z. B. Natrium oder Cäsium):
 - Drei identische Transmissionsgitter mit Nanometer-Spaltabstand $d$ sind im gleichen Abstand $L$ hintereinander angeordnet.
 - *Gitter 1 ($z = 0$, Strahlteiler):* Spaltet den einfallenden kollimierten Atomstrahl durch Beugung in die $0$. und $+1$. Ordnung auf. Die Beugungsamplitude pro Ordnung bezeichnen wir mit $eta$.
 - *Gitter 2 ($z = L$, Spiegel):* Beugt die divergierenden Teilstrahlen zurück, sodass sie aufeinander zulaufen.
@@ -184,12 +184,12 @@ Auf den Vorlesungsfolien (Folie 2.9) wird das Funktionsprinzip eines mechanische
 #herleitung(title: "Wellenfunktion und Interferenz am Ausgang")[
   Die Wellenfunktionen der Atome auf den beiden Wegen (1) und (2) erfahren an den Gittern jeweils zwei Beugungs- bzw. Transmissionsprozesse (Gesamteffizienz $eta^2$):
   $ psi_1 = eta^2 e^(i k L_1), quad psi_2 = eta^2 e^(i k L_2) $
-  Die Superposition am Ausgang lautet (Folie 2.9 Seite 2):
+  Die Superposition am Ausgang lautet damit:
   $ psi_("tot") = psi_1 + psi_2 = eta^2 e^(i k L_1) + eta^2 e^(i k L_2) = eta^2 e^(i k L_1) (1 + e^(i k (L_2 - L_1))) $
   wobei $e^(i k L_1)$ als irrelevante globale Phase ausgeklammert werden kann.
   
   *Einfluss einer Gitterverschiebung um $Delta x$:*
-  Wird das dritte Gitter transversal um die Strecke $Delta x$ verschoben, modulieren sich die Fourier-Koeffizienten gemäß (Folie 2.9 Seite 3):
+  Wird das dritte Gitter transversal um die Strecke $Delta x$ verschoben, verschiebt sich auch die Phase der Fourier-Koeffizienten entsprechend:
   $ T(x - Delta x) &= sum_(n=-oo)^oo g_n e^(i n G (x - Delta x)) = sum_(n=-oo)^oo [ g_n e^(-i n G Delta x) ] e^(i n G x) \
     &= sum_(n=-oo)^oo [ g_n e^(-i 2 pi n frac(Delta x, d)) ] e^(i n G x) $
   Für den Interferenzterm zwischen Weg (1) (ungebeugt an Gitter 3, $n = 0$) und Weg (2) (gebeugt an Gitter 3, $n = 1$) resultiert eine zusätzliche Phasendifferenz:
@@ -269,7 +269,7 @@ Auf den Vorlesungsfolien (Folie 2.9) wird das Funktionsprinzip eines mechanische
 })
 
 === Phasenverschiebung durch äußere Potentiale (Der De-Broglie-Brechungsindex)
-Wird in einen der beiden Interferometerarme (z. B. Weg 2) ein konstantes äußeres Potential $V$ (z. B. über ein statisches elektrisches Feld $V = -1/2 alpha_"pol" E^2$) auf einer Wechselwirkungslänge $L$ eingebracht (Folie 2.9 Seite 5), ändert sich die lokale kinetische Energie:
+Wird in einen der beiden Interferometerarme (z. B. Weg 2) ein konstantes äußeres Potential $V$ (z. B. über ein statisches elektrisches Feld $V = -1/2 alpha_"pol" E^2$) auf einer Wechselwirkungslänge $L$ eingebracht, ändert sich die lokale kinetische Energie:
 $ E'_"kin" = E_"ges" - V = frac(planck^2 k'^2, 2 m) quad arrow.r quad k' = sqrt(k^2 - frac(2 m V, planck^2)) = k sqrt(1 - frac(V, E_"ges")) $
 
 #definition(title: "Optischer Brechungsindex für Materiewellen")[
@@ -280,13 +280,13 @@ $ E'_"kin" = E_"ges" - V = frac(planck^2 k'^2, 2 m) quad arrow.r quad k' = sqrt(
 ]
 
 #herleitung(title: "Phasenverschiebung und Bedingung für destruktive Interferenz")[
-  Die durch das Potential akkumulierte Phasendifferenz beträgt (Folie 2.9 Seite 6):
+  Die durch das Potential akkumulierte Phasendifferenz beträgt:
   $ Delta phi.alt &= (k - k') L = k L [ 1 - sqrt(1 - frac(V, E_"ges")) ] approx k L dot frac(V, 2 E_"ges") \
     &= k L dot frac(V, 2 dot frac(planck^2 k^2, 2 m)) = frac(m V L, planck^2 k_"dB") = frac(V L, planck v) $
   wobei $v = (planck k) / m$ die Teilchengeschwindigkeit ist. Die Phasenverschiebung entspricht exakt der potentiellen Energie multipliziert mit der Flugzeit $Delta t = L / v$, geteilt durch $planck$:
   $ Delta phi.alt = frac(V Delta t, planck) $
   
-  Soll durch das Potential eine exakte Auslöschung (Phasensprung um $Delta phi.alt = pi$, Dunkelfeld) erzeugt werden, muss die Barrierenhöhe betragen (Folie 2.9 Seite 7):
+  Soll durch das Potential eine exakte Auslöschung (Phasensprung um $Delta phi.alt = pi$, Dunkelfeld) erzeugt werden, muss die Barrierenhöhe folgenden Wert annehmen:
   $ frac(m V L, planck^2 k_"dB") = pi quad arrow.r quad V = frac(planck^2 k_"dB", m) dot frac(pi, L) $
 ]
 
@@ -380,10 +380,9 @@ Verläuft das Atominterferometer in einem homogenen Erdschwerefeld $arrow(g) = -
   $ Delta phi.alt_"grav" = frac(1, planck) integral_0^(2 T) Delta V(t) d t = k_"eff" g T^2 $
 ]
 
-*Relevante Zahlenwerte und experimentelle Realisierung (Folie 2.9 Seite 8):*
+*Typische Größenordnungen und experimentelle Realisierung:*
 - In einer *Atomfontäne* werden lasergekühlte Cäsium- oder Rubidiumatome (Temperatur im Mikrokelvinbereich) senkrecht ballistisch nach oben geschossen.
-- Auf Folie 2.9 (Seite 8) berechnet der Dozent für Cäsium-Atome ($m_("Cs") approx 133 thin "u"$):
-  Ein winziger Höhenunterschied von wenigen Zentimetern führt zu einer Energiedifferenz von:
+- Für Cäsium-Atome ($m_("Cs") approx 133 thin "u"$) führt bereits ein winziger Höhenunterschied von wenigen Zentimetern zu einer gravitativen Energiedifferenz von:
   $ Delta E = m_("Cs") g Delta h approx 13 thin mu"eV" $
 - Bei Pulsabständen von $T approx 0.5 thin "s"$ (Flugzeit über $1 thin "s"$, Fallhöhe über $1 thin "m"$) erreicht die Phasenempfindlichkeit atemberaubende Werte:
   $ g plus.minus 10^(-9) g quad "bis" quad 10^(-10) g $

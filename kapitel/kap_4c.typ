@@ -21,7 +21,7 @@ Wählen wir den Koordinatenursprung im Minimum ($x_0 = 0$) und setzen dort den E
 - Für hinreichend kleine Auslenkungen $|x| << 1$ können alle anharmonischen Terme höherer Ordnung ($x^3, x^4, dots$) vernachlässigt werden.
 
 #definition(title: "Das harmonische Parabelpotential")[
-  Mit der klassischen Eigenkreisfrequenz $omega = sqrt(k / m)$ lautet das harmonische Potential (Folie 4.5 Seite 1):
+  Mit der klassischen Eigenkreisfrequenz $omega = sqrt(k / m)$ lautet das harmonische Potential:
   $ V(x) = 1/2 k x^2 = 1/2 m omega^2 x^2 $
 ]
 
@@ -30,10 +30,10 @@ Wählen wir den Koordinatenursprung im Minimum ($x_0 = 0$) und setzen dort den E
 - *Ionenfallen:* In Radiofrequenz-Paul-Fallen erzeugen oszillierende quadrupolare Wechselfelder ein effektives zeitgemitteltes pseudoharmonisches Potential, in dem einzelne Ionen gefangen und quantenmechanisch manipuliert werden.
 
 === Die stationäre Schrödingergleichung
-Für ein Teilchen der Masse $m$ im Parabelpotential lautet die zeitunabhängige Schrödingergleichung in Ortsdarstellung (Folie 4.5 Seite 1):
+Für ein Teilchen der Masse $m$ im Parabelpotential lautet die zeitunabhängige Schrödingergleichung in Ortsdarstellung:
 $ - frac(planck^2, 2m) frac(d^2 phi.alt(x), d x^2) + 1/2 m omega^2 x^2 phi.alt(x) = E phi.alt(x) $
 
-Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"ho"$ (in den Vorlesungsnotizen als $a_"ho" = x_0 = x_u$ bezeichnet) ein:
+Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"ho"$ (in der Literatur mitunter auch als $x_0$ oder $x_u$ notiert) ein:
 #definition(title: "Charakteristische Oszillatorlänge")[
   $ a_"ho" = sqrt(frac(planck, m omega)) $
   Mit der dimensionslosen Ortsvariable $xi = x / a_"ho" = sqrt((m omega) / planck) x$ und dem Parameter $b = 1 / a_"ho"^2 = (m omega) / planck$ vereinfacht sich die Schrödingergleichung zu:
@@ -43,7 +43,7 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
 === Lösung der Schrödingergleichung
 
 #herleitung(title: "Herleitung des Grundzustands und der Nullpunktsenergie")[
-  Auf Folie 4.5 (Seite 2) wählt der Dozent einen gaußförmigen Lösungsansatz für den tiefsten Zustand $phi.alt_0 (x)$:
+  Aufgrund des Parabelterms im Potential erwarten wir eine glockenförmige Wellenfunktion und setzen für den Grundzustand $phi.alt_0 (x)$ eine reine Gauß-Funktion an:
   $ phi.alt_0 (x) = N e^(- frac(b, 2) x^2) = N e^(- 1/2 (x / a_"ho")^2) $
   
   + *Berechnung der Ableitungen:*
@@ -57,11 +57,8 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
     Da $phi.alt_0 (x) != 0$, dividieren wir durch die Gauß-Funktion und sortieren nach Potenzen von $x$:
     $ [ - frac(planck^2 b^2, 2m) + 1/2 m omega^2 ] x^2 + [ frac(planck^2 b, 2m) - E_0 ] = 0 $
   
-  + *Koeffizientenvergleich (Zentrale Notiz Folie 4.5 Seite 2):*
-    #quote(attribution: [Vorlesungsnotiz Folie 4.5])[
-      _x-Abhängigkeit muss verschwinden, weil E eine Konstante ist (hängt nicht von x ab)._
-    ]
-    Damit die Gleichung für alle $x$ identisch erfüllt ist, muss der Vorfaktor von $x^2$ exakt verschwinden:
+  + *Koeffizientenvergleich:*
+    Da die Eigenenergie $E_0$ eine Konstante ist und nicht vom Ort $x$ abhängt, muss die $x$-Abhängigkeit identisch verschwinden. Für alle $x$ ist die Gleichung daher nur erfüllbar, wenn der Vorfaktor von $x^2$ exakt Null wird:
     $ - frac(planck^2 b^2, 2m) + 1/2 m omega^2 = 0 quad arrow.r quad b^2 = frac(m^2 omega^2, planck^2) quad arrow.r quad b = frac(m omega, planck) = frac(1, a_"ho"^2) $
   
   + *Bestimmung der Grundzustandsenergie:*
@@ -72,7 +69,7 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
 ]
 
 #herleitung(title: "Herleitung des ersten angeregten Zustands")[
-  Auf Folie 4.5 (Seite 3) setzt der Dozent für den ersten angeregten Zustand das Produkt aus einem linearen Polynom und der Gauß-Einhüllenden an:
+  Für den ersten angeregten Zustand muss die Wellenfunktion einen Nulldurchgang besitzen. Wir wählen daher das Produkt aus einem linearen Faktor und der Gauß-Einhüllenden:
   $ phi.alt_1 (x) = N_1 x e^(- frac(b, 2) x^2) $
   
   + *Zweimalige Differentiation:*
@@ -90,7 +87,7 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
 ]
 
 === Allgemeine Lösung: Hermite-Polynome und Energiequantisierung
-Auf Folie 4.5 (Seite 3, Kasten) fasst der Dozent die allgemeine analytische Gesamtlösung für beliebige Quantenzahlen zusammen:
+Verallgemeinert man diesen Polynomansatz auf beliebige Quantenzahlen $n$, ergibt sich die vollständige analytische Lösung des harmonischen Oszillators:
 
 #definition(title: "Eigenfunktionen und Eigenwerte des harmonischen Oszillators")[
   Die normierten Energieeigenfunktionen lauten:
@@ -101,7 +98,7 @@ Auf Folie 4.5 (Seite 3, Kasten) fasst der Dozent die allgemeine analytische Gesa
 ]
 
 *Rekursionsrelation und erste Hermite-Polynome:*
-Die Hermite-Polynome gehorchen der Drei-Term-Rekursionsrelation (Folie 4.5 Seite 3):
+Die Hermite-Polynome gehorchen der Drei-Term-Rekursionsrelation:
 $ H_(n+1) (xi) = 2 xi H_n (xi) - 2 n H_(n-1) (xi) $
 - $H_0 (xi) = 1$
 - $H_1 (xi) = 2 xi$
@@ -189,16 +186,12 @@ $ H_(n+1) (xi) = 2 xi H_n (xi) - 2 n H_(n-1) (xi) $
 })
 
 === Warum "fällt" das Teilchen nicht ins Potentialminimum?
-Auf Folie 4.5 (Seite 5) stellt der Dozent die fundamentale didaktische Frage:
-#quote(attribution: [Vorlesungsnotiz Folie 4.5 Seite 5])[
-  _Warum "fällt" das Teilchen nicht ins Minimum?_
-]
-Klassisch würde ein Teilchen durch dissipative Reibung seine gesamte kinetische Energie abgeben und exakt bei $x = 0$ mit $p = 0$ ruhen ($E_"klass,min" = 0$). In der Quantenmechanik verbietet die Heisenbergsche Unschärferelation diesen Zustand:
+Klassisch würde ein Teilchen durch dissipative Reibung seine gesamte kinetische Energie abgeben und exakt bei $x = 0$ mit $p = 0$ ruhen ($E_"klass,min" = 0$). Weshalb fällt das Quantenteilchen jedoch nicht einfach auf den Grund des Potentialtopfs? In der Quantenmechanik verbietet die Heisenbergsche Unschärferelation einen solchen Ruhezustand:
 
 #herleitung(title: "Exakte Minimierung des Energieerwartungswerts via Unschärferelation")[
   Aus Symmetriegründen verschwinden die linearen Erwartungswerte im Grundzustand:
   $ expval(op(x)) = 0, wide expval(op(p)) = 0 $
-  Damit entsprechen die Varianzen direkt den quadratischen Erwartungswerten (Folie 4.5 Seite 5):
+  Damit entsprechen die Varianzen direkt den quadratischen Erwartungswerten:
   $ "Var"(x) = expval(op(x)^2) - expval(op(x))^2 = expval(op(x)^2), wide "Var"(p) = expval(op(p)^2) - expval(op(p))^2 = expval(op(p)^2) $
   
   + *Die Heisenbergsche Unschärferelation fordert:*
@@ -209,7 +202,7 @@ Klassisch würde ein Teilchen durch dissipative Reibung seine gesamte kinetische
     Für einen Zustand minimaler Unschärfe (Gleichheitszeichen) gilt:
     $ expval(op(H))(V_x) = frac(planck^2, 8 m) frac(1, V_x) + frac(m omega^2, 2) V_x quad "mit" quad V_x = "Var"(x) $
   
-  + *Variationsrechnung / Ableitung nach der Ortsvarianz $V_x$ (Folie 4.5 Seite 6):*
+  + *Variationsrechnung / Ableitung nach der Ortsvarianz $V_x$:*
     $ frac(d expval(op(H)), d V_x) = - frac(planck^2, 8 m) frac(1, V_x^2) + frac(m omega^2, 2) limits(=)^"!" 0 $
     $ V_x^2 = frac(planck^2, 4 m^2 omega^2) quad arrow.r quad V_x = "Var"(x) = frac(planck, 2 m omega) = 1/2 a_"ho"^2 $
   
@@ -222,7 +215,7 @@ Klassisch würde ein Teilchen durch dissipative Reibung seine gesamte kinetische
 === Klassische Umkehrpunkte und klassisch verbotene Bereiche
 In der klassischen Mechanik kehrt das Teilchen an den Stellen um, an denen die gesamte Energie als potentielle Energie vorliegt ($E = V(x_u)$):
 $ 1/2 m omega^2 x_u^2 = E_n = (n + 1/2) planck omega quad arrow.r quad x_u = plus.minus sqrt(2n + 1) a_"ho" $
-- Für den Grundzustand ($n = 0$) lauten die Umkehrpunkte (Folie 4.5 Seite 6 und Folie 4.6 Seite 26):
+- Für den Grundzustand ($n = 0$) lauten die Umkehrpunkte:
   $ x_u^(n=0) = plus.minus a_"ho" = plus.minus sqrt(frac(planck, m omega)) $
 - *Quantenmechanisches Tunneln:*
   Für $|x| > x_u$ ist die kinetische Energie klassisch negativ ($E - V(x) < 0$). Dennoch fällt die Wellenfunktion dort nicht abrupt ab, sondern klingt als Gaußsche Einhüllende $e^(- 1/2 (x / a_"ho")^2)$ stetig gegen Null ab. Die Wahrscheinlichkeit, das Teilchen im klassisch verbotenen Bereich anzutreffen, beträgt im Grundzustand exakt:
@@ -289,28 +282,24 @@ $ frac(d^2, d t^2) expval(op(x))(t) + omega^2 expval(op(x))(t) = 0 $
 Der Schwerpunkt *jedes* quantenmechanischen Wellenpakets im harmonischen Oszillator bewegt sich exakt auf der klassischen Trajektorie!
 
 === Kohärente Zustände: Das oszillierende, nicht zerfließende Wellenpaket
-Auf Folie 4.6 (Seite 27 und 28) behandelt der Dozent das klassischste aller Quantenphänomene:
-Wird das harmonische Potential plötzlich um eine Strecke $x_"shift"$ verschoben (oder der Grundzustand ausgelenkt und zur Zeit $t = 0$ losgelassen), entsteht ein sogenannter *kohärenter Zustand* $ket(alpha)$.
+Wird das harmonische Potential plötzlich um eine Strecke $x_"shift"$ verschoben (oder der Grundzustand ausgelenkt und zur Zeit $t = 0$ losgelassen), entsteht ein sogenannter *kohärenter Zustand* $ket(alpha)$ – das klassischste aller Quantenphänomene:
 
 #definition(title: "Kohärenter Zustand (Glauber-Zustand)")[
   Ein kohärenter Zustand $ket(alpha)$ ist ein Eigenzustand des Vernichtungsoperators:
   $ op(a) ket(alpha) = alpha ket(alpha) quad "mit" quad alpha in CC $
-  Für eine reine Ortsauslenkung $x_"shift"$ bei verschwindendem Anfangsimpuls ist der Parameter reell (Folie 4.6 Seite 27):
+  Für eine reine Ortsauslenkung $x_"shift"$ bei verschwindendem Anfangsimpuls ist der Parameter reell:
   $ alpha = frac(x_"shift", sqrt(2) a_"ho") $
 ]
 
-*Entwicklung nach Energieeigenzuständen und Poisson-Verteilung (Folie 4.6 Seite 27/28):*
+*Entwicklung nach Energieeigenzuständen und Poisson-Verteilung:*
 Entwickeln wir $ket(alpha)$ in die orthonormale Fock-Basis $ket(n)$:
 $ ket(alpha) = e^(- frac(|alpha|^2, 2)) sum_(n=0)^oo frac(alpha^n, sqrt(n!)) ket(n) $
 Die Wahrscheinlichkeit $P(n)$, bei einer Energiemessung den $n$-ten Eigenzustand anzutreffen, gehorcht einer *Poisson-Verteilung*:
 $ P(n) = |braket(n, alpha)|^2 = frac(|alpha|^(2n), n!) e^(- |alpha|^2) = frac(overline(N)^n, n!) e^(- overline(N)) $
 mit dem mittleren Besetzungsniveau $overline(N) = expval(op(n)) = |alpha|^2 = frac(x_"shift"^2, 2 a_"ho"^2)$ und der Energie $expval(E) = planck omega (overline(N) + 1/2) = 1/2 m omega^2 x_"shift"^2 + 1/2 planck omega$.
 
-*Zeitentwicklung des kohärenten Zustands (Folie 4.6 Seite 27):*
-Wenden wir den Zeitentwicklungsoperator an, so bleibt der Zustand zu allen Zeiten $t$ ein Eigenzustand von $op(a)$ mit rotierender Phase $alpha(t) = alpha e^(-i omega t)$:
-#quote(attribution: [Vorlesungsnotiz Folie 4.6 Seite 27])[
-  _Oszillierendes, nicht zerfließendes Wellenpaket!_
-]
+*Zeitentwicklung des kohärenten Zustands:*
+Wenden wir den Zeitentwicklungsoperator an, so bleibt der Zustand zu allen Zeiten $t$ ein Eigenzustand von $op(a)$ mit rotierender Phase $alpha(t) = alpha e^(-i omega t)$ – er beschreibt ein *oszillierendes, nicht zerfließendes Wellenpaket*:
 - Die Aufenthaltswahrscheinlichkeitsdichte bleibt eine formstabile Gauß-Glocke mit konstanter Breite $a_"ho"$:
   $ |Psi_alpha (x, t)|^2 = sqrt(frac(1, pi a_"ho"^2)) exp(- frac((x - expval(x)(t))^2, a_"ho"^2)) $
 - Der Schwerpunkt vollführt eine reine klassische Kosinus-Schwingung mit der Periode $T = (2 pi) / omega$:
@@ -327,7 +316,7 @@ $ P_"cl" (x) = frac(d t, T/2) frac(1, d x) = frac(2, T) frac(1, v(x)) = frac(ome
 Klassisch hält sich das Teilchen bevorzugt an den Umkehrpunkten auf, da seine Geschwindigkeit dort verschwindet ($v(plus.minus x_"max") = 0$) und die Verweildauer divergiert.
 
 *Der quantenmechanische Grenzwert:*
-Für große $n$ (z. B. $n = 8$ oder $n = 10$, Folie 4.6 Seite 26) zeigt $|phi.alt_n (x)|^2$:
+Für große $n$ (z. B. $n = 8$ oder $n = 10$) zeigt $|phi.alt_n (x)|^2$:
 1. Rasche Oszillationen mit $n$ Nullstellen im Kasteninneren. Die De-Broglie-Wellenlänge $lambda_"dB" (x) = h / p(x)$ ist in der Mitte am kürzesten.
 2. Zur Kante hin wird das Teilchen langsamer, $lambda_"dB"$ wird länger und die Amplitudenmaxima türmen sich dramatisch auf. Die beiden äußersten Peaks liegen exakt an den klassischen Umkehrpunkten $plus.minus x_u$.
 3. Ein makroskopischer Detektor mittelt über die quantenmechanischen Oszillationen:

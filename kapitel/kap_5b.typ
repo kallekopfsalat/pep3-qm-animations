@@ -11,26 +11,26 @@
 ]
 
 === Drehimpulsoperator und Vertauschungsrelationen
-Ausgehend vom klassischen Bahndrehimpuls $arrow(L) = arrow(x) times arrow(p)$ erhalten wir durch das Korrespondenzprinzip ($op(arrow(p)) = -i planck nabla$) den quantenmechanischen Drehimpulsoperator in Ortsdarstellung (Folie 5.5 Seite 10):
+Ausgehend vom klassischen Bahndrehimpuls $arrow(L) = arrow(x) times arrow(p)$ erhalten wir durch das Korrespondenzprinzip ($op(arrow(p)) = -i planck nabla$) den quantenmechanischen Drehimpulsoperator in Ortsdarstellung:
 
 #definition(title: "Quantenmechanischer Bahndrehimpulsoperator")[
   $ op(arrow(L)) = op(arrow(r)) times op(arrow(p)) = vec(op(L)_x, op(L)_y, op(L)_z) = vec(op(y) op(p)_z - op(z) op(p)_y, op(z) op(p)_x - op(x) op(p)_z, op(x) op(p)_y - op(y) op(p)_x) = - i planck vec(y frac(partial, partial z) - z frac(partial, partial y), z frac(partial, partial x) - x frac(partial, partial z), x frac(partial, partial y) - y frac(partial, partial x)) $
 ]
 
-*Transformation der $z$-Komponente in Kugelkoordinaten (Folie 5.5 Seite 10):*
+*Transformation der $z$-Komponente in Kugelkoordinaten:*
 Betrachten wir die Ableitung einer Funktion $f(x, y, z)$ nach dem Azimutwinkel $phi.alt$ mittels Kettenregel (mit $x = r sin theta cos phi.alt$, $y = r sin theta sin phi.alt$, $z = r cos theta$):
 $ frac(partial f, partial phi.alt) = frac(partial f, partial x) frac(partial x, partial phi.alt) + frac(partial f, partial y) frac(partial y, partial phi.alt) + frac(partial f, partial z) frac(partial z, partial phi.alt) $
 Mit $frac(partial x, partial phi.alt) = - r sin theta sin phi.alt = -y$, $frac(partial y, partial phi.alt) = r sin theta cos phi.alt = x$ und $frac(partial z, partial phi.alt) = 0$ ergibt sich:
 $ frac(partial f, partial phi.alt) = x frac(partial f, partial y) - y frac(partial f, partial x) $
 Damit nimmt der Operator $op(L)_z$ in Kugelkoordinaten eine besonders einfache Gestalt an:
 $ op(L)_z = - i planck frac(partial, partial phi.alt) $
-Wenden wir diesen Operator auf die separierte Wasserstoff-Wellenfunktion $psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) P_l^m (cos theta) e^(i m phi.alt)$ an, erhalten wir unmittelbar (Folie 5.5 Seite 10):
+Wenden wir diesen Operator auf die separierte Wasserstoff-Wellenfunktion $psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) P_l^m (cos theta) e^(i m phi.alt)$ an, erhalten wir unmittelbar:
 $ op(L)_z { R_(n l) (r) P_l^m (cos theta) e^(i m phi.alt) } = - i planck (i m) R_(n l) (r) P_l^m (cos theta) e^(i m phi.alt) = m planck psi_(n l m) $
 Die Zustände $ket(n\, l\, m)$ sind somit exakte Eigenzustände zu $op(L)_z$:
 $ op(L)_z ket(n\, l\, m) = m planck ket(n\, l\, m) wide (m in {-l, -l+1, dots, l}) $
 
-*Warum gilt dies nicht gleichzeitig für $op(L)_x$ und $op(L)_y$? (Folie 5.5 Seite 11/12):*
-In der Quantenmechanik können zwei Observable $op(A)$ und $op(B)$ genau dann eine gemeinsame Basis aus Eigenzuständen besitzen (also gleichzeitig scharf gemessen werden), wenn ihr Kommutator verschwindet ($[op(A), op(B)] = 0$). Ist $[op(A), op(B)] != 0$, gilt die *verallgemeinerte Heisenbergsche Unschärferelation* (Robertson-Relation, Folie 5.5 Seite 12):
+*Warum gilt dies nicht gleichzeitig für $op(L)_x$ und $op(L)_y$?*
+In der Quantenmechanik können zwei Observable $op(A)$ und $op(B)$ genau dann eine gemeinsame Basis aus Eigenzuständen besitzen (also gleichzeitig scharf gemessen werden), wenn ihr Kommutator verschwindet ($[op(A), op(B)] = 0$). Ist $[op(A), op(B)] != 0$, gilt die *verallgemeinerte Heisenbergsche Unschärferelation* (Robertson-Relation):
 $ "Var"(A) dot "Var"(B) >= | 1/2 expval([op(A), op(B)]) |^2 $
 Für Ort und Impuls liefert die Produktregel $[op(x), op(p)_x] = i planck op(bb(1))$ und damit $"Var"(x) "Var"(p) >= planck^2 / 4$.
 
@@ -49,29 +49,29 @@ Für Ort und Impuls liefert die Produktregel $[op(x), op(p)_x] = i planck op(bb(
 ]
 
 #definition(title: "Fundamental-Algebra des Drehimpulses")[
-  Die Drehimpulskomponenten erfüllen zyklische Vertauschungsrelationen (Folie 5.5 Seite 11/13):
+  Die Drehimpulskomponenten erfüllen zyklische Vertauschungsrelationen:
   $ [op(L)_x, op(L)_y] = i planck op(L)_z, wide [op(L)_y, op(L)_z] = i planck op(L)_x, wide [op(L)_z, op(L)_x] = i planck op(L)_y $
   Das Betragsquadrat vertauscht mit jeder einzelnen Komponente:
   $ [op(L)^2, op(L)_x] = [op(L)^2, op(L)_y] = [op(L)^2, op(L)_z] = 0 $
 ]
 
 === Gemeinsame Eigenfunktionen: Kugelflächenfunktionen und Richtungsquantelung
-In Kugelkoordinaten lautet der Operator $op(L)^2$ (bis auf $-planck^2$ exakt der Winkelanteil des Laplace-Operators $Delta$, Folie 5.5 Seite 11 & Demtröder Gl. 4.96):
+In Kugelkoordinaten lautet der Operator $op(L)^2$ (bis auf $-planck^2$ exakt der Winkelanteil des Laplace-Operators $Delta$, Demtröder Gl. 4.96):
 $ op(L)^2 = - planck^2 [ frac(1, sin theta) frac(partial, partial theta) (sin theta frac(partial, partial theta)) + frac(1, sin^2 theta) frac(partial^2, partial phi.alt^2) ] $
-Durch Einsetzen der separierten Winkelgleichung liefert die Anwendung auf $psi_(n l m)$ (Folie 5.5 Seite 11/14):
+Durch Einsetzen der separierten Winkelgleichung liefert die Anwendung auf $psi_(n l m)$:
 
 #definition(title: "Eigenwertgleichungen und Kugelflächenfunktionen")[
   Die *Kugelflächenfunktionen* $Y_l^m (theta, phi.alt)$ bilden die gemeinsame Orthonormalbasis zu $op(L)^2$ und $op(L)_z$:
   $ op(L)^2 ket(l\, m) = planck^2 l(l + 1) ket(l\, m), wide op(L)_z ket(l\, m) = planck m ket(l\, m) $
   mit der Drehimpulsquantenzahl $l in {0, 1, 2, dots}$ und der magnetischen Quantenzahl $m in {-l, -l+1, dots, +l}$ ($2l + 1$ Zustände pro $l$).
 
-  In Ortsdarstellung auf der Einheitskugeloberfläche lauten sie (Folie 5.5 Seite 14):
+  In Ortsdarstellung auf der Einheitskugeloberfläche lauten sie:
   $ Y_l^m (theta, phi.alt) = braket(theta\, phi.alt, l\, m) = frac(N_(l m), sqrt(2 pi)) P_l^m (cos theta) e^(i m phi.alt) $
-  mit dem Normierungsfaktor $N_(l m) = sqrt(frac((2l + 1)(l - m)!, 2 (l + m)!))$ für $m >= 0$. Sie erfüllen die Orthonormalitätsrelation auf der Kugeloberfläche (*"Fourier-Zerlegung auf einer Kugel"*, Folie 5.5 Seite 15):
+  mit dem Normierungsfaktor $N_(l m) = sqrt(frac((2l + 1)(l - m)!, 2 (l + m)!))$ für $m >= 0$. Sie erfüllen die Orthonormalitätsrelation auf der Kugeloberfläche (*"Fourier-Zerlegung auf einer Kugel"*):
   $ integral_0^(2 pi) d phi.alt integral_0^pi sin theta d theta thin (Y_l^m (theta, phi.alt))^* Y_(l')^(m') (theta, phi.alt) = delta_(l l') delta_(m m') $
 ]
 
-*Richtungsquantelung und das Vektorkegel-Modell (Folie 5.5 Seite 12/13 & Demtröder Abb. 4.30):*
+*Richtungsquantelung und das Vektorkegel-Modell (Demtröder Abb. 4.30):*
 Der Betrag des Drehimpulses beträgt $|arrow(L)| = planck sqrt(l(l + 1))$. Für $l > 0$ ist die maximale Projektion auf die $z$-Achse ($m = l$) stets kleiner als die Gesamtlänge:
 $ |L_z|_"max" = l planck < sqrt(l(l + 1)) planck = |arrow(L)| $
 Der Vektor $arrow(L)$ kann sich also niemals exakt parallel zur $z$-Achse ausrichten! Die verbleibenden transversalen Komponenten erfüllen:
@@ -124,7 +124,7 @@ Da $L_x$ und $L_y$ unscharf sind ($expval(op(L)_x) = expval(op(L)_y) = 0$), vera
 })
 
 === Polardiagramme und reelle Orbitale
-Auf den Folien 5.5 (Seite 15 und 16) leitet der Dozent die räumliche Winkelverteilung durch *"Abrollen"* der Funktion über $theta in [0, pi]$ und anschließendes Übertragen in ein Polardiagramm her:
+Die räumliche Winkelverteilung der Elektronenwolke lässt sich anschaulich konstruieren, indem man die Winkelabhängigkeit über $theta in [0, pi]$ abrollt und anschließend in ein Polardiagramm überträgt:
 
 - *$s$-Zustand ($l = 0, m = 0$):*
   $ Y_0^0 (theta, phi.alt) = frac(1, 2 sqrt(pi)) wide arrow.r wide |Y_0^0|^2 = frac(1, 4 pi) = "const" $
@@ -135,11 +135,11 @@ Auf den Folien 5.5 (Seite 15 und 16) leitet der Dozent die räumliche Winkelvert
 - *$d_(z^2)$-Zustand ($l = 2, m = 0$):*
   $ Y_2^0 (theta, phi.alt) = 1/4 sqrt(frac(5, pi)) (2 cos^2 theta - sin^2 theta) = 1/4 sqrt(frac(5, pi)) (3 cos^2 theta - 1) $
   Besitzt zwei symmetrische Knotenkegel bei $theta approx 0.304 pi$ ($54.7 degree$) und $pi - 0.304 pi$, was im Polardiagramm zu den zwei Hauptkeulen entlang $z$ und einem Äquatorwulst führt.
-- *Zustände mit $m != 0$ und reelle Linearkombinationen (Folie 5.5 Seite 16):*
+- *Zustände mit $m != 0$ und reelle Linearkombinationen:*
   $ Y_1^(plus.minus 1) (theta, phi.alt) = minus.plus 1/2 sqrt(frac(3, 2 pi)) sin theta thin e^(plus.minus i phi.alt) $
-  Wegen $|e^(plus.minus i phi.alt)|^2 = 1$ ist das Betragsquadrat $|Y_1^(plus.minus 1)|^2 prop sin^2 theta$ vollkommen rotationssymmetrisch um die $z$-Achse und besitzt am Äquator ($theta = pi/2$) sein Maximum (*Wichtige Notiz Folie 5.5:* *"Keine Hantel-Struktur"*, sondern ein Torus!).
+  Wegen $|e^(plus.minus i phi.alt)|^2 = 1$ ist das Betragsquadrat $|Y_1^(plus.minus 1)|^2 prop sin^2 theta$ vollkommen rotationssymmetrisch um die $z$-Achse und besitzt am Äquator ($theta = pi/2$) sein Maximum – dieser komplexe Eigenzustand bildet also *keine Hantel-Struktur*, sondern einen Torus um die $z$-Achse!
 
-  Um die aus der Chemie bekannten reellen Hantel-Orbitale entlang der $x$- und $y$-Achse zu erhalten, bildet man orthogonale Linearkombinationen der entarteten Eigenfunktionen $Y_1^(+1)$ und $Y_1^(-1)$ (Folie 5.5 Seite 16):
+  Um die aus der Chemie bekannten reellen Hantel-Orbitale entlang der $x$- und $y$-Achse zu erhalten, bildet man orthogonale Linearkombinationen der entarteten Eigenfunktionen $Y_1^(+1)$ und $Y_1^(-1)$:
   $ p_x prop frac(1, sqrt(2)) (Y_1^(-1) - Y_1^(+1)) = sqrt(frac(3, 4 pi)) sin theta cos phi.alt = sqrt(frac(3, 4 pi)) frac(x, r) $
   $ p_y prop frac(i, sqrt(2)) (Y_1^(-1) + Y_1^(+1)) = sqrt(frac(3, 4 pi)) sin theta sin phi.alt = sqrt(frac(3, 4 pi)) frac(y, r) $
 
@@ -195,7 +195,7 @@ Auf den Folien 5.5 (Seite 15 und 16) leitet der Dozent die räumliche Winkelvert
 == Zusammenfassung des Modells für Wasserstoff
 
 === Vollständige Quantenzahlen, Nomenklatur und $n^2$-Entartung
-Die gesamte stationäre Relativwellenfunktion des Wasserstoffatoms faktorisiert in Radial- und Winkelanteil (Folie 5.6 Seite 17):
+Die gesamte stationäre Relativwellenfunktion des Wasserstoffatoms faktorisiert in Radial- und Winkelanteil:
 $ psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) dot Y_l^m (theta, phi.alt) $
 
 #definition(title: "Quantenzahlen und Entartungsgrad im Coulomb-Potential")[
@@ -214,16 +214,16 @@ $ psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) dot Y_l^m (theta, phi.alt) $
 ]
 
 === Räumliche Gestalt der Orbitale ("Klick-Darstellung")
-Auf den Folien 5.6 (Seite 18 und 19) veranschaulicht der Dozent die Aufenthaltswahrscheinlichkeitsdichte $|psi_(n l m) (r, theta, phi.alt)|^2$ als Punktwolke (*"Klick-Darstellung"* nach vielen Ortsmessungen):
+Stellt man sich viele wiederholte Ortsmessungen am Elektron vor, zeichnet die Aufenthaltswahrscheinlichkeitsdichte $|psi_(n l m) (r, theta, phi.alt)|^2$ im Raum eine charakteristische Punktwolke (*"Klick-Darstellung"*):
 + *$1s$-Zustand ($psi_(100)$):*
   Kugelsymmetrisch ($Y_0^0 = 1 / (2 sqrt(pi))$). Während $|psi_(100)|^2$ am Kern ($r = 0$) maximal ist, erreicht die radiale Schalenwahrscheinlichkeit $r^2 |R_(10)|^2$ ihr Maximum exakt bei $r = 1 thin a_B'$.
 + *$2s$-Zustand ($psi_(200)$):*
-  Ebenfalls kugelsymmetrisch, jedoch mit einer ausgeprägten *radialen Knotenfläche* (Kugelschale verschwindender Dichte) bei $r = 2 thin a_B'$, getrennt in ein kleines inneres und ein dominantes äußeres Maximum bei ca. $5.2 thin a_B'$ (Folie 5.6 Seite 18).
+  Ebenfalls kugelsymmetrisch, jedoch mit einer ausgeprägten *radialen Knotenfläche* (Kugelschale verschwindender Dichte) bei $r = 2 thin a_B'$, getrennt in ein kleines inneres und ein dominantes äußeres Maximum bei ca. $5.2 thin a_B'$.
 + *$2p_z$-Zustand ($psi_(210)$):*
-  Wegen $Y_1^0 prop cos theta$ ist die Aufenthaltswahrscheinlichkeit am Äquator ($theta = pi/2$) identisch Null (*"Null am Äquator"*, Folie 5.6 Seite 19) und formt zwei symmetrische Wolken ober- und unterhalb des Kerns. Der radiale Teil $r^2 |R_(21)|^2$ besitzt ein einzelnes Maximum exakt bei $r = 4 thin a_B' = n^2 a_B'$.
+  Wegen $Y_1^0 prop cos theta$ ist die Aufenthaltswahrscheinlichkeit am Äquator ($theta = pi/2$) identisch Null und formt zwei symmetrische Wolken ober- und unterhalb des Kerns. Der radiale Teil $r^2 |R_(21)|^2$ besitzt ein einzelnes Maximum exakt bei $r = 4 thin a_B' = n^2 a_B'$.
 
 === Energieniveauschema (Grotrian-Diagramm)
-Für negative Energien ($E < 0$) liegen diskrete, sich zur *Ionisationsgrenze* $E = 0$ hin gemäß $E_n prop -1/n^2$ verdichtende Energieniveaus vor. Für $E > 0$ schließt sich das kontinuierliche Spektrum freier, nicht gebundener Elektronen an (Folie 5.6 Seite 17).
+Für negative Energien ($E < 0$) liegen diskrete, sich zur *Ionisationsgrenze* $E = 0$ hin gemäß $E_n prop -1/n^2$ verdichtende Energieniveaus vor. Für $E > 0$ schließt sich das kontinuierliche Spektrum freier, nicht gebundener Elektronen an.
 
 #diagram(caption: [Termschema des Wasserstoffatoms ($n = 1, 2, 3, 4$ bis zur Ionisationsgrenze $E = 0$) mit den Übergängen der Lyman-, Balmer- und Paschen-Serie.], {
   import draw: *
@@ -279,23 +279,23 @@ Für negative Energien ($E < 0$) liegen diskrete, sich zur *Ionisationsgrenze* $
 ]
 
 === Die Bohrschen Postulate und Herleitung der Kreisbahnen
-Auf Folie 5.7 (Seite 20) stellt der Dozent die klassische Kreisbahn eines Elektrons (Masse $m_e$, Ladung $-e$) um den $+Z e$-Kern der Quantenbedingung gegenüber:
+Um Bohrs Resultat nachzuvollziehen, kombinieren wir die klassische Mechanik der Kreisbewegung eines Elektrons (Masse $m_e$, Ladung $-e$) um den $+Z e$-Kern mit der Quantenbedingung stehender Materiewellen:
 
 #herleitung(title: "Kräftegleichgewicht und Quantisierung stehender Materiewellen")[
   + *Klassische Mechanik (Zentripetalkraft = Coulomb-Kraft):*
     Auf einer Kreisbahn mit Radius $r$ und Umlaufgeschwindigkeit $v$ gilt:
     $ frac(m_e v^2, r) = frac(Z e^2, 4 pi epsilon_0 r^2) wide arrow.r wide m_e v^2 r = frac(Z e^2, 4 pi epsilon_0) $
 
-  + *Quantenmechanische Bohr-Bedingung (Folie 5.7 Seite 20):*
+  + *Quantenmechanische Bohr-Bedingung:*
     Für eine stationäre Bahn muss der Kreisumfang ein ganzzahliges Vielfaches der de-Broglie-Wellenlänge $lambda_"dB" = h / (m_e v)$ betragen:
     $ 2 pi r = n dot lambda_"dB" = frac(n h, m_e v) wide (n = 1, 2, 3, dots) $
     Multiplikation mit $m_e v / (2 pi)$ zeigt die Äquivalenz zur *Drehimpulsquantisierung* (Demtröder Kap. 3.4.2):
     $ L = r m_e v = n planck $
 
-  + *Auflösen nach dem Bahnradius $r_n$ (Folie 5.7 Seite 20):*
+  + *Auflösen nach dem Bahnradius $r_n$:*
     Aus der Quantenbedingung folgt $v = frac(n h, 2 pi m_e r)$. Einsetzen in das Kräftegleichgewicht liefert:
     $ m_e r (frac(n^2 h^2, 4 pi^2 m_e^2 r^2)) = frac(Z e^2, 4 pi epsilon_0 r) $
-    Nach Kürzen und Auflösen nach $r$ erhält man (eingerahmte Endformel auf Folie 5.7):
+    Nach Kürzen und Auflösen nach $r$ erhält man die quantisierten Bahnradien:
     $ r_n = (frac(epsilon_0 h^2, pi e^2 m_e Z)) dot n^2 = frac(a_B, Z) dot n^2 $
     mit dem *Bohrschen Radius* $a_B = a_0 = frac(4 pi epsilon_0 planck^2, m_e e^2) approx 0.529 thin "Å"$.
 

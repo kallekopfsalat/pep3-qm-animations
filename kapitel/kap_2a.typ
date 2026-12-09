@@ -11,7 +11,7 @@
 ]
 
 === Die Originalherleitung: Drei Säulen von Einstein
-Auf den Vorlesungsfolien (Folie 2.1) wird de Broglies historische Deduktion als Verknüpfung dreier fundamentaler Prinzipien von Albert Einstein rekonstruiert (*"3 mal Einstein"*):
+De Broglies historische Deduktion verknüpft drei fundamentale Prinzipien von Albert Einstein (*"3 mal Einstein"*):
 + *Plancksches/Einsteinsches Quantenpostulat:*
   Jedem periodischen Prozess der Frequenz $nu_0$ ist eine Energie $E = h nu_0$ zugeordnet.
 + *Äquivalenz von Masse und Energie (Spezielle Relativitätstheorie):*
@@ -81,7 +81,7 @@ Im hochrelativistischen Limes ($p c >> m_0 c^2$) nähert sich die Dispersion des
 === Mathematische Struktur und Momentaufnahme zur Zeit $t = 0$
 Betrachten wir eine eindimensionale, sich in $+x$-Richtung ausbreitende Materiewelle:
 $ psi(x, t) = e^(i (k_"dB" x - omega_"dB" t)) $
-Zum festen Zeitpunkt $t = 0$ lautet die Ortsfunktion (Folie 2.2):
+Zum festen Zeitpunkt $t = 0$ lautet die Ortsfunktion:
 $ psi(x, 0) = e^(i k_"dB" x) = cos(k_"dB" x) + i sin(k_"dB" x) $
 - *Realteil:* $Re{psi(x, 0)} = cos(k_"dB" x)$ (Kosinusschwingung, Maximum bei $x = 0$)
 - *Imaginärteil:* $Im{psi(x, 0)} = sin(k_"dB" x)$ (Sinusschwingung, Nulldurchgang bei $x = 0$)
@@ -228,7 +228,7 @@ $ lambda_"th" = frac(h, sqrt(2 pi m k_B T)) quad "bzw." quad chevron.l lambda_"d
 ]
 
 === Das Fermatsche Prinzip und das Maupertuissche Prinzip
-Die tiefste theoretische Einsicht de Broglies (Folie 2.3) besteht im mathematischen Nachweis, dass das grundlegende Variationsprinzip der geometrischen Optik und dasjenige der klassischen Mechanik formidentisch sind:
+Die tiefste theoretische Einsicht de Broglies besteht im mathematischen Nachweis, dass das grundlegende Variationsprinzip der geometrischen Optik und dasjenige der klassischen Mechanik formidentisch sind:
 
 #herleitung(title: "Äquivalenz von Fermat- und Maupertuis-Prinzip")[
   + *Fermatsches Prinzip der Optik:*
@@ -257,7 +257,7 @@ $ lambda(arrow(r)) = frac(h, sqrt(2m (E - V(arrow(r))))) $
 Ein Potentialtopf wirkt für Materiewellen wie ein optisches Medium mit höherem Brechungsindex $n(arrow(r)) prop p(arrow(r)) prop 1 / lambda(arrow(r))$.
 
 *Fokussierung in der harmonischen Falle:*
-Auf Folie 2.3 betrachtet der Dozent eine harmonische Falle $V(x) = 1/2 m omega^2 x^2$:
+Betrachten wir als anschauliches Beispiel ein Teilchen in einer harmonischen Falle $V(x) = 1/2 m omega^2 x^2$:
 - Klassisch oszilliert ein Teilchen mit der Frequenz $nu = omega / (2 pi)$ unabhängig von der Anfangsamplitude $x_0$.
 - Nach einer Viertelperiode $T = 1 / (4 nu)$ erreichen alle Teilchen, die bei verschiedenen Auslenkungen $x_0$ losgelassen wurden, gleichzeitig den Ursprung $x = 0$. In der geometrischen Optik entspricht dies einer perfekten Linse mit Brennweite $f$, die parallele Strahlen in einen unendlich scharfen Fokus bündelt.
 - *Quantenmechanisches Limit:*
@@ -278,7 +278,7 @@ Auf Folie 2.3 betrachtet der Dozent eine harmonische Falle $V(x) = 1/2 m omega^2
 ]
 
 === Gegenüberstellung: Zweizustandssystem vs. kontinuierlicher Hilbertraum
-Folie 2.4 stellt die algebraische Struktur diskreter und kontinuierlicher Systeme systematisch gegenüber:
+Um diesen Übergang präzise zu fassen, stellen wir die algebraische Struktur diskreter und kontinuierlicher Systeme systematisch gegenüber:
 
 #definition(title: "Diskretes Zweizustandssystem vs. kontinuierliche Basis")[
   #table(
@@ -345,7 +345,7 @@ Die Wahrscheinlichkeitsdichte im Impulsraum beträgt:
 $ |tilde(psi)(k)|^2 = frac(1, 2 pi) = "const" $
 Alle Impulse von $-oo$ bis $+oo$ treten mit exakt derselben Wahrscheinlichkeitsdichte auf. Dies illustriert die Heisenbergsche Unschärferelation im Extremfall:
 $ Delta x = 0 quad arrow.r quad Delta p = oo $
-Die Phase im Impulsraum fällt dabei streng linear mit der Steigung $-x_0$ ab: $phi.alt(k) = -k x_0$ (Folie 2.4).
+Die Phase im Impulsraum fällt dabei streng linear mit der Steigung $-x_0$ ab: $phi.alt(k) = -k x_0$.
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 

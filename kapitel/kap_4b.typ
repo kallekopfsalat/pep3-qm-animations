@@ -11,13 +11,13 @@
 ]
 
 === Zeitentwicklung und Rephasierungsbedingung
-Wir betrachten die allgemeine zeitabhängige Wellenfunktion eines im Kasten $[0, d]$ eingesperrten Zustands (Folie 4.2 Seite 1):
+Wir betrachten die allgemeine zeitabhängige Wellenfunktion eines im Kasten $[0, d]$ eingesperrten Zustands:
 $ ket(psi(t)) = sum_(n=1)^oo c_n e^(-i frac(E_n, planck) t) ket(n) $
 Klammern wir den Phasenfaktor des Grundzustands $E_1 = E_g$ als globale, beobachtungsunwirksame Phase aus, erhalten wir:
 $ ket(psi(t)) = e^(-i frac(E_1, planck) t) sum_(n=1)^oo c_n e^(i frac(E_1 - E_n, planck) t) ket(n) $
 
 #definition(title: "Bedingung für ein vollständiges Quanten-Revival")[
-  Ein vollständiges Revival des Anfangszustands $ket(psi(T_"rev")) = e^(i phi.alt_0) ket(psi(0))$ tritt genau dann ein, wenn alle relativen Phasendifferenzen simultan ganzzahlige Vielfache von $2 pi$ sind (Folie 4.2 Seite 1):
+  Ein vollständiges Revival des Anfangszustands $ket(psi(T_"rev")) = e^(i phi.alt_0) ket(psi(0))$ tritt genau dann ein, wenn alle relativen Phasendifferenzen simultan ganzzahlige Vielfache von $2 pi$ sind:
   $ frac(E_n - E_1, planck) T_"rev" = m_n dot 2 pi quad "mit" quad m_n in ZZ quad forall n $
   Die Dynamik in Systemen mit diskretem, nichtlinearem Energiespektrum zeigt damit das universelle Phänomen der periodischen *Rephasierung*.
 ]
@@ -29,28 +29,28 @@ Die Energiedifferenz zum Grundzustand berechnet sich zu:
 $ E_n - E_1 = (n^2 - 1) E_g = (n - 1)(n + 1) E_g $
 
 #herleitung(title: "Revival-Zeit für symmetrisch präparierte Wellenpakete")[
-  Wird ein Wellenpaket symmetrisch zur Kastenmitte $x_0 = d / 2$ gestartet (wie auf Folie 4.1 und 4.2 diskutiert), sind aus Paritätsgründen alle geraden Koeffizienten identisch Null ($c_2 = c_4 = dots = 0$). Es tragen ausschließlich *ungerade Quantenzahlen* bei:
+  Wird ein Wellenpaket symmetrisch zur Kastenmitte $x_0 = d / 2$ gestartet, sind aus Paritätsgründen alle geraden Koeffizienten identisch Null ($c_2 = c_4 = dots = 0$). Es tragen ausschließlich *ungerade Quantenzahlen* bei:
   $ n = 2 k + 1 quad (k in {0, 1, 2, dots}) $
   
-  Setzen wir dies in die Energiedifferenz ein (Folie 4.2 Seite 1):
+  Setzen wir dies in die Energiedifferenz ein:
   $ E_(2 k + 1) = E_g [ (2 k + 1)^2 ] = E_g (4 k^2 + 4 k + 1) = E_g [ 4 k (k + 1) + 1 ] $
   Da das Produkt zweier aufeinanderfolgender ganzer Zahlen $k(k + 1)$ stets eine *gerade Zahl* ist, gilt $k(k + 1) = 2 tilde(n)$ mit $tilde(n) in NN_0$. Folglich ist:
   $ 4 k (k + 1) = 8 tilde(n) quad arrow.r quad E_(2 k + 1) = (8 tilde(n) + 1) E_g $
   Die Energiedifferenz zweier beliebiger ungerader Niveaus ist somit stets ein ganzzahliges Vielfaches von $8 E_g$:
   $ E_n - E_1 = 8 tilde(n) E_g $
   
-  Der minimale Energieabstand im System beträgt demnach (grüne Notiz $Delta E_"min"$ auf Folie 4.2):
+  Der minimale Energieabstand im System beträgt demnach:
   $ Delta E_"min" = E_3 - E_1 = (9 - 1) E_g = 8 E_g $
   
   Die universelle Bedingung für die Rephasierung aller beteiligten Moden lautet:
   $ frac(Delta E_"min", planck) T_"rev" = 2 pi quad arrow.r quad T_"rev" = frac(2 pi planck, Delta E_"min") = frac(h, Delta E_"min") $
-  Eingesetzt ergibt sich exakt die handschriftliche Kastenformel des Dozenten (Folie 4.2 Seite 1):
+  Eingesetzt ergibt sich die zentrale Revival-Zeit des symmetrischen Wellenpakets:
   $ T_"rev" = frac(h, E_g) dot frac(1, 9 - 1) = frac(h, E_g) dot frac(1, 8) $
 ]
 
-*Niveausprung-Schema (handschriftliche Skizze Folie 4.2 Seite 1):*
-Der Dozent visualisiert die Energiedifferenzen zwischen den ungeraden Niveaus $n = 1, 3, 5, 7, 9$:
-- $E_3 - E_1 = (9 - 1) E_g = 8 E_g$ (grün markiert als $Delta E_"min"$)
+*Systematik der Niveausprünge:*
+Betrachten wir die konkreten Energiedifferenzen zwischen den ersten ungeraden Niveaus $n = 1, 3, 5, 7, 9$:
+- $E_3 - E_1 = (9 - 1) E_g = 8 E_g$ (minimaler Abstand $Delta E_"min"$)
 - $E_5 - E_3 = (25 - 9) E_g = 16 E_g$
 - $E_7 - E_5 = (49 - 25) E_g = 24 E_g$
 - $E_9 - E_7 = (81 - 49) E_g = 32 E_g$
@@ -69,7 +69,7 @@ Um den Unterschied zwischen klassischer Bewegung und Quanten-Revival zu verstehe
   $ frac(T_"rev", T_"cl") = frac(h / (8 E_g), h / (2 n_0 E_g)) = frac(n_0, 4) $
   Für hochangeregte Zustände ($n_0 >> 1$, semiklassischer Grenzfall) ist die Revival-Zeit um viele Größenordnungen länger als die klassische Periode ($T_"rev" >> T_"cl"$). Das Wellenpaket prallt tausende Male an den Wänden ab, dephasiert vollständig und formt sich erst nach extrem langer Zeit wieder exakt zusammen.
 
-*Grenzfall eines unendlich großen Volumens (Folie 4.2 Seite 2):*
+*Grenzfall eines unendlich großen Volumens:*
 Lässt man die Kastenbreite gegen unendlich gehen ($d arrow.r oo$):
 $ E_g = frac(planck^2 pi^2, 2 m d^2) limits(arrow.r)^(d -> oo) 0 quad arrow.r quad T_"rev" = frac(h, 8 E_g) limits(arrow.r)^(d -> oo) oo $
 Im freien Raum kehrt ein einmal zerflossenes Wellenpaket *niemals* mehr zurück! Die periodische Wiederbelebung ist ein reiner Quanteneffekt der endlichen Raumbegrenzung.
@@ -79,7 +79,7 @@ Zwischen $t = 0$ und dem vollen Revival bei $t = T_"rev"$ treten bei rationalen 
 - Bei $t = T_"rev" / 2$: Das Paket rekonstruiert sich an der gegenüberliegenden Wand oder spiegelsymmetrisch invertiert.
 - Bei $t = T_"rev" / 4$ oder $T_"rev" / 3$: Das ursprüngliche Wellenpaket spaltet sich in zwei bzw. drei identische, räumlich getrennte Teil-Wellenpakete auf (*makroskopische Superpositionen* / Schrödinger-Katzen-Zustände).
 - *Der Quantenteppich (Quantum Carpet):*
-  Trägt man die Aufenthaltswahrscheinlichkeitsdichte $|Psi(x, t)|^2$ als zweidimensionales Höhenprofil in der $(x, t)$-Ebene auf, bildet die kontinuierliche destruktive und konstruktive Interferenz aller Moden ein faszinierendes, selbstähnliches Teppichmuster aus Parabeln und Kanälen (Simulation von W. Kinzel, Folie 4.2).
+  Trägt man die Aufenthaltswahrscheinlichkeitsdichte $|Psi(x, t)|^2$ als zweidimensionales Höhenprofil in der $(x, t)$-Ebene auf, bildet die kontinuierliche destruktive und konstruktive Interferenz aller Moden ein faszinierendes, selbstähnliches Teppichmuster aus Parabeln und Kanälen (Simulation von W. Kinzel).
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
@@ -96,12 +96,12 @@ Zwischen $t = 0$ und dem vollen Revival bei $t = T_"rev"$ treten bei rationalen 
 ]
 
 === Modellierung der Potentialstufe
-Wir betrachten ein stückweise konstantes Potential mit einem Sprung der Höhe $V_0$ bei $x = 0$ (Folie 4.3 Seite 1/2):
+Wir betrachten ein stückweise konstantes Potential mit einem Sprung der Höhe $V_0$ bei $x = 0$:
 $ V(x) = cases(0 & quad "für" x < 0 quad ("Gebiet I"), V_0 & quad "für" x >= 0 quad ("Gebiet II")) $
 Ein kontinuierlicher Strahl von Teilchen der Masse $m$ und Gesamtenergie $E$ läuft von links ($x = -oo$) auf die Stufe zu.
 
-*Handschriftliche Foliennotiz zur Verallgemeinerung:*
-Der Dozent skizziert auf Folie 4.3 (Seite 1 oben) ein beliebig geformtes stetiges Potentialprofil $V(x)$ mit der Anmerkung: _"Näherung durch Stufen"_. Jedes beliebige kontinuierliche Potential lässt sich als Grenzwert unendlich vieler infinitesimaler Rechteckstufen auffassen (Grundlage der WKB-Näherung und Transfermatrix-Methode).
+*Verallgemeinerung auf stetige Potentiale:*
+Auch ein beliebig geformtes stetiges Potentialprofil $V(x)$ lässt sich durch eine *Näherung durch Stufen* als Grenzwert unendlich vieler infinitesimaler Rechteckstufen auffassen – das Grundprinzip hinter der WKB-Näherung und Transfermatrix-Methode.
 
 === Stetigkeitsbedingungen und Wahrscheinlichkeitsstromdichte
 Da die Schrödingergleichung eine lineare Differentialgleichung 2. Ordnung ist:
@@ -123,11 +123,11 @@ Wäre die Ableitung unstetig, würde die zweite Ableitung $d^2 phi.alt / d x^2$ 
 ]
 
 === Fall 1: Streuung für $E < V_0$ (Evaneszentes Eindringen und Totalreflexion)
-Im Gebiet I ($x < 0$) ist $V = 0$. Die Lösung setzt sich aus einlaufender und reflektierter Welle zusammen (Folie 4.3 Seite 4):
+Im Gebiet I ($x < 0$) ist $V = 0$. Die Lösung setzt sich aus einlaufender und reflektierter Welle zusammen:
 $ phi.alt_I (x) = A e^(i k x) + B e^(-i k x) quad "mit" quad k = frac(1, planck) sqrt(2 m E) $
 Im Gebiet II ($x > 0$) lautet die stationäre Schrödingergleichung:
 $ - frac(planck^2, 2m) frac(d^2 phi.alt_(I I), d x^2) + V_0 phi.alt_(I I) = E phi.alt_(I I) quad arrow.r quad frac(d^2 phi.alt_(I I), d x^2) = alpha^2 phi.alt_(I I) $
-mit der reellen Abklingkonstante (Folie 4.3 Seite 5):
+mit der reellen Abklingkonstante:
 $ alpha = kappa = frac(1, planck) sqrt(2 m (V_0 - E)) $
 Die allgemeine Lösung lautet $phi.alt_(I I) (x) = C e^(-alpha x) + D e^(alpha x)$. Da die Aufenthaltswahrscheinlichkeit für $x arrow.r oo$ nicht exponentiell divergieren darf, muss $D = 0$ gesetzt werden.
 
@@ -140,11 +140,11 @@ Die allgemeine Lösung lautet $phi.alt_(I I) (x) = C e^(-alpha x) + D e^(alpha x
   
   Setzen wir $C = A + B$ in die zweite Gleichung ein:
   $ i k (A - B) = - alpha (A + B) quad arrow.r quad (i k + alpha) B = - (alpha - i k) A = (i k - alpha) A $
-  Damit ergeben sich die Koeffizienten exakt wie auf Folie 4.3 (Seite 5):
+  Damit ergeben sich die Amplitudenkoeffizienten zu:
   $ B = A frac(i k + alpha, i k - alpha), wide C = A + B = A [ 1 + frac(i k + alpha, i k - alpha) ] = A frac(2 i k, i k - alpha) $
 ]
 
-*Form der Wellenfunktion und Wahrscheinlichkeitsdichte (Folie 4.3 Seite 6):*
+*Form der Wellenfunktion und Wahrscheinlichkeitsdichte:*
 Setzen wir die Koeffizienten in die zeitabhängigen Wellenfunktionen ein:
 $ Psi_I (x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A [ cos(k x) - frac(alpha, k) sin(k x) ] $
 $ Psi_(I I) (x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A e^(-alpha x) $
@@ -250,7 +250,7 @@ Obwohl das Teilchen klassisch die Stufe zu $100\%$ überwinden müsste ($R_"klas
 ]
 
 === Modell und Wellenfunktionsansätze
-Wir unterteilen den Raum in drei Gebiete (Folie 4.4 Seite 1):
+Wir unterteilen den Raum in drei Gebiete:
 $ V(x) = cases(0 & quad "für" x < 0 quad ("Gebiet I"), V_0 & quad "für" 0 <= x <= a quad ("Gebiet II"), 0 & quad "für" x > a quad ("Gebiet III")) $
 Für eine Einfallsenergie unterhalb der Barriere ($E < V_0$) lauten die Lösungsansätze:
 - *Gebiet I ($x < 0$):* Einlaufende und reflektierte Welle
@@ -310,7 +310,7 @@ Für eine Einfallsenergie unterhalb der Barriere ($E < V_0$) lauten die Lösungs
 })
 
 #herleitung(title: "Vier Randbedingungen und Transmissionswahrscheinlichkeit")[
-  An den beiden Grenzflächen $x = 0$ und $x = a$ fordern wir die Stetigkeit von $phi.alt(x)$ und $phi.alt'(x)$ (Folie 4.4 Seite 1):
+  An den beiden Grenzflächen $x = 0$ und $x = a$ fordern wir die Stetigkeit von $phi.alt(x)$ und $phi.alt'(x)$:
   + Bei $x = 0$:
     $ A + B = C + D $
     $ i k (A - B) = - kappa C + kappa D = kappa (D - C) $
@@ -329,7 +329,7 @@ Damit vereinfacht sich der Ausdruck drastisch (Demtröder Gl. 4.27c):
 $ T approx [ frac(V_0^2, 4 E (V_0 - E)) dot frac(e^(2 kappa a), 4) ]^(-1) = 16 frac(E, V_0) (1 - frac(E, V_0)) e^(-2 kappa a) $
 
 #definition(title: "Exponentielles Abklinggesetz des Tunneleffekts")[
-  Die Tunnelwahrscheinlichkeit wird dominant durch den exponentiellen Dämpfungsterm bestimmt (Folie 4.4 Seite 2):
+  Die Tunnelwahrscheinlichkeit wird dominant durch den exponentiellen Dämpfungsterm bestimmt:
   $ T prop e^(-2 kappa a) = exp(- frac(2 a, planck) sqrt(2 m (V_0 - E))) $
   Da die Barrierebreite $a$ im Exponenten steht, reagiert die Transmission extrem sensitiv auf jede noch so winzige Abstandsänderung!
 ]
@@ -390,15 +390,15 @@ Bei diesen Resonanzenergien interferieren die an der Vorderkante ($x = 0$) und H
 === Experimentelle Anwendungen des Tunneleffekts
 
 #definition(title: "Das Rastertunnelmikroskop (STM - Scanning Tunneling Microscope)")[
-  Gerd Binnig und Heinrich Rohrer entwickelten 1981 am IBM-Forschungslabor Zürich das Rastertunnelmikroskop (Physik-Nobelpreis 1986, Folie 4.4 Seite 3):
+  Gerd Binnig und Heinrich Rohrer entwickelten 1981 am IBM-Forschungslabor Zürich das Rastertunnelmikroskop (Physik-Nobelpreis 1986):
   - Eine atomar scharfe Metallspitze (z. B. aus Wolfram oder Platin-Iridium) wird über piezoelektrische Aktoren im Abstand von wenigen Angström ($d approx 0.5$ bis $1 thin "nm"$) über eine elektrisch leitende Probe (z. B. Graphit oder Silicium) geführt.
   - Bei Anlegen einer geringen Vorspannung $U$ ($1 thin "mV"$ bis wenige Volt) tunneln Elektronen durch die Vakuumbarriere zwischen Spitze und Probe.
-  - *Extreme Empfindlichkeit:* Der Tunnelstrom hängt exponentiell vom Spitzenabstand $d$ ab (Folie 4.4 Seite 2/3):
+  - *Extreme Empfindlichkeit:* Der Tunnelstrom hängt exponentiell vom Spitzenabstand $d$ ab:
     $ I_"tunnel" prop U dot e^(-2 kappa d) quad "mit" quad kappa = frac(1, planck) sqrt(2 m_e Phi) $
     Für eine typische Austrittsarbeit von $Phi approx 4 thin "eV"$ ergibt sich $2 kappa approx 2 thin "Å"^(-1) = 20 thin "nm"^(-1)$.
     Eine Abstandsvergrößerung um nur $Delta d = 0.1 thin "nm" = 1 thin "Å"$ (einen halben Atomdurchmesser!) reduziert den Tunnelstrom um fast eine volle Größenordnung:
     $ frac(I(d + 1 thin "Å"), I(d)) = e^(-2) approx frac(1, 7.4) approx 0.13 $
-    Auf Folie 4.4 (Seite 3) vergleicht der Dozent die Transmissionswerte:
+    Je nach Spitzenabstand überstreicht die Transmission dabei viele Größenordnungen, typischerweise von:
     $ T approx 0.13 quad "bis" quad T approx 2 dot 10^(-9) $
     Dadurch lässt sich der Abstand über einen Regelkreis auf wenige Pikometer stabilisieren – einzelne Atome werden als Höcker auf der Probenoberfläche direkt sichtbar!
 ]

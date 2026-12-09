@@ -14,7 +14,7 @@
 ]
 
 === Modell und Randbedingungen
-Wir betrachten ein Quantenteilchen der Masse $m$, das sich entlang der $x$-Achse bewegt und durch unendlich hohe Potentialwände auf das endliche Intervall $[0, d]$ begrenzt ist (Folie 4.1 Seite 1):
+Wir betrachten ein Quantenteilchen der Masse $m$, das sich entlang der $x$-Achse bewegt und durch unendlich hohe Potentialwände auf das endliche Intervall $[0, d]$ begrenzt ist:
 
 #definition(title: "Eindimensionales Kastenpotential mit unendlich hohen Wänden")[
   Das Potential ist stückweise definiert durch:
@@ -30,7 +30,7 @@ Aus der Stetigkeitsforderung der quantenmechanischen Wellenfunktion folgt zwinge
 $ psi(0) = 0 quad "und" quad psi(d) = 0 $
 
 === Stationäre Schrödingergleichung und Wellenzahlquantisierung
-Im Kasteninneren ($0 < x < d$) verschwindet das Potential ($V(x) = 0$). Die stationäre (zeitunabhängige) Schrödingergleichung lautet daher formidentisch zum freien Teilchen (Folie 4.1 Seite 2/3):
+Im Kasteninneren ($0 < x < d$) verschwindet das Potential ($V(x) = 0$). Die stationäre (zeitunabhängige) Schrödingergleichung lautet daher formidentisch zum freien Teilchen:
 $ op(H) psi_E (x) = E psi_E (x) quad arrow.r quad - frac(planck^2, 2m) frac(d^2 psi_E (x), d x^2) = E psi_E (x) $
 Mit der Definition der Wellenzahl $k = sqrt((2 m E) / planck^2) >= 0$ vereinfacht sich dies zur Schwingungsgleichung:
 $ frac(d^2 psi_E (x), d x^2) + k^2 psi_E (x) = 0 $
@@ -39,12 +39,12 @@ $ frac(d^2 psi_E (x), d x^2) + k^2 psi_E (x) = 0 $
   Die allgemeine Lösung der linearen homogenen Differentialgleichung 2. Ordnung lautet:
   $ psi_E (x) = A e^(i k x) + B e^(-i k x) = C sin(k x) + D cos(k x) $
   
-  + *Erste Randbedingung bei $x = 0$ (Folie 4.1 Seite 3):*
+  + *Erste Randbedingung bei $x = 0$:*
     $ psi_E (0) = A + B = 0 quad arrow.r quad B = -A quad ("bzw." D = 0) $
     Damit reduziert sich die Wellenfunktion auf eine reine Sinusschwingung:
     $ psi_E (x) = A (e^(i k x) - e^(-i k x)) = 2 i A sin(k x) = C sin(k x) $
   
-  + *Zweite Randbedingung bei $x = d$ (Folie 4.1 Seite 3):*
+  + *Zweite Randbedingung bei $x = d$:*
     $ psi_E (d) = C sin(k d) = 0 $
     Da eine nichttriviale Lösung $C != 0$ gesucht ist (für $C = 0$ würde das Teilchen nirgends existieren), muss die Sinusfunktion an der Stelle $k d$ eine Nullstelle besitzen:
     $ k d = n pi quad arrow.r quad k_n = frac(n pi, d) quad (n in ZZ) $
@@ -57,7 +57,7 @@ $ frac(d^2 psi_E (x), d x^2) + k^2 psi_E (x) = 0 $
 ]
 
 === Normierung und Orthonormalität
-Zur Bestimmung der Amplitude $C$ fordern wir, dass sich das Teilchen mit Sicherheit im Kasten aufhält (Folie 4.1 Seite 4):
+Zur Bestimmung der Amplitude $C$ fordern wir, dass sich das Teilchen mit Sicherheit im Kasten aufhält:
 $ integral_(-oo)^oo |psi_n (x)|^2 d x = integral_0^d |C|^2 sin^2(frac(n pi, d) x) d x = |C|^2 dot frac(d, 2) limits(=)^"!" 1 $
 Daraus ergibt sich die reelle Normierungskonstante zu $C = sqrt(2 / d)$ (bis auf eine frei wählbare globale Phase $e^(i phi.alt)$).
 
@@ -71,7 +71,7 @@ Die Energieeigenfunktionen bilden eine Orthonormalbasis des Hilbertraums $L^2([0
 $ braket(n, m) = integral_0^d psi_n^*(x) psi_m (x) d x = frac(2, d) integral_0^d sin(frac(n pi, d) x) sin(frac(m pi, d) x) d x = delta_(n m) = cases(1 & quad "für" n = m, 0 & quad "für" n != m) $
 
 === Diskrete Energieeigenwerte und Nullpunktsenergie
-Aus der Relation $E = (planck^2 k^2) / (2m)$ folgt unmittelbar das diskrete Energiespektrum (Folie 4.1 Seite 3/4):
+Aus der Relation $E = (planck^2 k^2) / (2m)$ folgt unmittelbar das diskrete Energiespektrum:
 
 #definition(title: "Energieeigenwerte des Kastenpotentials")[
   Die quantisierten Energieniveaus lauten:
@@ -142,7 +142,7 @@ Aus der Relation $E = (planck^2 k^2) / (2m)$ folgt unmittelbar das diskrete Ener
 })
 
 === Wahrscheinlichkeitsdichten und Korrespondenzprinzip
-Die Aufenthaltswahrscheinlichkeitsdichte im Zustand $n$ ist durch das Betragsquadrat gegeben (Folie 4.1 Seite 4/5):
+Die Aufenthaltswahrscheinlichkeitsdichte im Zustand $n$ ist durch das Betragsquadrat gegeben:
 $ P_n (x) = |psi_n (x)|^2 = frac(2, d) sin^2(frac(n pi, d) x) = frac(1, d) [ 1 - cos(frac(2 n pi, d) x) ] $
 
 *Vergleich mit der klassischen Mechanik:*
@@ -230,7 +230,7 @@ $ ket(psi(0)) = frac(1, sqrt(2)) ket(n = 1) + frac(1, sqrt(2)) ket(n = 2) $
 ]
 
 === Allgemeine Wellenpakete im Kasten und Fourier-Entwicklung
-Ein beliebiges zur Zeit $t = 0$ im Kasten präpariertes Wellenpaket $psi_"wp" (x, t=0)$ lässt sich nach dem Vollständigkeitssatz in die diskrete Basis der Energieeigenzustände entwickeln (Folie 4.1 Seite 4/5):
+Ein beliebiges zur Zeit $t = 0$ im Kasten präpariertes Wellenpaket $psi_"wp" (x, t=0)$ lässt sich nach dem Vollständigkeitssatz in die diskrete Basis der Energieeigenzustände entwickeln:
 $ ket(psi_"wp" (0)) = sum_(n=1)^oo c_n ket(n) quad arrow.r quad psi_"wp" (x, 0) = sum_(n=1)^oo c_n psi_n (x) $
 Die komplexen Entwicklungskoeffizienten berechnen sich über das Skalarprodukt:
 $ c_n = braket(n, psi_"wp" (0)) = integral_0^d psi_n^*(x) psi_"wp" (x, 0) d x = sqrt(frac(2, d)) integral_0^d sin(frac(n pi, d) x) psi_"wp" (x, 0) d x $
@@ -241,7 +241,7 @@ $ sum_(n=1)^oo |c_n|^2 = 1 $
 $ ket(psi_"wp" (t)) = sum_(n=1)^oo c_n e^(-i frac(E_n, planck) t) ket(n) quad arrow.r quad psi_"wp" (x, t) = sum_(n=1)^oo c_n e^(-i frac(E_n, planck) t) sqrt(frac(2, d)) sin(frac(n pi, d) x) $
 
 === Symmetriebetrachtung: Das zentrierte Wellenpaket
-Auf Folie 4.1 (Seite 5 und 6) diskutiert der Dozent ein hochrelevantes Paradebeispiel: Ein gaußförmiges Wellenpaket wird zur Zeit $t = 0$ exakt in der Mitte des Kastens ($x_0 = d / 2$) präpariert.
+Als aufschlussreiches Beispiel betrachten wir ein gaußförmiges Wellenpaket, das zur Zeit $t = 0$ exakt in der Mitte des Kastens ($x_0 = d / 2$) präpariert wird:
 
 *Symmetrieanalyse der Entwicklungskoeffizienten:*
 - Das Wellenpaket $psi_"wp" (x, 0)$ ist spiegelsymmetrisch bezüglich der Kastenmitte $x = d / 2$:
@@ -255,7 +255,7 @@ Auf Folie 4.1 (Seite 5 und 6) diskutiert der Dozent ein hochrelevantes Paradebei
   Geradzahlige Niveaus werden überhaupt nicht angeregt!
 
 *Verteilung der Besetzungswahrscheinlichkeiten:*
-Für die ungeraden Moden $n = 1, 3, 5, 7, dots$ fallen die Koeffizienten $|c_n|^2$ mit wachsendem $n$ gaußförmig ab (Folie 4.1 Seite 6). Dies entspricht der *diskreten Fourier-Transformation* des stetigen Wellenpakets auf das endliche Kastenintervall.
+Für die ungeraden Moden $n = 1, 3, 5, 7, dots$ fallen die Koeffizienten $|c_n|^2$ mit wachsendem $n$ gaußförmig ab. Dies entspricht der *diskreten Fourier-Transformation* des stetigen Wellenpakets auf das endliche Kastenintervall.
 
 === Physikalische Anwendungen des Kastenmodells
 Obwohl das Kastenpotential mit unendlich hohen Wänden ein idealisiertes Modell darstellt, liefert es in vielen Bereichen der modernen Festkörper- und Molekülphysik hervorragende quantitative Beschreibungen:

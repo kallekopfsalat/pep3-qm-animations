@@ -41,10 +41,10 @@ emittiert. Um nicht nur die Übergangsenergien, sondern auch die Polarisation de
 === Das Wasserstoffatom als Realsystem
 
 #intuition[
-  Auf den ersten Blick erscheint das Wasserstoffatom als simples Zweikörperproblem aus einem positiv geladenen Proton und einem negativ geladenen Elektron. Eine hochauflösende spektroskopische Analyse zeigt jedoch, dass das reale Wasserstoffatom deutlich reicher strukturiert ist als das reine elektrostatische Coulomb-Modell (Folie 5.2 Seite 3).
+  Auf den ersten Blick erscheint das Wasserstoffatom als simples Zweikörperproblem aus einem positiv geladenen Proton und einem negativ geladenen Elektron. Eine hochauflösende spektroskopische Analyse zeigt jedoch, dass das reale Wasserstoffatom deutlich reicher strukturiert ist als das reine elektrostatische Coulomb-Modell.
 ]
 
-Auf Folie 5.2 systematisiert der Dozent die verschiedenen physikalischen Wechselwirkungen und Energieskalen im realen Wasserstoffatom:
+Systematisiert man die verschiedenen physikalischen Wechselwirkungen und Energieskalen im realen Wasserstoffatom, ergibt sich eine klare Hierarchie:
 
 + *Elektrostatische Coulomb-Anziehung (Grundmodell):*
   Proton ($+e$) und Elektron ($-e$) wechselwirken über das attraktive $1/r$-Potential:
@@ -61,14 +61,14 @@ Auf Folie 5.2 systematisiert der Dozent die verschiedenen physikalischen Wechsel
   In der Quantenelektrodynamik (QED) ist das Vakuum nicht leer, sondern von virtuellen Elektron-Positron-Paaren und virtuellen Photonen erfüllt. Diese Wechselwirkung führt zu einer winzigen Zitterbewegung des Elektrons und damit zu einer Verschiebung der $s$-Zustände gegenüber den $p$-Zuständen (*Lamb-Shift*, Größenordnung $Delta E approx 10^(-6) thin "eV"$).
 
 *Vorgehensweise für das einfache Modell:*
-Zunächst vernachlässigen wir die interne Struktur von Proton und Elektron sowie Spin- und QED-Effekte vollständig. Wir reduzieren das Zweikörperproblem exakt wie in der klassischen Mechanik auf eine freie *Schwerpunktsbewegung* und eine effektive Einteilchen-*Relativbewegung* mit der reduzierten Masse $mu = m_"red"$. Dabei stellt sich die Frage der Atomstabilität: Warum stürzt das Elektron im $1/r$-Potential nicht in den Kern? Wie schon beim Kastenpotential und beim harmonischen Oszillator verhindert die *Heisenbergsche Unschärferelation* den Kollaps, da eine stärkere Lokalisierung am Kern zu einer quadratisch anwachsenden minimalen kinetischen Energie führt, während die Wellenfunktion nach außen exponentiell abfällt (Skizze Folie 5.2 Seite 3).
+Zunächst vernachlässigen wir die interne Struktur von Proton und Elektron sowie Spin- und QED-Effekte vollständig. Wir reduzieren das Zweikörperproblem exakt wie in der klassischen Mechanik auf eine freie *Schwerpunktsbewegung* und eine effektive Einteilchen-*Relativbewegung* mit der reduzierten Masse $mu = m_"red"$. Dabei stellt sich unmittelbar die Frage nach der Atomstabilität: Warum stürzt das Elektron im $1/r$-Potential nicht in den Kern? Wie schon beim Kastenpotential und beim harmonischen Oszillator verhindert die *Heisenbergsche Unschärferelation* den Kollaps, da eine stärkere Lokalisierung am Kern zu einer quadratisch anwachsenden minimalen kinetischen Energie führt, während die Wellenfunktion nach außen exponentiell abfällt.
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
 == Wasserstoff – ein einfaches Modell
 
 === Das Zweikörperproblem: Schwerpunkt- und Relativkoordinaten
-Wir betrachten das System aus Elektron (Masse $m_e$, Ort $arrow(r)_1$, Ladung $-e$) und Atomkern (Masse $m_K$, Ort $arrow(r)_2$, Ladung $+Z e$; für Wasserstoff gilt $Z = 1$, $m_K = m_p approx 1 thin "AMU"$) (Folie 5.3 Seite 4).
+Wir betrachten das System aus Elektron (Masse $m_e$, Ort $arrow(r)_1$, Ladung $-e$) und Atomkern (Masse $m_K$, Ort $arrow(r)_2$, Ladung $+Z e$; für Wasserstoff gilt $Z = 1$, $m_K = m_p approx 1 thin "AMU"$).
 
 Der vollständige Zweikörper-Hamilton-Operator lautet:
 $ op(H) = op(E)_"kin" + op(E)_"pot" = frac(op(arrow(p))_2^2, 2 m_K) + frac(op(arrow(p))_1^2, 2 m_e) - frac(Z e^2, 4 pi epsilon_0 |arrow(r)_1 - arrow(r)_2|) $
@@ -76,7 +76,7 @@ In Ortsdarstellung ergibt dies die sechsdimensionale stationäre Schrödingergle
 $ [ - frac(planck^2, 2 m_K) Delta_2 - frac(planck^2, 2 m_e) Delta_1 - frac(Z e^2, 4 pi epsilon_0 |arrow(r)_1 - arrow(r)_2|) ] Psi(arrow(r)_1, arrow(r)_2) = E_"ges" Psi(arrow(r)_1, arrow(r)_2) $
 
 #herleitung(title: "Separation in Schwerpunkts- und Relativbewegung")[
-  Wir führen die *Schwerpunktskoordinate* $arrow(r)_S = vec(x_S, y_S, z_S)$ mit der Gesamtmasse $M = m_K + m_e$ sowie den *Relativvektor* $arrow(r) = vec(x, y, z)$ ein (Folie 5.3 Seite 4/5):
+  Wir führen die *Schwerpunktskoordinate* $arrow(r)_S = vec(x_S, y_S, z_S)$ mit der Gesamtmasse $M = m_K + m_e$ sowie den *Relativvektor* $arrow(r) = vec(x, y, z)$ ein:
   $ arrow(r)_S = frac(m_K arrow(r)_2 + m_e arrow(r)_1, m_K + m_e), wide arrow(r) = arrow(r)_1 - arrow(r)_2 $
 
   + *Transformation der partiellen Ableitungen (Kettenregel):*
@@ -94,7 +94,7 @@ $ [ - frac(planck^2, 2 m_K) Delta_2 - frac(planck^2, 2 m_e) Delta_1 - frac(Z e^2
     mit der *reduzierten Masse*:
     $ mu = frac(m_K m_e, m_K + m_e) approx 0.999456 thin m_e wide ("für" ""^1"H") $
 
-  + *Separierte Schrödingergleichung (Folie 5.3 Seite 5):*
+  + *Separierte Schrödingergleichung:*
     $ - frac(planck^2, 2 M) Delta_S Psi(arrow(r)_S, arrow(r)) + { - frac(planck^2, 2 mu) Delta_r - frac(Z e^2, 4 pi epsilon_0 |arrow(r)|) } Psi(arrow(r)_S, arrow(r)) = E_"ges" Psi(arrow(r)_S, arrow(r)) $
 ]
 
@@ -106,7 +106,7 @@ Mit dem Produktansatz $Psi(arrow(r)_S, arrow(r)) = Psi_S (arrow(r)_S) dot psi(ar
   $ [ - frac(planck^2, 2 mu) Delta_r - frac(Z e^2, 4 pi epsilon_0 r) ] psi(arrow(r)) = E psi(arrow(r)) $
 
 === 3D-Schrödingergleichung in Kugelkoordinaten und Separation
-Da das Coulomb-Potential $V(r) = - frac(Z e^2, 4 pi epsilon_0 r)$ streng kugelsymmetrisch ist (es hängt nur vom Abstand $r = |arrow(r)|$ ab), führen wir Kugelkoordinaten $(r, theta, phi.alt)$ ein (Folie 5.3 Seite 5/6):
+Da das Coulomb-Potential $V(r) = - frac(Z e^2, 4 pi epsilon_0 r)$ streng kugelsymmetrisch ist (es hängt nur vom Abstand $r = |arrow(r)|$ ab), führen wir Kugelkoordinaten $(r, theta, phi.alt)$ ein:
 $ x = r sin theta cos phi.alt, wide y = r sin theta sin phi.alt, wide z = r cos theta $
 
 #diagram(caption: [Kugelkoordinaten $(r, theta, phi.alt)$ zur Beschreibung der Relativkoordinate $arrow(r)$ und Projektion in die $x y$-Ebene.], {
@@ -139,13 +139,13 @@ $ x = r sin theta cos phi.alt, wide y = r sin theta sin phi.alt, wide z = r cos 
   content((0.1, -1.1), text(size: 8.5pt)[$phi.alt$], anchor: "north", padding: 2pt, fill: white)
 })
 
-In Kugelkoordinaten zerfällt der Operator der kinetischen Energie exakt in einen reinen Radialteil und einen reinen Winkelteil (Folie 5.3 Seite 6):
+In Kugelkoordinaten zerfällt der Operator der kinetischen Energie exakt in einen reinen Radialteil und einen reinen Winkelteil:
 $ - frac(planck^2, 2 mu) Delta_r = - frac(planck^2, 2 mu) frac(1, r^2) frac(partial, partial r) (r^2 frac(partial, partial r)) - frac(planck^2, 2 mu r^2) { frac(1, sin theta) frac(partial, partial theta) (sin theta frac(partial, partial theta)) + frac(1, sin^2 theta) frac(partial^2, partial phi.alt^2) } $
 Der Ausdruck in geschweiften Klammern entspricht genau dem Quadrat des quantenmechanischen Bahndrehimpulsoperators $op(arrow(L))^2 / planck^2$:
 $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, phi.alt), wide op(L)_z Y_(l m) (theta, phi.alt) = planck m Y_(l m) (theta, phi.alt) $
 
 #definition(title: "Separationsansatz, Quantenzahlen und Energieeigenwerte")[
-  Mit dem Produktansatz $psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) dot Y_(l m) (theta, phi.alt)$ lautet die Gesamtwellenfunktion des Wasserstoffatoms (Folie 5.3 Seite 6):
+  Mit dem Produktansatz $psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) dot Y_(l m) (theta, phi.alt)$ lautet die Gesamtwellenfunktion des Wasserstoffatoms:
   $ psi_(n, l, m) (r, theta, phi.alt) = R_(n, l) (r) dot P_l^m (cos theta) dot e^(i m phi.alt) dot N_(l m) $
   wobei $P_l^m$ die assoziierten Legendre-Polynome und $N_(l m)$ der Normierungsfaktor der Kugelflächenfunktionen sind.
 
@@ -158,7 +158,7 @@ $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, ph
   $ E_n = - frac(mu e^4, 8 h^2 epsilon_0^2) dot frac(Z^2, n^2) = - R_y^* dot frac(Z^2, n^2) wide "mit" wide R_y^* approx 13.6 thin "eV" $
 ]
 
-*Vergleich der Energiespektren (Skizze Folie 5.3 Seite 7):*
+*Vergleich der Energiespektren:*
 - *Kastenpotential:* $E_n prop n^2$ (Abstände wachsen linear mit $n$).
 - *Harmonischer Oszillator:* $E_n prop (n + 1/2)$ (äquidistante Niveaus).
 - *Coulomb-Potential ($1/r$):* $E_n prop - 1 / n^2$ (negative Bindungsenergien, die sich gegen die Ionisationsgrenze $E = 0$ für $n -> oo$ unendlich dicht zusammenziehen).
@@ -232,19 +232,19 @@ $ - frac(planck^2, 2 mu) frac(1, r^2) frac(d, d r) (r^2 frac(d R, d r)) + [ V(r)
 === Analytische Lösung: Bohr-Radius und Laguerre-Polynome
 Für gebundene Zustände ($E < 0$) definieren wir den *Bohrschen Radius* (mit reduzierter Masse $mu$ als $a_B'$ bezeichnet, bzw. $a_0$ für $mu -> m_e$):
 $ a_B' = frac(4 pi epsilon_0 planck^2, mu e^2) approx 0.529 thin "Å" = 5.29 dot 10^(-11) thin "m" $
-Die Lösung der radialen Differentialgleichung erfolgt über den asymptotischen Abspaltungsansatz $u(r) = rho^(l+1) e^(-rho/2) f(rho)$ mit dem *skalierten Radius* (Folie 5.4 Seite 8):
+Die Lösung der radialen Differentialgleichung erfolgt über den asymptotischen Abspaltungsansatz $u(r) = rho^(l+1) e^(-rho/2) f(rho)$ mit dem *skalierten Radius*:
 $ rho = 2 Z frac(r, n a_B') $
 Damit die Wellenfunktion für $r -> oo$ normierbar bleibt, muss die Potenzreihe $f(rho)$ nach endlich vielen Gliedern abbrechen. Dies erzwingt die Hauptquantenzahl $n >= l + 1$ sowie die quantisierten Energien $E_n = - R_y^* Z^2 / n^2$. Die verbleibenden Polynome sind die *zugeordneten Laguerre-Polynome* $L_(n-l-1)^(2l+1) (rho)$.
 
 #definition(title: [Normierte radiale Wellenfunktionen $R_(n l) (r)$])[
   $ R_(n l) (r) = sqrt( (frac(2 Z, n a_B'))^3 frac((n - l - 1)!, 2 n (n + l)!) ) e^(- frac(rho, 2)) rho^l L_(n - l - 1)^(2l + 1) (rho) $
-  *Grad des Polynoms und radiale Knotenzahl (Folie 5.4 Seite 8):*
+  *Grad des Polynoms und radiale Knotenzahl:*
   Das Laguerre-Polynom $L_(n - l - 1)^(2l + 1) (rho)$ ist ein Polynom vom Grad $n - l - 1$. Damit besitzt die radiale Wellenfunktion für $r > 0$ exakt
   $ N_"rad" = n - l - 1 $
   Nullstellen (radiale Knoten).
 ]
 
-*Diskussion der tiefsten Radialfunktionen (Folie 5.4 Seite 8):*
+*Diskussion der tiefsten Radialfunktionen:*
 + *$1s$-Zustand ($n = 1, l = 0$):*
   Hier ist $rho = (2 Z r) / a_B'$ und $L_0^1 = (-1)^1 frac(d, d x) L_1 = 1$:
   $ R_(10) (r) = 2 (frac(Z, a_B'))^(3/2) e^(- frac(Z r, a_B')) $
@@ -255,17 +255,17 @@ Damit die Wellenfunktion für $r -> oo$ normierbar bleibt, muss die Potenzreihe 
   Sie besitzt $2 - 0 - 1 = 1$ radiale Nullstelle bei $r = 2 a_B' / Z$.
 + *$2p$-Zustand ($n = 2, l = 1$):*
   Mit $n - l - 1 = 2 - 1 - 1 = 0$ hat $R_(21) (r) prop r e^(- Z r / (2 a_B'))$ für $r > 0$ *keine* radiale Nullstelle; sie verschwindet lediglich bei $r = 0$ wegen der Zentrifugalbarriere ($rho^l = rho^1$).
-  *Wichtige Vorlesungsnotiz (Folie 5.4 Seite 8):* Obwohl $R_(21) (r)$ keine radiale Knotenfläche besitzt, hat der $2p$-Zustand exakt dieselbe Energie wie der $2s$-Zustand ($E_2$). Die fehlende radiale Nullstelle wird durch eine Nullstelle (Knotenebene) in den *Winkelkoordinaten* ($Y_(1 m) (theta, phi.alt)$) kompensiert!
+  *Wichtiger Zusammenhang:* Obwohl $R_(21) (r)$ keine radiale Knotenfläche besitzt, hat der $2p$-Zustand exakt dieselbe Energie wie der $2s$-Zustand ($E_2$). Die fehlende radiale Nullstelle wird durch eine Nullstelle (Knotenebene) in den *Winkelkoordinaten* ($Y_(1 m) (theta, phi.alt)$) kompensiert!
 
 === Radiale Aufenthaltswahrscheinlichkeit und Erwartungswerte
-Fragen wir nach der Wahrscheinlichkeit $d P$, das Elektron (unabhängig von den Winkeln $theta, phi.alt$) in einer dünnen Kugelschale zwischen $r$ und $r + d r$ anzutreffen, müssen wir über die gesamte Kugeloberfläche $4 pi r^2$ integrieren. Da die Kugelflächenfunktionen auf $1$ normiert sind ($integral |Y_(l m)|^2 d Omega = 1$), folgt (Folie 5.4 Seite 9):
+Fragen wir nach der Wahrscheinlichkeit $d P$, das Elektron (unabhängig von den Winkeln $theta, phi.alt$) in einer dünnen Kugelschale zwischen $r$ und $r + d r$ anzutreffen, müssen wir über die gesamte Kugeloberfläche $4 pi r^2$ integrieren. Da die Kugelflächenfunktionen auf $1$ normiert sind ($integral |Y_(l m)|^2 d Omega = 1$), folgt:
 
 #definition(title: "Radiale Wahrscheinlichkeitsdichte")[
   $ d P = P_(n l) (r) d r = |R_(n l) (r)|^2 r^2 d r $
   Der geometrische Faktor $r^2$ sorgt dafür, dass die radiale Wahrscheinlichkeitsdichte am Kernort ($r = 0$) auch für $s$-Zustände stets bei Null startet!
 ]
 
-*Auswertung für die wichtigsten Zustände (Folie 5.4 Seite 9 & Demtröder):*
+*Auswertung für die wichtigsten Zustände (Demtröder Kap. 5.1.3):*
 - *Grundzustand $1s$ ($n = 1, l = 0$):*
   $ P_(10) (r) = 4 (frac(Z, a_B'))^3 r^2 e^(- frac(2 Z r, a_B')) $
   Das Maximum (wahrscheinlichster Abstand) liegt bei $r_"max" = a_B' / Z$ (genau der erste Bohrsche Radius!), während der mittlere Abstand (Erwartungswert) durch den asymmetrischen Ausläufer etwas größer ist:

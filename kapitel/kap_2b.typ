@@ -11,7 +11,7 @@
 ]
 
 === Definition des Gaußschen Wellenpakets zur Zeit $t = 0$
-Betrachten wir ein eindimensionales freies Teilchen, das zur Zeit $t = 0$ um den Ursprung $x = 0$ lokalisiert ist und sich mit dem mittleren Impuls $p_0 = planck k_0$ bewegt (Folie 2.5):
+Betrachten wir ein eindimensionales freies Teilchen, das zur Zeit $t = 0$ um den Ursprung $x = 0$ lokalisiert ist und sich mit dem mittleren Impuls $p_0 = planck k_0$ bewegt:
 
 #definition(title: "Ortswellenfunktion des Gaußschen Wellenpakets")[
   Die normierte Wellenfunktion zur Zeit $t = 0$ lautet:
@@ -93,11 +93,11 @@ $ tilde(psi)(k) = braket(k, psi) = frac(1, sqrt(2 pi)) integral_(-oo)^oo d x psi
   $ Delta x dot Delta p = planck Delta x dot Delta k = planck dot (frac(a, 2)) dot (frac(1, a)) = frac(planck, 2) $
   Das Gaußsche Wellenpaket nimmt das theoretische absolute Minimum der Heisenbergschen Unschärferelation an:
   $ Delta x dot Delta p >= frac(planck, 2) $
-  Da zur Zeit $t = 0$ keine ortsabhängige komplexe Phase vorliegt ($phi.alt(x) = 0$), spricht man von einem *ungechirpten, translationsinvariante Phasen tragenden Minimalpaket* (Folie 2.5).
+  Da zur Zeit $t = 0$ keine ortsabhängige komplexe Phase vorliegt ($phi.alt(x) = 0$), spricht man von einem *ungechirpten Minimalpaket* mit konstanter Phasenbeziehung.
 ]
 
 === Experimentelle Detektion: Klicks und Ensemble-Mittelwert
-Auf Folie 2.5 wird betont: Die kontinuierliche Wahrscheinlichkeitsdichte $P(x) = |psi(x)|^2$ darf nicht so verstanden werden, als sei das Teilchen wie eine Wolke im Raum verschmiert.
+Die kontinuierliche Wahrscheinlichkeitsdichte $P(x) = |psi(x)|^2$ darf nicht so missverstanden werden, als sei das Teilchen selbst wie eine Ladungswolke im Raum verschmiert.
 Wird ein einzelnes Teilchen in einem Ortsdetektor (z. B. Array aus Pixeldetektoren) nachgewiesen, registriert stets genau ein einzelner Detektor ein ganzzahliges Klick-Signal ($\# 1, \# 2, \# 3, dots$). Erst durch wiederholte Messung an einem identisch präparierten Ensemble formt sich die Gaußsche Häufigkeitsverteilung exakt ab.
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
@@ -116,7 +116,7 @@ Wird ein einzelnes Teilchen in einem Ortsdetektor (z. B. Array aus Pixeldetektor
 Ein beliebiges Wellenpaket breite sich im freien Raum aus:
 $ psi(x, t) = frac(1, sqrt(2 pi)) integral_(-oo)^oo d k tilde(psi)(k) e^(i (k x - omega(k) t)) $
 
-Ist das Impulsspektrum um $k_0$ scharf konzentriert ($Delta k << k_0$), entwickeln wir die Dispersionsrelation $omega(k)$ in eine Taylor-Reihe um $k_0$ (Folie 2.6):
+Ist das Impulsspektrum um $k_0$ scharf konzentriert ($Delta k << k_0$), entwickeln wir die Dispersionsrelation $omega(k)$ in eine Taylor-Reihe um $k_0$:
 $ omega(k) approx omega(k_0) + lr(frac(partial omega, partial k) bar.v)_(k = k_0) (k - k_0) + 1/2 lr(frac(partial^2 omega, partial k^2) bar.v)_(k = k_0) (k - k_0)^2 = omega_0 + omega' (k - k_0) + frac(omega'', 2) (k - k_0)^2 $
 
 Setzen wir $K = k - k_0$ in das Fourier-Integral ein:
@@ -140,7 +140,7 @@ $ psi(x, t) = e^(i (k_0 x - omega_0 t)) dot f(x, t) $
   Der quadratische Phasenterm $e^(-i frac(omega'', 2) K^2 t)$ führt dazu, dass die spektralen Komponenten im Laufe der Zeit gegeneinander phasenverschoben werden. Dies bewirkt das unvermeidbare *Zerfließen (Auseinanderlaufen)* der Einhüllenden.
 
 === Exakte Zeitentwicklung des Gaußschen Wellenpakets
-Führt man das Gauß-Integral für die nichtrelativistische Dispersion $omega(k) = (planck k^2) / (2m)$ exakt aus (Folie 2.5 & Folie 2.6), ergibt sich:
+Für die nichtrelativistische Dispersion $omega(k) = (planck k^2) / (2m)$ lässt sich das Fourier-Integral eines Gaußschen Wellenpakets auch ohne Näherung analytisch exakt lösen und liefert:
 $ psi(x, t) = (frac(2 a^2, pi))^(1/4) frac(e^(i phi.alt(t)), (a^4 + frac(4 planck^2 t^2, m^2))^(1/4)) e^(i k_0 x) exp(- frac((x - frac(planck k_0, m) t)^2, a^2 + frac(2 i planck t, m))) $
 
 #herleitung(title: "Zeitabhängige Breite und Grenzfälle")[
@@ -150,7 +150,7 @@ $ psi(x, t) = (frac(2 a^2, pi))^(1/4) frac(e^(i phi.alt(t)), (a^4 + frac(4 planc
   $ Delta x(t) = frac(a, 2) sqrt(1 + frac(4 planck^2 t^2, m^2 a^4)) = Delta x(0) sqrt(1 + frac(t^2, tau^2)) $
   wobei $tau = frac(m a^2, 2 planck) = frac(2 m (Delta x(0))^2, planck)$ die charakteristische *Zerfließzeit* darstellt.
   
-  *Asymptotisches Verhalten (Folie 2.2 Seite 22):*
+  *Asymptotisches Verhalten für kurze und lange Zeiten:*
   + *Kleine Zeiten ($t << tau$):*
     Taylor-Entwicklung der Wurzel $sqrt(1 + x) approx 1 + x / 2$:
     $ Delta x(t) approx frac(a, 2) + frac(planck^2, m^2 a^3) t^2 + dots $
@@ -198,7 +198,7 @@ Ist ein Wellenpaket anfänglich extrem scharf lokalisiert ($a arrow.r 0$), so is
 })
 
 === Phasenentwicklung im Orts- und Impulsraum
-Vergleicht man die Phasenevolution in beiden Räumen (Folie 2.5 Seite 21):
+Besonders aufschlussreich ist der direkte Vergleich der Phasenevolution in beiden konjugierten Räumen:
 - *Im Impulsraum:* Da keine äußeren Kräfte wirken, bleibt der Betrag $|tilde(psi)(k, t)| = |tilde(psi)(k, 0)|$ strikt zeitinvariant. Die Zeitabhängigkeit besteht ausschließlich in der dynamischen Phase:
   $ phi.alt(k, t) = - omega(k) t = - frac(planck k^2, 2m) t $
   Die Phasenkrümmung wächst negativ monoton streng linear mit $t$.
@@ -207,7 +207,7 @@ Vergleicht man die Phasenevolution in beiden Räumen (Folie 2.5 Seite 21):
   Die Krümmung der Phase im Ortsraum wächst zunächst bis $t = tau$ an und nimmt für $t >> tau$ wieder ab.
 
 === Konzept der effektiven Masse
-Auf Folie 2.6 wird die Ausbreitung in periodischen Festkörperpotenzialen (Energiebändern) verallgemeinert:
+In periodischen Festkörperpotenzialen lässt sich die Ausbreitung von Elektronen innerhalb von Energiebändern analog zur freien Dispersion über das Konzept einer *effektiven Masse* $m^*$ beschreiben:
 $ omega(k) approx omega_0 + frac(planck, 2 m^*) k^2 quad <-> quad frac(1, m^*) = frac(1, planck) frac(partial^2 omega, partial k^2) $
 - Im Bandminimum ist die Krümmung positiv: *positive effektive Masse* $m_1^* > 0$.
 - Am oberen Bandrand (nahe der Brillouin-Zonengrenze $k approx pi / d$) ist die Bandkrümmung negativ: *negative effektive Masse* $m_2^* < 0$. Hier interferieren reflektierte Bragg-Wellen so, dass das Paket entgegen der äußeren Kraft beschleunigt werden kann.
@@ -229,7 +229,7 @@ $ omega(k) approx omega_0 + frac(planck, 2 m^*) k^2 quad <-> quad frac(1, m^*) =
 ]
 
 === Durchgang durch ein Transmissionsgitter
-Betrachten wir eine ebene Materiewelle, die sich entlang der $+z$-Achse ausbreitet ($arrow(k) = k arrow(e)_z$, $k_x = 0$) und bei $z = 0$ senkrecht auf ein Transmissionsgitter trifft (Folie 2.7):
+Betrachten wir eine ebene Materiewelle, die sich entlang der $+z$-Achse ausbreitet ($arrow(k) = k arrow(e)_z$, $k_x = 0$) und bei $z = 0$ senkrecht auf ein Transmissionsgitter trifft:
 - Spaltabstand (Gitterperiode): $d$
 - Spaltbreite: $B$ (mit $B < d$)
 - Reziproker Gittervektor: $G = (2 pi) / d$
@@ -251,7 +251,7 @@ $ ket(psi_"out")_(z=0) = N sum_(n=-oo)^oo g_n ket(k_x = n G) $
 wobei $N$ ein Normierungsfaktor ist mit $sum_n N^2 |g_n|^2 = 1$.
 
 *Räumliche Wellenfunktion für $z > 0$:*
-Jede Partialwelle besitzt den transversalen Wellenvektor $k_x = n G$. Aus der Energieerhaltung für elastische Streuung (Ewald-Kugel, Folie 2.7 Seite 4) folgt:
+Jede Partialwelle besitzt den transversalen Wellenvektor $k_x = n G$. Aus der Energieerhaltung für elastische Streuung (Ewald-Kugel) folgt:
 $ |arrow(k)|^2 = k_x^2 + k_z^2 = n^2 G^2 + k_(z,n)^2 = k^2 quad arrow.r quad k_(z,n) = sqrt(k^2 - n^2 G^2) $
 Die vollständige Wellenfunktion im Halbraum $z > 0$ lautet:
 $ psi(x, z, t) = N sum_(n=-oo)^oo g_n e^(i n G x) e^(i (k_(z,n) z - omega_"dB" t)) $

@@ -121,8 +121,8 @@ $ 1 thin "eV" = 1.602176634 dot 10^(-19) thin "J" $
 $ lambda = 1 thin mu"m" quad <-> quad nu = c / lambda approx 3 dot 10^(14) thin "Hz" quad <-> quad E = h nu approx 1.24 thin "eV" $
 $ E ["eV"] approx (1239.84 thin "eV nm") / (lambda ["nm"]) $
 
-=== Zusatz: Was hat die Planck-Konstante mit unserem Gewicht zu tun?
-Auf den Folien wird die fundamentale Neudefinition des Internationalen Einheitensystems (SI) zum 20. Mai 2019 hervorgehoben:
+=== Die Rolle der Planck-Konstante im Internationalen Einheitensystem
+Mit der grundlegenden Neudefinition des Internationalen Einheitensystems (SI) am 20. Mai 2019 erhielt das Plancksche Wirkungsquantum eine unmittelbare Bedeutung weit über die Atomphysik hinaus:
 - Das Platin-Iridium-Urkilo in Sèvres wurde abgeschafft.
 - Das Kilogramm ist seither über die Festlegung des Planckschen Wirkungsquantums auf einen exakten Zahlenwert definiert:
   $ h = 6.62607015 dot 10^(-34) thin "J s" $
@@ -164,8 +164,8 @@ $ E_("QM") = N dot h nu quad (N in NN_0) $
   $ #expval($N$) = dot(N) dot Delta t = (P Delta t lambda) / (h c) $
 ]
 
-=== Gedankliches Zerhacken des Laserstrahls in kurze Pulse
-Auf den Vorlesungsfolien wird betrachtet: Der Laserstrahl werde in ultrakurze Pulse der Dauer $Delta t = 10^(-12) thin "s" = 1 thin "ps"$ zerhackt.
+=== Statistische Analyse in ultrakurzen Laserpulsen
+Um diese Quantennatur eines kontinuierlichen Laserstrahls direkt zu prüfen, zerlegen wir ihn gedanklich in ultrakurze Pulse der Dauer $Delta t = 10^(-12) thin "s" = 1 thin "ps"$:
 - Bei $c approx 3 dot 10^8 thin "m/s"$ entspricht ein 1-ps-Puls einer räumlichen Paketlänge von:
   $ Delta l = c dot Delta t = 3 dot 10^8 thin "m/s" dot 10^(-12) thin "s" = 300 thin mu"m" = 0.3 thin "mm" $
 - Bei einer Leistung von $P = 1 thin "mW"$ und $lambda = 532 thin "nm"$ ergibt sich die mittlere Photonenzahl pro Puls zu:
@@ -295,7 +295,7 @@ Halbleiter-Photodioden nutzen den *inneren Photoeffekt*:
 - *Quenching:* Ein externer oder integrierter Widerstandskreis senkt die Spannung kurzzeitig unter die Durchbruchspannung ab, um die Lawine zu löschen und den Detektor für das nächste Photon scharfzuschalten (Totzeit typisch $10$ bis $50 thin "ns"$).
 
 === Supraleitende Nanodraht-Einzelphotonendetektoren (SNSPD)
-Auf den Vorlesungsfolien wird das Prinzip moderner kryogener Hocheffizienz-Detektoren vorgestellt:
+Die höchsten Detektionseffizienzen und kürzesten Totzeiten erreichen heute moderne kryogene Nanodraht-Detektoren:
 - Ein ultradünner Nanodraht aus einem supraleitenden Material (z. B. NbN) wird unterhalb seiner Sprungtemperatur gekühlt ($T < T_c$) und von einem Ruhestrom $I_b$ knapp unterhalb des kritischen Stroms $I_c$ durchflossen. Der elektrische Widerstand ist exakt null: $R = 0$.
 - *Detektionsmechanismus:*
   #math.equation(block: true, numbering: none, $ "Photon absorbiert" arrow.r Delta E arrow.r Delta T > 0 arrow.r T > T_c $)

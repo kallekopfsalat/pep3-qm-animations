@@ -166,7 +166,7 @@ Untersucht man das MZI mit einzelnen Photonen, so versagt die klassische stochas
   Tatsächlich misst man experimentell aber auch bei einzelnen Photonen die quantenmechanische Interferenzkurve: Für $phi = 0$ schlägt Detektor $D_1$ mit $100 thin %$ Wahrscheinlichkeit an und $D_2$ niemals.
 ]
 
-*Schlussfolgerung des Dozenten (Folie 1.5):*
+*Physikalische Konsequenz:*
 Klassische Wahrscheinlichkeiten reichen fundamental nicht aus, um die experimentellen Befunde mit dem Photonbild in Einklang zu bringen. Das Photon kann nicht entweder den oberen oder den unteren Pfad genommen haben. Die quantenmechanische Beschreibung verlangt einen abstrakten Zustandsraum, in dem das Photon in einer *Superposition beider Pfade* existiert, sowie die Einführung von *Wahrscheinlichkeitsamplituden*.
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
@@ -202,12 +202,12 @@ Das Skalarprodukt im komplexen Hilbertraum erfüllt drei fundamentale Axiome:
   $ #braket($psi$, $psi$) = 1 $
 
 === Analogie zum dreidimensionalen Anschauungsraum $RR^3$
-Auf den Folien wird die physikalische Bedeutung des Skalarprodukts durch den Vergleich mit dem gewöhnlichen Vektorraum $RR^3$ verdeutlicht:
+Die physikalische Bedeutung des quantenmechanischen Skalarprodukts erschließt sich unmittelbar durch den Vergleich mit dem gewöhnlichen dreidimensionalen Vektorraum $RR^3$:
 - Im $RR^3$ lässt sich jeder Vektor $arrow(u)$ nach einer Orthonormalbasis ${arrow(e)_x, arrow(e)_y, arrow(e)_z}$ zerlegen:
   $ arrow(u) = u_x arrow(e)_x + u_y arrow(e)_y + u_z arrow(e)_z $
 - Um die Komponente $u_x$ zu extrahieren, bildet man das euklidische Skalarprodukt:
   $ u_x = arrow(e)_x dot arrow(u) $
-  *Didaktische Kernfrage des Dozenten (Folie 1.6):* Das Skalarprodukt $arrow(e)_x dot arrow(u)$ beantwortet präzise die Frage: *"Wieviel $arrow(e)_x$ ist im Vektor $arrow(u)$ enthalten?"*
+  *Geometrische Bedeutung:* Das Skalarprodukt $arrow(e)_x dot arrow(u)$ beantwortet präzise die Frage: *"Wie viel $arrow(e)_x$ ist im Vektor $arrow(u)$ enthalten?"*
 
 Im $N$-dimensionalen quantenmechanischen Hilbertraum gilt exakt dieselbe Struktur:
 - Gegeben sei eine diskrete Orthonormalbasis (ONB) ${#ket($alpha_i$)}$, für die gilt:
@@ -245,7 +245,7 @@ Der Ausdruck #ketbra($alpha_i$, $alpha_i$) stellt den Projektionsoperator auf de
 ]
 
 === Komplexe Zahlen und Phasen
-Jede komplexe Zahl $c = a + i b in CC$ lässt sich in der Gaußschen Zahlenebene in Polardarstellung schreiben (Folie 1.7):
+Jede komplexe Zahl $c = a + i b in CC$ lässt sich in der Gaußschen Zahlenebene in Polardarstellung schreiben:
 $ c = |c| e^(i phi) = |c| (cos phi + i sin phi) = a + i b $
 mit dem Betrag $|c| = sqrt(c c^*) = sqrt(a^2 + b^2)$ und der reellen Phase $phi = arctan(b / a)$.
 Für das Betragsquadrat gilt stets:
@@ -281,7 +281,7 @@ Zwei physikalische Bedingungen reduzieren diese Freiheiten auf genau zwei Parame
   $ arrow(r) = vec(x, y, z) = vec(sin theta cos phi, sin theta sin phi, cos theta) $
 ]
 
-*Besondere Punkte auf der Blochkugel (Folie 1.7):*
+*Ausgezeichnete Punkte auf der Blochkugel:*
 - *Nordpol ($theta = 0$):* $arrow(r) = vec(0, 0, 1) arrow.r #ket($psi$) = #ket($arrow.t$)$
 - *Südpol ($theta = pi$):* $arrow(r) = vec(0, 0, -1) arrow.r #ket($psi$) = e^(i phi) #ket($arrow.b$) tilde(=) #ket($arrow.b$)$
 - *Äquator ($theta = pi / 2$):* Symmetrische 50:50-Superpositionen mit $cos(pi / 4) = sin(pi / 4) = 1 / sqrt(2)$:
@@ -364,7 +364,7 @@ Jedes lineare optische Element wird durch eine $2 times 2$-Matrix repräsentiert
   $ #op($T$)_M = mat(0, 1; 1, 0) $
 
 #herleitung(title: "Schrittweise Zustandsentwicklung im Mach-Zehnder-Interferometer")[
-  Wir verfolgen den Zustand des Photons vom Eingang bis zu den Detektoren (entsprechend der Vorlesungsrechnung auf den Folien 1.8):
+  Verfolgen wir nun den quantenmechanischen Zustand des Photons schrittweise vom Eingang bis zu den beiden Detektoren:
   
   + *Schritt 1: Anfangszustand am Eingang:*
     Das Photon tritt von links im oberen Eingang ein:
