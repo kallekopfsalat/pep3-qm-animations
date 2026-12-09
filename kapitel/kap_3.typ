@@ -319,10 +319,13 @@ $ op(H) = frac(op(arrow(p))^2, 2m) + V(op(arrow(x))) $
 ]
 
 *Übergang zur Ortsdarstellung:*
-Mit der Projektion $Psi(arrow(x), t) = braket(arrow(x), psi(t))$ und der dreidimensionalen Impulsdarstellung:
+Um von dieser abstrakten Hilbertraum-Gleichung zur partiellen Differentialgleichung für die Wellenfunktion zu gelangen, projizieren wir die Gleichung von links mit dem Ortseigenzustand $bra(arrow(x))$. Dadurch geht der Zustandsvektor $ket(psi(t))$ in die ortsabhängige Wellenfunktion $Psi(arrow(x), t) = braket(arrow(x), psi(t))$ über, und der Potentialoperator $op(V) = V(op(arrow(x)))$ wird einfach zur Multiplikation mit der Funktion $V(arrow(x))$ (da $bra(arrow(x)) V(op(arrow(x))) ket(psi(t)) = V(arrow(x)) Psi(arrow(x), t)$).
+
+Wie wir in Abschnitt 3.2.1 gesehen haben, übersetzt sich der Impulsoperator deshalb in eine räumliche Ableitung, weil seine Wirkung exakt auf ebene De-Broglie-Wellen $braket(x, k) prop e^(i k x)$ abgestimmt ist: Einmaliges Ableiten nach $x$ holt den Faktor $i k$ aus dem Exponenten, und die anschließende Multiplikation mit $-i planck$ korrigiert wegen $(-i) dot i = 1$ den Vorfaktor genau auf den Impuls $planck k$ – eine Eigenschaft, die sich per Superposition auf beliebige Wellenfunktionen überträgt. In drei Raumdimensionen wirkt diese Regel für jede Koordinate getrennt und liefert den Nabla-Operator:
 $ op(arrow(p)) -> -i planck arrow(nabla) = -i planck vec(partial_x, partial_y, partial_z) $
+Wendet man ihn für den Term der kinetischen Energie $op(arrow(p))^2 \/ (2m)$ zweimal hintereinander an, sorgt $(-i)^2 = -1$ für das charakteristische Minuszeichen, während das Skalarprodukt $arrow(nabla) dot arrow(nabla) = partial_x^2 + partial_y^2 + partial_z^2 = Delta$ den Laplace-Operator ergibt:
 $ op(arrow(p))^2 -> (-i planck arrow(nabla))^2 = - planck^2 arrow(nabla)^2 = - planck^2 Delta quad ("Laplace-Operator") $
-erhalten wir die partielle Differentialgleichung:
+Damit erhalten wir die zeitabhängige Schrödingergleichung in Ortsdarstellung:
 $ i planck frac(partial, partial t) Psi(arrow(x), t) = [ - frac(planck^2, 2m) Delta + V(arrow(x)) ] Psi(arrow(x), t) $
 
 === Der Separationsansatz und die zeitunabhängige Schrödingergleichung

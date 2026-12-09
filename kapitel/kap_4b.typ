@@ -22,6 +22,16 @@ $ ket(psi(t)) = e^(-i frac(E_1, planck) t) sum_(n=1)^oo c_n e^(i frac(E_1 - E_n,
   Die Dynamik in Systemen mit diskretem, nichtlinearem Energiespektrum zeigt damit das universelle Phänomen der periodischen *Rephasierung*.
 ]
 
+#intuition[
+  *Die Uhrenzeiger-Analogie:* Was genau ist hier die „Phase“, die bei $T_"rev"$ wieder zusammenfindet? Jeder Energieeigenzustand $ket(n)$ im Wellenpaket trägt einen eigenen zeitabhängigen Phasenfaktor $e^(-i E_n t \/ planck)$, den man sich wie einen gleichmäßig rotierenden Uhrzeiger (oder einen Läufer auf einer Kreisbahn) mit Winkelgeschwindigkeit $omega_n = E_n \/ planck$ vorstellen kann. Im Kastenpotential mit $E_n = n^2 E_g$ laufen diese Zeiger mit den Geschwindigkeiten $1, 4, 9, 16, dots$ los. Zu Beginn ($t = 0$) zeigen sie so in die gleiche Richtung, dass sich die Teilwellen durch konstruktive Interferenz zu einem schmalen Paket bündeln. Anschließend laufen sie rasch auseinander (*Dephasierung*), und das Wellenpaket verschmiert über den gesamten Kasten. Weil aber jede Geschwindigkeitsdifferenz $(E_n - E_1) \/ planck$ ein ganzzahliges Vielfaches von $(E_2 - E_1) \/ planck$ bzw. $E_g \/ planck$ ist, haben nach genau $t = T_"rev"$ alle schnelleren Zeiger relativ zum ersten Zeiger volle Umdrehungen ($m_n dot 2 pi$) aufgeholt und stehen wieder exakt in derselben Konstellation zueinander.
+]
+
+#callout("Typische Fehlvorstellung: Kein dauerhaftes Einpendeln nach dem Revival", rgb("#b91c1c"))[
+  Das Zusammentreffen der Phasen bei $T_"rev"$ bedeutet *nicht*, dass sich das Wellenpaket ab diesem Zeitpunkt dauerhaft stabilisiert oder „einpendelt“. Da jeder Zeiger ungebremst mit seiner eigenen Frequenz $omega_n$ weiterrotiert, ist das Revival nur ein punktueller Moment in der Zeit: Unmittelbar nach $T_"rev"$ laufen die Phasen sofort wieder auseinander, bis sie bei $2 T_"rev"$, $3 T_"rev"$ usw. erneut zusammentreffen.
+
+  Der verbleibende Faktor $e^(i phi.alt_0)$ in $ket(psi(T_"rev")) = e^(i phi.alt_0) ket(psi(0))$ besagt lediglich, dass beim Revival alle Zeiger gemeinsam um denselben Gesamtwinkel $phi.alt_0 = -E_1 T_"rev" \/ planck$ gedreht sind. Eine solche *globale Phase* kürzt sich im Betragsquadrat $abs(Psi(x, T_"rev"))^2$ heraus und hat keinerlei messbare physikalische Auswirkung – sichtbar sind ausschließlich die *relativen Phasen* zwischen den Zuständen.
+]
+
 === Herleitung der Revival-Zeit im Kastenpotential
 Für das Kastenpotential mit unendlich hohen Wänden lauten die Energieniveaus:
 $ E_n = n^2 E_g quad "mit" quad E_g = frac(planck^2 pi^2, 2 m d^2) $
@@ -100,6 +110,12 @@ Wir betrachten ein stückweise konstantes Potential mit einem Sprung der Höhe $
 $ V(x) = cases(0 & quad "für" x < 0 quad ("Gebiet I"), V_0 & quad "für" x >= 0 quad ("Gebiet II")) $
 Ein kontinuierlicher Strahl von Teilchen der Masse $m$ und Gesamtenergie $E$ läuft von links ($x = -oo$) auf die Stufe zu.
 
+#callout("Modellierung: Teilchenstrahl, ebene Welle und die Rolle der Amplitude A", rgb("#6b46c1"))[
+  Physikalisch untersuchen wir ein Streuexperiment mit einem *stationären Teilchenstrahl* – also einem kontinuierlichen Fluss vieler gleichartiger Teilchen der Energie $E$ pro Sekunde. Mathematisch idealisieren wir diesen Dauerbetrieb durch eine *ebene Welle* $Psi(x, t) = A e^(i(k x - omega t))$ mit scharfer Energie, um nicht jedes einzelne zerfließende Wellenpaket zeitabhängig verfolgen zu müssen.
+
+  Da eine ebene Welle über den gesamten Raum ausgedehnt und daher nicht auf $1$ normierbar ist, steht $abs(Psi)^2 = abs(A)^2$ nicht für die Wahrscheinlichkeit eines einzelnen Teilchens, sondern für die mittlere *Teilchendichte* (Teilchen pro Längeneinheit) im Strahl, sodass $j_"ein" = v abs(A)^2$ direkt den einfallenden Teilchenstrom angibt. Die einlaufende Amplitude $A$ erfüllt damit eine Doppelrolle: Physikalisch legt $abs(A)$ die Intensität der Strahlquelle fest; mathematisch bleiben bei drei Koeffizienten ($A, B, C$) und zwei Stetigkeitsbedingungen bei $x = 0$ wegen der Linearität der Schrödingergleichung nur die Verhältnisse $B \/ A$ und $C \/ A$ eindeutig bestimmt. Bei der Berechnung von Reflexions- und Transmissionsvermögen kürzt sich $A$ am Ende vollständig heraus.
+]
+
 *Verallgemeinerung auf stetige Potentiale:*
 Auch ein beliebig geformtes stetiges Potentialprofil $V(x)$ lässt sich durch eine *Näherung durch Stufen* als Grenzwert unendlich vieler infinitesimaler Rechteckstufen auffassen – das Grundprinzip hinter der WKB-Näherung und Transfermatrix-Methode.
 
@@ -113,13 +129,27 @@ muss die Wellenfunktion an jedem endlichen Potentialsprung $x = 0$ physikalisch 
   + *Stetigkeit der ersten Ableitung:*
     $ lr(frac(d phi.alt_I, d x) |)_(x=0) = lr(frac(d phi.alt_(I I), d x) |)_(x=0) $
 ]
-Wäre die Ableitung unstetig, würde die zweite Ableitung $d^2 phi.alt / d x^2$ eine Diracsche Delta-Distribution enthalten, was für endliche Potentiale $V_0 < oo$ unphysikalisch ist.
+Wäre die Ableitung unstetig, würde die zweite Ableitung $(d^2 phi.alt) / (d x^2)$ eine Diracsche Delta-Distribution enthalten, was für endliche Potentiale $V_0 < oo$ unphysikalisch ist.
 
 #definition(title: "Wahrscheinlichkeitsstromdichte j")[
   Um Reflexion und Transmission quantitativ zu erfassen, definieren wir die quantenmechanische Stromdichte:
   $ j(x, t) = frac(planck, 2 m i) [ Psi^* frac(partial Psi, partial x) - Psi frac(partial Psi^*, partial x) ] = frac(planck, m) Im{ Psi^* frac(partial Psi, partial x) } $
   Für eine ebene Welle $Psi(x, t) = A e^(i (k x - omega t))$ mit Geschwindigkeit $v = planck k / m$ gilt einfach:
   $ j = frac(planck k, m) |A|^2 = v |A|^2 $
+]
+
+*Mathematischer Hinweis zur Notation:*
+Das Symbol $Im{dots}$ ist kein geschwungenes „J“, sondern ein großes Fraktur-„I“ und bezeichnet den *Imaginärteil* einer komplexen Zahl (ohne die imaginäre Einheit $i$). Die Vereinfachung auf der rechten Seite beruht auf der elementaren Identität $z - z^* = 2 i dot Im{z}$ mit $z = Psi^* (partial Psi \/ partial x)$, wodurch sich das $2 i$ im Zähler und Nenner genau wegkürzt. Dass $Psi (partial Psi^* \/ partial x)$ tatsächlich gleich $z^*$ ist, folgt aus den Rechenregeln $(a dot b)^* = a^* dot b^*$, $(Psi^*)^* = Psi$ sowie der Vertauschbarkeit von komplexer Konjugation und Ableitung nach der reellen Koordinate $x$: $(partial Psi \/ partial x)^* = partial Psi^* \/ partial x$ (sofort ersichtlich nach Zerlegung $Psi = u + i v$). Für jede rein reelle Wellenfunktion (z. B. eine stehende Welle im Kasten) folgt aus dieser Darstellung unmittelbar $j = 0$.
+
+#herleitung(title: "Kontinuitätsgleichung und Herkunft des Minuszeichens in j")[
+  Anschaulich beschreibt $rho(x, t) = abs(Psi(x, t))^2$ die Dichte einer „Wahrscheinlichkeitsflüssigkeit“ und $j(x, t)$ deren Strömungsrate durch den Punkt $x$ – völlig analog zur elektrischen Ladungs- und Stromdichte. Weil für ein reelles Potential $V(x)$ die Gesamtwahrscheinlichkeit erhalten bleibt, gilt die lokale *Kontinuitätsgleichung*:
+  $ frac(partial rho, partial t) + frac(partial j, partial x) = 0 $
+  Die Dichte in einem kleinen Intervall ändert sich genau dann, wenn durch die Ränder ein unterschiedlicher Strom ein- und ausfließt.
+
+  Um die Formel für $j$ herzuleiten, differenzieren wir $rho = Psi^* Psi$ nach der Zeit und setzen die zeitabhängige Schrödingergleichung $partial_t Psi = i planck \/ (2m) partial_x^2 Psi - (i \/ planck) V Psi$ sowie deren komplex Konjugierte $partial_t Psi^* = -i planck \/ (2m) partial_x^2 Psi^* + (i \/ planck) V Psi^*$ ein. Die Potentialterme mit $V(x)$ heben sich exakt weg, und es bleibt:
+  $ frac(partial rho, partial t) &= Psi^* frac(partial Psi, partial t) + frac(partial Psi^*, partial t) Psi = frac(i planck, 2 m) ( Psi^* frac(partial^2 Psi, partial x^2) - Psi frac(partial^2 Psi^*, partial x^2) ) \
+    &= - frac(partial, partial x) ( frac(planck, 2 m i) [ Psi^* frac(partial Psi, partial x) - Psi frac(partial Psi^*, partial x) ] ) $
+  Beim Rückwärts-Anwenden der Produktregel fallen die beiden gemischten ersten Ableitungen $(partial Psi^* \/ partial x)(partial Psi \/ partial x)$ wegen des Minuszeichens gegeneinander heraus! Genau dieses Minuszeichen ist auch physikalisch unverzichtbar: Ein Pluszeichen zwischen den Termen würde lediglich $partial abs(Psi)^2 \/ partial x$ – also die räumliche Steilheit einer ruhenden Welle – messen, statt nur bewegte komplexe Phasen als Teilchenfluss zu zählen.
 ]
 
 === Fall 1: Streuung für $E < V_0$ (Evaneszentes Eindringen und Totalreflexion)
@@ -152,12 +182,18 @@ $ Psi_(I I) (x, t) = e^(-i frac(E, planck) t) frac(2 i k, i k - alpha) A e^(-alp
 Die Wahrscheinlichkeitsdichte im klassisch verbotenen Bereich II ($x >= 0$) lautet:
 $ |Psi_(I I) (x)|^2 = |C|^2 e^(-2 alpha x) = frac(4 k^2, k^2 + alpha^2) |A|^2 e^(-2 alpha x) $
 mit der *Eindringtiefe* $delta = 1 / (2 alpha)$:
-Nach der charakteristischen Strecke $x = delta = planck / (2 sqrt(2 m (V_0 - E)))$ ist die Wahrscheinlichkeitsdichte auf $1/e$ abgefallen.
+Nach der charakteristischen Strecke $x = delta = planck / (2 sqrt(2 m (V_0 - E)))$ ist die Wahrscheinlichkeitsdichte auf $1/e$ abgefallen. „Klassisch verboten“ bedeutet hierbei lediglich, dass ein klassisches Teilchen im Bereich II eine unmögliche negative kinetische Energie besäße. Quantenmechanisch lässt sich das Teilchen bei einer gezielten Ortsmessung tatsächlich mit endlicher Wahrscheinlichkeit innerhalb der Eindringtiefe hinter der Stufe nachweisen. Die Energieerhaltung wird dadurch nicht verletzt: Um das Teilchen auf eine Strecke $Delta x lt.tilde delta$ zu lokalisieren, überträgt der Messprozess gemäß der Heisenbergschen Unschärferelation unvermeidbar eine Impulsunschärfe $Delta p gt.tilde planck \/ (2 delta) = sqrt(2 m (V_0 - E))$ – und damit mindestens die zur Überwindung der Stufe fehlende Energie $V_0 - E$ – auf das Teilchen.
 
 *Reflexions- und Transmissionskoeffizient:*
-Da $|B|^2 = |A|^2 dot |(i k + alpha) / (i k - alpha)|^2 = |A|^2 dot (k^2 + alpha^2) / (k^2 + alpha^2) = |A|^2$, berechnet sich der Reflexionskoeffizient zu:
-$ R = frac(|j_"refl"|, |j_"ein"|) = frac(|B|^2, |A|^2) = 1, wide T = 1 - R = 0 $
+Da einlaufende und reflektierte Welle im selben Gebiet I ($V = 0$) mit derselben Geschwindigkeit $v = planck k \/ m$ laufen (nur in entgegengesetzter Richtung), kürzt sich $v$ im Stromverhältnis heraus, sodass der Reflexionskoeffizient direkt dem Amplitudenquadrat-Verhältnis entspricht. Mit $|B|^2 = |A|^2 dot |(i k + alpha) / (i k - alpha)|^2 = |A|^2 dot (k^2 + alpha^2) / (k^2 + alpha^2) = |A|^2$ folgt:
+$ R = frac(|j_"refl"|, |j_"ein"|) = frac(v |B|^2, v |A|^2) = frac(|B|^2, |A|^2) = 1, wide T = 1 - R = 0 $
 Es findet *vollständige Reflexion* statt ($R = 1$). Dennoch dringt das Teilchen vor seiner Umkehr als evaneszente Welle messbar tief in die verbotene Barriere ein!
+
+#callout("Typische Fehlvorstellung: Keine Energiedissipation trotz exponentiellem Abklingen", rgb("#b91c1c"))[
+  Aus dem Alltag verbinden wir exponentielles Abklingen meist mit Reibung, Absorption oder zeitlicher Dämpfung. Bei der Potentialstufe für $E < V_0$ gibt es jedoch *keinerlei Energieverlust*: Das reelle Potential $V_0$ ist rein konservativ und wandelt nichts in Wärme um.
+
+  Anschaulich verhält sich die Quantenbarriere nicht wie eine steife Wand, sondern wie eine weiche elastische Matratze: Ein dagegen geworfener Ball drückt sich ein kurzes Stück in die Matratze hinein, kommt für einen Moment zum Stillstand und prallt verlustfrei wieder ab. Im betrachteten stationären Dauerbetrieb bleibt der abklingende Ausläufer bei $x >= 0$ zeitlich konstant, und wegen der reellen Wellenfunktion im Gebiet II verschwindet dort der Nettostrom ($j_(I I) = 0$). Da hinter der Stufe keine Teilchen verloren gehen oder abfließen können, muss pro Sekunde exakt derselbe Strom nach links zurückfließen, wie von links einläuft – genau deshalb gilt exakt $R = 1$.
+]
 
 #diagram(caption: [Streuung an einer Potentialstufe für $E < V_0$: Stehende Interferenzwelle links und exponentiell abklingende evaneszente Welle rechts.], {
   import draw: *
@@ -216,7 +252,8 @@ $ phi.alt_I (x) = A e^(i k x) + B e^(-i k x), wide phi.alt_(I I) (x) = C e^(i k'
   
   Daraus folgen Reflexions- und Transmissionsvermögen (Demtröder Gl. 4.24):
   $ R = frac(|j_"refl"|, |j_"ein"|) = frac(|B|^2, |A|^2) = (frac(k - k', k + k'))^2 $
-  $ T = frac(j_"trans", j_"ein") = frac(k', k) frac(|C|^2, |A|^2) = frac(k', k) (frac(2 k, k + k'))^2 = frac(4 k k', (k + k')^2) $
+  $ T = frac(j_"trans", j_"ein") = frac(v', v) frac(|C|^2, |A|^2) = frac(k', k) frac(|C|^2, |A|^2) = frac(k', k) (frac(2 k, k + k'))^2 = frac(4 k k', (k + k')^2) $
+  Während sich die Geschwindigkeit $v = planck k \/ m$ in $R$ herauskürzt, wechselt das transmittierte Teilchen in ein Gebiet mit geringerer kinetischer Energie und kleinerer Geschwindigkeit $v' = planck k' \/ m != v$. Im Transmissionsstromverhältnis $j_"trans" \/ j_"ein"$ bleibt daher zwingend das Geschwindigkeitsverhältnis $v' \/ v = k' \/ k$ stehen, um die Teilchenerhaltung $R + T = 1$ zu wahren.
   
   *Erhaltung der Teilchenzahl:*
   $ R + T = frac((k - k')^2 + 4 k k', (k + k')^2) = frac(k^2 - 2 k k' + k'^2 + 4 k k', (k + k')^2) = frac((k + k')^2, (k + k')^2) = 1 $
@@ -224,6 +261,14 @@ $ phi.alt_I (x) = A e^(i k x) + B e^(-i k x), wide phi.alt_(I I) (x) = C e^(i k'
 
 *Physikalische Bedeutung der Quantenreflexion:*
 Obwohl das Teilchen klassisch die Stufe zu $100\%$ überwinden müsste ($R_"klass" = 0$), wird an der sprunghaften Änderung des Potentials stets ein endlicher Bruchteil der Materiewelle reflektiert. Dies ist das exakte quantenmechanische Analogon zur partiellen Reflexion von Licht beim Übergang zwischen zwei Medien mit unterschiedlichem Brechungsindex $n_1 = k / k_0$ und $n_2 = k' / k_0$.
+
+#callout("Begriffsklärung & Optik-Analogie: Evaneszente Wellen und Totalreflexion", rgb("#2b6cb0"))[
+  Das Wort *„evaneszent“* stammt vom lateinischen *evanescere* („dahinschwinden“, „verblassen“) und beschreibt eine nicht fortschreitende, sondern räumlich exponentiell abklingende Welle ($prop e^(-alpha x)$).
+
+  Da sowohl stationäre Materiewellen als auch monochromatische Lichtwellen derselben Helmholtz-Wellengleichung mit identischen Stetigkeitsbedingungen an Grenzflächen gehorchen, trennt die Optik-Analogie präzise beide Fälle der Potentialstufe:
+  - *Fall $E > V_0$ (Quantenreflexion):* Entspricht dem gewohnten Lichteinfall an einer Glas-Luft-Grenze (oder senkrechtem Einfall), bei dem ein Teil der Welle oszillierend ins zweite Medium transmittiert und der Rest reflektiert wird.
+  - *Fall $E < V_0$ (evaneszentes Eindringen):* Entspricht exakt der *Totalreflexion* bei flachem Lichteinfall vom optisch dichteren (Glas) ins optisch dünnere Medium (Luft). Dort wird die zum Rand senkrechte Wellenvektorkomponente im dünneren Medium rein imaginär ($k_perp -> i alpha$), sodass das elektromagnetische Feld als evaneszente Welle etwa eine Wellenlänge tief in die Luft eindringt, obwohl im Zeitmittel $100\%$ der Leistung reflektiert werden ($R = 1, T = 0$). Bringt man ein zweites Glasprisma in diese abklingende Zone, koppelt ein Teil des Lichts wieder als laufende Welle aus (*frustrierte Totalreflexion*) – das direkte optische Gegenstück zum quantenmechanischen Tunneleffekt.
+]
 
 #uebung(title: "Bezug zu Blatt 08 (Aufgabe 8.1): Streuung an einer absteigenden Potentialstufe")[
   Ein stationärer Teilchenstrom $j_0 = N_0 \/ tau$ aus Teilchen der Energie $E$ und Masse $m$ trifft von links ($x < 0$) auf eine *absteigende* Potentialstufe der Höhe $V_0 < E$ bei $x = 0$.
@@ -309,7 +354,7 @@ Für eine Einfallsenergie unterhalb der Barriere ($E < V_0$) lauten die Lösungs
   content((2.85, 2.15), text(size: 8pt)[Transmittiert $A' e^(i k x)$], anchor: "south", padding: 2pt)
 })
 
-#herleitung(title: "Vier Randbedingungen und Transmissionswahrscheinlichkeit")[
+#herleitung(title: "Vier Randbedingungen und exakte Transmissionswahrscheinlichkeit")[
   An den beiden Grenzflächen $x = 0$ und $x = a$ fordern wir die Stetigkeit von $phi.alt(x)$ und $phi.alt'(x)$:
   + Bei $x = 0$:
     $ A + B = C + D $
@@ -317,16 +362,42 @@ Für eine Einfallsenergie unterhalb der Barriere ($E < V_0$) lauten die Lösungs
   + Bei $x = a$:
     $ C e^(-kappa a) + D e^(kappa a) = A' e^(i k a) $
     $ - kappa C e^(-kappa a) + kappa D e^(kappa a) = i k A' e^(i k a) $
-  
-  Durch Elimination der Koeffizienten $B, C, D$ erhält man die exakte Transmissionswahrscheinlichkeit (Demtröder Gl. 4.27b):
-  $ T(E) = frac(|j_"trans"|, |j_"ein"|) = frac(|A'|^2, |A|^2) = [ 1 + frac(V_0^2, 4 E (V_0 - E)) sinh^2(kappa a) ]^(-1) $
+
+  Die folgende Lösungsformel mit $sinh^2(kappa a)$ ist *vollkommen exakt* – es wird hier noch keinerlei Näherung gemacht, und der Sinus Hyperbolicus dient lediglich als kompakte Schreibweise für die Kombination aus $e^(kappa a)$ und $e^(-kappa a)$. Die Elimination der Koeffizienten $B, C, D$ gelingt in vier klaren Schritten:
+
+  + *$B$ bei $x = 0$ eliminieren:* Division der Ableitungsbedingung durch $i k$ liefert $A - B = -i (kappa \/ k) (D - C) = i (kappa \/ k) (C - D)$. Addition zur Funktionsbedingung $A + B = C + D$ beseitigt $B$:
+    $ A = frac(1, 2) (1 + i frac(kappa, k)) C + frac(1, 2) (1 - i frac(kappa, k)) D $
+  + *$C$ und $D$ bei $x = a$ durch $A'$ ausdrücken:* Teilen wir die zweite Bedingung bei $x = a$ durch $kappa$ und addieren bzw. subtrahieren die erste Gleichung, isolieren wir beide Exponenten:
+    $ C = frac(1, 2) (1 - i frac(k, kappa)) A' e^(i k a) e^(kappa a), wide D = frac(1, 2) (1 + i frac(k, kappa)) A' e^(i k a) e^(-kappa a) $
+  + *Einsetzen und Übergang zu Hyperbelfunktionen:* Setzen wir $C$ und $D$ in den Ausdruck für $A$ ein, entstehen nach Ausmultiplizieren genau die symmetrische und die antisymmetrische Kombination $cosh(kappa a) = (e^(kappa a) + e^(-kappa a)) \/ 2$ und $sinh(kappa a) = (e^(kappa a) - e^(-kappa a)) \/ 2$:
+    $ A = A' e^(i k a) [ cosh(kappa a) + frac(i, 2) (frac(kappa, k) - frac(k, kappa)) sinh(kappa a) ] $
+  + *Betragsquadrat und Kehrwert:* Mit $|e^(i k a)|^2 = 1$ und der Identität $cosh^2(kappa a) = 1 + sinh^2(kappa a)$ folgt für das Amplitudenverhältnis:
+    $ frac(|A|^2, |A'|^2) &= cosh^2(kappa a) + frac(1, 4) (frac(kappa, k) - frac(k, kappa))^2 sinh^2(kappa a) \
+      &= 1 + frac(1, 4) (frac(kappa, k) + frac(k, kappa))^2 sinh^2(kappa a) $
+    Einsetzen von $k^2 = 2 m E \/ planck^2$ und $kappa^2 = 2 m (V_0 - E) \/ planck^2$ kürzt $m$ und $planck$ vollständig heraus (da $(kappa\/k + k\/kappa)^2 = (kappa^2 + k^2)^2 \/ (k^2 kappa^2) = V_0^2 \/ (E (V_0 - E))$) und liefert durch Kehrwertbildung direkt die exakte Transmissionswahrscheinlichkeit (Demtröder Gl. 4.27b):
+    $ T(E) = frac(|j_"trans"|, |j_"ein"|) = frac(|A'|^2, |A|^2) = [ 1 + frac(V_0^2, 4 E (V_0 - E)) sinh^2(kappa a) ]^(-1) $
+]
+
+#callout("Physikalische Intuition: Wellenform von Real- und Imaginärteil an der Barriere", rgb("#2b6cb0"))[
+  Betrachtet man in der interaktiven Tunnel-Simulation den Zeitverlauf von $Re{Psi(x, t)}$ und $Im{Psi(x, t)}$ für $Psi(x, t) = phi.alt(x) e^(-i omega t)$, zeigen die drei Bereiche sehr charakteristische Wellenformen:
+  - *Vor der Barriere ($x < 0$):* Durch die Überlagerung der rechtslaufenden Welle ($A e^(i k x)$) mit der an der Barriere reflektierten linkslaufenden Welle ($B e^(-i k x)$) entsteht bei geringer Transmission ($|B| approx |A|$) eine nahezu reine *stehende Welle*. Der Zeitfaktor $e^(-i omega t)$ lässt Real- und Imaginärteil um eine Viertelperiode zeitversetzt auf der Stelle schwingen. (Bei größerer Transmission überlagert sich ein kleiner rechtslaufender Anteil, sodass die Knoten leicht hin- und herwackeln.)
+  - *In der Barriere ($0 <= x <= a$):* Räumlich gibt es hier tatsächlich *keine periodische Schwingung*, sondern ausschließlich Exponentialfunktionen. Dass $Re{Psi_(I I)}$ und $Im{Psi_(I I)}$ dennoch stark gekrümmt wirken, sich zeitlich verformen und die $x$-Achse sogar einmal schneiden können, hat drei Ursachen: *(1)* Wegen der endlichen Barrierenbreite $a$ existieren sowohl der abfallende Zweig $C e^(-kappa x)$ als auch der an der Rückkante $x = a$ reflektierte Zweig $D e^(kappa x)$. *(2)* Die Koeffizienten $C$ und $D$ sind komplex mit entgegengesetzten Imaginärteilen ($1 minus.plus i k \/ kappa$), sodass sich beide Exponentialfunktionen im Real- und Imaginärteil mit unterschiedlichen Vorzeichen kombinieren (ähnlich einem $sinh$, der genau eine Nullstelle besitzen kann); lediglich der Gesamtbetrag $|Psi_(I I) (x)|$ fällt monoton und glatt ab. *(3)* Durch die ortsabhängige komplexe Phase mischt der Zeitfaktor $e^(-i omega t)$ Real- und Imaginärteil fortwährend ineinander – die Kurven „atmen“ und kippen auf und ab, ohne dass ein Wellenberg durch die Barriere hindurchwandert.
+  - *Hinter der Barriere ($x > a$):* Da kein weiteres Hindernis zur Reflexion folgt, bleibt nur die rein nach rechts laufende ebene Welle $A' e^(i (k x - omega t))$ übrig – ohne gegenläufige Partnerwelle gibt es keine Knoten mehr, sondern gleichmäßig nach rechts propagierende Wellenberge.
+]
+
+#callout("Typische Fehlvorstellung: Phasenversatz der transmittierten Welle", rgb("#b91c1c"))[
+  Für die transmittierte Welle $Psi_(I I I) (x, t) = |A'| e^(i (k x - omega t + delta_t))$ sind zwei völlig verschiedene Phasenverschiebungen sauber auseinanderzuhalten:
+  + *Versatz zwischen Real- und Imaginärteil ($pi\/2$ bzw. $lambda\/4$):* Wegen $Re{Psi_(I I I)} = |A'| cos(k x - omega t + delta_t)$ und $Im{Psi_(I I I)} = |A'| sin(k x - omega t + delta_t)$ läuft der Imaginärteil dem Realteil bei *jeder* laufenden ebenen Welle stets exakt um *$pi \/ 2$* – also genau eine *Viertelwellenlänge $lambda \/ 4$* – hinterher (nicht um $pi \/ 4$).
+  + *Transmissions-Phasensprung $delta_t$:* Davon zu unterscheiden ist die Phasenverschiebung $delta_t$ der *gesamten* transmittierten Welle gegenüber einer völlig freien Welle ohne Barriere. Dieser Winkel $delta_t$ folgt aus den vier Stetigkeitsbedingungen, hängt von $E \/ V_0$ und $kappa a$ ab und kann je nach Parameterwahl zufällig z. B. $pi \/ 4$ annehmen.
 ]
 
 === Näherung für dicke Barrieren
-Für makroskopische oder breite Barrieren ($kappa a >> 1$) wächst der Sinus Hyperbolicus exponentiell an:
-$ sinh(kappa a) = frac(e^(kappa a) - e^(-kappa a), 2) approx frac(1, 2) e^(kappa a) $
-Damit vereinfacht sich der Ausdruck drastisch (Demtröder Gl. 4.27c):
-$ T approx [ frac(V_0^2, 4 E (V_0 - E)) dot frac(e^(2 kappa a), 4) ]^(-1) = 16 frac(E, V_0) (1 - frac(E, V_0)) e^(-2 kappa a) $
+Für makroskopische oder breite Barrieren ($kappa a >> 1$) lässt sich die exakte Formel in zwei klaren Schritten stark vereinfachen:
++ *Abklingenden Ast im $sinh$ streichen:* In $sinh(kappa a) = (e^(kappa a) - e^(-kappa a)) \/ 2$ dominiert der anwachsende Term enorm – schon bei $kappa a = 3$ beträgt $e^3 approx 20.1$ gegenüber $e^(-3) approx 0.05$. Damit folgt:
+  $ sinh(kappa a) approx frac(1, 2) e^(kappa a) quad arrow.r quad sinh^2(kappa a) approx frac(1, 4) e^(2 kappa a) $
++ *Die „$1 +$“ im Nenner streichen:* Weil $e^(2 kappa a)$ für $kappa a >> 1$ extrem groß wird, überragt der zweite Summand in $[1 + V_0^2 \/ (4 E (V_0 - E)) dot frac(1, 4) e^(2 kappa a)]^(-1)$ die additive Konstante $1$ bei Weitem (analog zu $1 + 10 thin 000 approx 10 thin 000$). Erst nach Weglassen dieser $1$ lässt sich der Kehrwert unmittelbar umdrehen (Demtröder Gl. 4.27c):
+  $ T approx [ frac(V_0^2, 4 E (V_0 - E)) dot frac(e^(2 kappa a), 4) ]^(-1) = 16 frac(E, V_0) (1 - frac(E, V_0)) e^(-2 kappa a) $
+Daran ist das exponentielle Abklinggesetz $T prop e^(-2 kappa a)$ unmittelbar ablesbar.
 
 #definition(title: "Exponentielles Abklinggesetz des Tunneleffekts")[
   Die Tunnelwahrscheinlichkeit wird dominant durch den exponentiellen Dämpfungsterm bestimmt:
@@ -403,13 +474,13 @@ Bei diesen Resonanzenergien interferieren die an der Vorderkante ($x = 0$) und H
     Dadurch lässt sich der Abstand über einen Regelkreis auf wenige Pikometer stabilisieren – einzelne Atome werden als Höcker auf der Probenoberfläche direkt sichtbar!
 ]
 
-*Weitere fundamentale Manifestationen in Natur und Technik:*
+#block(sticky: true, above: 0.8em, below: 0.4em)[*Weitere fundamentale Manifestationen in Natur und Technik:*]
 + *Der Alpha-Zerfall radioaktiver Atomkerne (Gamow-Theorie 1928):*
   Ein $alpha$-Teilchen ($""^4"He"$-Kern) wird im Kerninneren durch die anziehende, kurzreichweitige starke Kernkraft in einem Potentialtopf gehalten. Außerhalb des Kernradius dominiert die abstoßende Coulomb-Kraft $V_"Coul" (r) = frac(2 Z e^2, 4 pi epsilon_0 r)$, die einen mächtigen Potentialwall (Coulomb-Barriere) von $approx 25$ bis $35 thin "MeV"$ aufbaut. 
-  Obwohl die typische Zerfallsenergie des $alpha$-Teilchens nur $E approx 4$ bis $9 thin "MeV"$ beträgt, tunnelt es mit endlicher Wahrscheinlichkeit durch die Coulomb-Barriere ins Freie. Da die Barrierebreite extrem sensitiv von der Zerfallsenergie $E$ abhängt, führt eine Verdopplung von $E$ zu einer Verkürzung der nuklearen Halbwertszeit um über *20 Größenordnungen* (von $10^(10) thin "Jahren"$ bei $""^(238)"U"$ bis zu $300 thin "ns"$ bei $""^(212)"Po"$, *Geiger-Nuttall-Regel*).
-+ *Kernfusion in Sternen (Das Leuchten der Sonne):*
+  Obwohl die typische Zerfallsenergie des $alpha$-Teilchens nur $E approx 4$ bis $9 thin "MeV"$ beträgt, tunnelt es mit endlicher Wahrscheinlichkeit durch die Coulomb-Barriere ins Freie. Weil der abstoßende Potentialwall nach außen wie $1 \/ r$ abfällt, trifft ein energiereicheres $alpha$-Teilchen weiter oben auf diesen Wall – die zu durchtunnelnde Barriere ist dort gleichzeitig *niedriger* (kleineres $kappa$) und *schmaler* (kleineres $a$). Da beide Größen im Exponenten von $e^(-2 kappa a)$ stehen, bewirkt schon eine Verdopplung von $E$ eine Verkürzung der nuklearen Halbwertszeit um über *20 Größenordnungen* (von $10^(10) thin "Jahren"$ bei $""^(238)"U"$ bis zu $300 thin "ns"$ bei $""^(212)"Po"$, *Geiger-Nuttall-Regel*).
++ *Kernfusion in Sternen („kosmischer Thermostat“ der Sonne):*
   Im Zentrum der Sonne beträgt die Gastemperatur rund $T approx 1.5 dot 10^7 thin "K"$. Die mittlere thermische kinetische Energie zweier Protonen liegt bei lediglich:
   $ E_"kin" approx k_B T approx 1.3 thin "keV" $
-  Um die elektrostatische Coulomb-Abstoßung zweier Protonen klassisch zu überwinden und den Kernwirkungsradius zu erreichen, wäre jedoch eine Stoßenergie von über $1000 thin "keV" = 1 thin "MeV"$ erforderlich! Klassisch dürfte im Inneren der Sonne überhaupt keine Kernfusion stattfinden – die Sonne wäre dunkel und kalt. Erst der quantenmechanische Tunneleffekt ermöglicht es den Protonen, die Coulomb-Barriere mit einer winzigen, aber kontinuierlichen Wahrscheinlichkeit ($approx 10^(-8)$ pro Stoß) zu durchtunneln, was den Wasserstoff-Brennzyklus stabil über Milliarden Jahre antreibt.
-+ *Inversionsschwingung im Ammoniak-Molekül ($"NH"_3$):*
-  Das Stickstoffatom besitzt in der Pyramidenstruktur des $"NH"_3$-Moleküls zwei energetisch vollkommen symmetrische Gleichgewichtslagen oberhalb und unterhalb der Ebene der drei Wasserstoffatome, getrennt durch eine Potentialbarriere von $approx 0.25 thin "eV"$. Das N-Atom tunnelt mit einer Frequenz von $nu approx 24 thin "GHz"$ kontinuierlich zwischen beiden Minima hin und her. Dies führt zu einer quantenmechanischen Tunnelaufspaltung der Niveaus und bildete die physikalische Grundlage für den Bau des ersten *Masers* (Gordon, Zeiger & Townes 1954).
+  Um die elektrostatische Coulomb-Abstoßung zweier Protonen klassisch zu überwinden und den Kernwirkungsradius zu erreichen, wäre jedoch eine fast tausendmal größere Stoßenergie von über $1000 thin "keV" = 1 thin "MeV"$ erforderlich! Klassisch dürfte im Inneren der Sonne überhaupt keine Kernfusion stattfinden – die Sonne wäre dunkel und kalt. Entscheidend ist aber nicht nur, dass der Tunneleffekt die Fusion überhaupt erst ermöglicht, sondern gerade die *Winzigkeit* der Tunnelwahrscheinlichkeit ($approx 10^(-8)$ pro Stoß): Sie wirkt wie ein *kosmischer Thermostat*, der verhindert, dass der gesamte Wasserstoff explosionsartig verbrennt, und so ein kontrolliertes, über Milliarden Jahre stabiles Leuchten der Sonne garantiert.
++ *Inversionsschwingung im Ammoniak-Molekül ($"NH"_3$) und der erste Maser:*
+  Das Stickstoffatom besitzt in der Pyramidenstruktur des $"NH"_3$-Moleküls zwei energetisch vollkommen symmetrische Gleichgewichtslagen oberhalb und unterhalb der Ebene der drei Wasserstoffatome, getrennt durch eine Potentialbarriere von $approx 0.25 thin "eV"$. Das Tunneln durch dieses Doppelmuldenpotential koppelt beide Lagen quantenmechanisch und spaltet das Energieniveau in zwei extrem eng benachbarte Zustände auf: einen etwas tieferen symmetrischen Zustand („oben“ $+$ „unten“) und einen etwas höheren antisymmetrischen Zustand („oben“ $-$ „unten“). Der winzige Energieabstand dieser *Tunnelaufspaltung* entspricht nach $Delta E = h nu$ exakt der Inversionsfrequenz $nu approx 24 thin "GHz"$. Beim Bau des ersten *Masers* (Gordon, Zeiger & Townes 1954) wurden gezielt die angeregten $"NH"_3$-Moleküle in einem inhomogenen elektrischen Feld aussortiert und in einem Mikrowellenresonator zur gleichphasigen (stimulierten) Emission dieser $24 thin "GHz"$-Strahlung angeregt – das direkte Vorläuferprinzip des Lasers und früher Atomuhren.
