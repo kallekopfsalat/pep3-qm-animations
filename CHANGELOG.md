@@ -3,7 +3,7 @@
 <!-- Neueste Änderungen immer als knappen 1-Zeiler unter "## Aktuelle Änderungen" pflegen. Beim Push auf main wird dieser Text automatisch neben dem Stand-Datum auf der Website eingeblendet. -->
 
 ## Aktuelle Änderungen
-- Blatt 09 (Aufgaben 9.1–9.3: Gitterspektrometer, exotische Atome, Radialfunktionen) in Kap. 5 ergänzt
+- Kap. 5 um Optische Übergänge & Zeeman-Effekt (5.6–5.7), neue Kap.-5-Struktur und Blatt 09 (Aufgaben 9.1–9.3) erweitert
 
 ## Verlauf
 - **07.12.2026:** Mobile-Darstellung, Subscripts, MZI-Detektor D₂, Polarisations-Presets und Touch-Drehung bei den Simulationen verbessert

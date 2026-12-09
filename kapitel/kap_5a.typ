@@ -32,19 +32,13 @@ Die experimentelle Beobachtung diskreter Spektrallinien beweist unmittelbar, das
 $ h nu = planck omega = E_(n_2) - E_(n_1) $
 emittiert. Um nicht nur die Übergangsenergien, sondern auch die Polarisation der emittierten Strahlung (z. B. im Magnetfeld beim *Zeeman-Effekt*, überprüft am Cadmium-Experiment) zu erklären, muss zusätzlich der *quantenmechanische Drehimpuls* eingeführt und die vollständige räumliche Wellenfunktion bestimmt werden.
 
-#simulation("10_dipol_uebergang.html", "Optische Übergänge & Dipol-Superpositionsdynamik")[
-  Beobachte in Echtzeit, warum ein reiner Eigenzustand ($ket(2p_0)$) ruht, während Superpositionen wie $ket(1s) + ket(2p_0)$ ($Delta m = 0$, $pi$-Übergang), $ket(1s) + ket(2p_(plus.minus 1))$ ($Delta m = plus.minus 1$, $sigma^(plus.minus)$-Übergang) eine schwingende bzw. rotierende Dipol-Ladungswolke $expval(arrow(r))(t)$ erzeugen – und warum $ket(1s) + ket(2s)$ ($Delta l = 0$) dipolverboten bleibt.
-]
-
 #uebung(title: "Bezug zu Blatt 09 (Aufgabe 9.1): Gitterspektrometer & Balmer-Serie")[
   - *Spektrale Auflösung eines Gitterspektrometers:* Ein beleuchtetes Beugungsgitter mit Gitterkonstante $g$ lenkt Wellenlängen gemäß $g sin alpha_k = k lambda$ auf einen Ausgangsspalt bzw. eine CCD-Kamera. Nach dem Rayleigh-Kriterium (Maximum von $lambda_2$ fällt ins erste Minimum von $lambda_1$ bei $g sin beta_k = (k + 1\/N) lambda_1$) ist das fundamentale Auflösungsvermögen durch die Zahl $N$ der ausgeleuchteten Gitterlinien und die Beugungsordnung $k$ begrenzt:
     $ A = lambda / (Delta lambda) = k N. $
   - *Bestimmung der Rydberg-Konstanten:* Die vier sichtbaren Balmer-Linien ($n_2 = 2$, $n_1 in {6, 5, 4, 3}$) bei $lambda_1 = 410.289 thin "nm"$, $lambda_2 = 434.169 thin "nm"$, $lambda_3 = 486.271 thin "nm"$ und $lambda_4 = 656.460 thin "nm"$ entsprechen über $E_nu = (2 pi planck c) \/ lambda$ Photonenenergien von $3.02 thin "eV"$, $2.86 thin "eV"$, $2.55 thin "eV"$ und $1.89 thin "eV"$. Trägt man $E_nu = abs(E_(n_1) - E_2)$ gegen $1\/n_1^2$ auf, liefert die Steigung direkt die Rydberg-Energie $R_y approx 13.6 thin "eV"$.
 ]
 
-#line(length: 100%, stroke: 0.5pt + luma(180))
-
-== Das Wasserstoffatom als Realsystem
+=== Das Wasserstoffatom als Realsystem
 
 #intuition[
   Auf den ersten Blick erscheint das Wasserstoffatom als simples Zweikörperproblem aus einem positiv geladenen Proton und einem negativ geladenen Elektron. Eine hochauflösende spektroskopische Analyse zeigt jedoch, dass das reale Wasserstoffatom deutlich reicher strukturiert ist als das reine elektrostatische Coulomb-Modell (Folie 5.2 Seite 3).
@@ -176,11 +170,7 @@ $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, ph
   - *Vergleich zum Isotopeneffekt (H vs. D):* Die relative Verschiebung zwischen Wasserstoff und Deuterium beträgt lediglich $lambda_D \/ lambda_H - 1 = mu_H \/ mu_D - 1 approx -3 dot 10^(-4)$ und ist damit um Größenordnungen kleiner als bei exotischen Atomen.
 ]
 
-#line(length: 100%, stroke: 0.5pt + luma(180))
-
-== Die radiale Wellenfunktion
-
-=== Radiale Schrödingergleichung und Effektivpotential
+=== Die radiale Wellenfunktion und das Effektivpotential
 Setzen wir den Separationsansatz $psi(r, theta, phi.alt) = R(r) Y_(l m) (theta, phi.alt)$ in die 3D-Schrödingergleichung ein, erhalten wir für den Radialanteil $R(r)$ die gewöhnliche Differentialgleichung:
 $ - frac(planck^2, 2 mu) frac(1, r^2) frac(d, d r) (r^2 frac(d R, d r)) + [ V(r) + frac(planck^2 l(l + 1), 2 mu r^2) ] R(r) = E R(r) $
 

@@ -30,3 +30,4 @@
 = Das Wasserstoffatom
 #include "kapitel/kap_5a.typ"
 #include "kapitel/kap_5b.typ"
+#include "kapitel/kap_5c.typ"
