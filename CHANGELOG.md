@@ -3,7 +3,7 @@
 <!-- Neueste Änderungen immer als knappen 1-Zeiler unter "## Aktuelle Änderungen" pflegen. Beim Push auf main wird dieser Text automatisch neben dem Stand-Datum auf der Website eingeblendet. -->
 
 ## Aktuelle Änderungen
-- Kap. 5.6–5.7 & Blatt 09 ergänzt, Lehrbuch-Stil überarbeitet sowie neue Herleitungen, Intuitions- und Lernboxen in Kap. 3–4 eingefügt
+- Kap. 5.6–5.7 & Blatt 09 ergänzt, Lehrbuch-Stil überarbeitet, neue Lern- & Intuitionsboxen (Kap. 3–4) sowie Atom-Favicon ergänzt
 
 ## Verlauf
 - **07.12.2026:** Mobile-Darstellung, Subscripts, MZI-Detektor D₂, Polarisations-Presets und Touch-Drehung bei den Simulationen verbessert
