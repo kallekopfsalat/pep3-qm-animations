@@ -1,0 +1,11 @@
+# Änderungsprotokoll (PEP3-Skript & Simulationen)
+
+<!-- Neueste Änderungen immer als knappen 1-Zeiler unter "## Aktuelle Änderungen" pflegen. Beim Push auf main wird dieser Text automatisch neben dem Stand-Datum auf der Website eingeblendet. -->
+
+## Aktuelle Änderungen
+- Blatt 09 (Aufgaben 9.1–9.3: Gitterspektrometer, exotische Atome, Radialfunktionen) in Kap. 5 ergänzt
+
+## Verlauf
+- **07.12.2026:** Mobile-Darstellung, Subscripts, MZI-Detektor D₂, Polarisations-Presets und Touch-Drehung bei den Simulationen verbessert
+- **07.12.2026:** Light-Mode-Redesign für Website & Simulationen sowie aktualisiertes Skript-Deckblatt
+- **07.12.2026:** Kapitel 5 (Wasserstoffatom) inkl. Orbitale- & Dipol-Simulationen und aktualisiertem Cheat-Sheet

@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -38,8 +40,11 @@ jobs:
           cp -r simulations/* _site/
           typst compile main.typ _site/PEP3_Skript.pdf
           typst compile cheat_sheet_qm.typ _site/PEP3_CheatSheet.pdf
-          BUILD_DATE=$(TZ=Europe/Berlin date +"%d.%m.%Y")
-          sed -i "s/Aktueller Stand/Stand: ${BUILD_DATE}/g" _site/index.html
+          python3 scripts/update_site_changelog.py \
+            --target _site/index.html \
+            --changelog CHANGELOG.md \
+            --before "${{ github.event.before }}" \
+            --event "${{ github.event_name }}"
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3

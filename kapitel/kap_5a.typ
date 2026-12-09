@@ -36,6 +36,12 @@ emittiert. Um nicht nur die Übergangsenergien, sondern auch die Polarisation de
   Beobachte in Echtzeit, warum ein reiner Eigenzustand ($ket(2p_0)$) ruht, während Superpositionen wie $ket(1s) + ket(2p_0)$ ($Delta m = 0$, $pi$-Übergang), $ket(1s) + ket(2p_(plus.minus 1))$ ($Delta m = plus.minus 1$, $sigma^(plus.minus)$-Übergang) eine schwingende bzw. rotierende Dipol-Ladungswolke $expval(arrow(r))(t)$ erzeugen – und warum $ket(1s) + ket(2s)$ ($Delta l = 0$) dipolverboten bleibt.
 ]
 
+#uebung(title: "Bezug zu Blatt 09 (Aufgabe 9.1): Gitterspektrometer & Balmer-Serie")[
+  - *Spektrale Auflösung eines Gitterspektrometers:* Ein beleuchtetes Beugungsgitter mit Gitterkonstante $g$ lenkt Wellenlängen gemäß $g sin alpha_k = k lambda$ auf einen Ausgangsspalt bzw. eine CCD-Kamera. Nach dem Rayleigh-Kriterium (Maximum von $lambda_2$ fällt ins erste Minimum von $lambda_1$ bei $g sin beta_k = (k + 1\/N) lambda_1$) ist das fundamentale Auflösungsvermögen durch die Zahl $N$ der ausgeleuchteten Gitterlinien und die Beugungsordnung $k$ begrenzt:
+    $ A = lambda / (Delta lambda) = k N. $
+  - *Bestimmung der Rydberg-Konstanten:* Die vier sichtbaren Balmer-Linien ($n_2 = 2$, $n_1 in {6, 5, 4, 3}$) bei $lambda_1 = 410.289 thin "nm"$, $lambda_2 = 434.169 thin "nm"$, $lambda_3 = 486.271 thin "nm"$ und $lambda_4 = 656.460 thin "nm"$ entsprechen über $E_nu = (2 pi planck c) \/ lambda$ Photonenenergien von $3.02 thin "eV"$, $2.86 thin "eV"$, $2.55 thin "eV"$ und $1.89 thin "eV"$. Trägt man $E_nu = abs(E_(n_1) - E_2)$ gegen $1\/n_1^2$ auf, liefert die Steigung direkt die Rydberg-Energie $R_y approx 13.6 thin "eV"$.
+]
+
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
 == Das Wasserstoffatom als Realsystem
@@ -162,6 +168,13 @@ $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, ph
 - *Kastenpotential:* $E_n prop n^2$ (Abstände wachsen linear mit $n$).
 - *Harmonischer Oszillator:* $E_n prop (n + 1/2)$ (äquidistante Niveaus).
 - *Coulomb-Potential ($1/r$):* $E_n prop - 1 / n^2$ (negative Bindungsenergien, die sich gegen die Ionisationsgrenze $E = 0$ für $n -> oo$ unendlich dicht zusammenziehen).
+
+#uebung(title: "Bezug zu Blatt 09 (Aufgabe 9.2): Exotische Atome & reduzierte Masse")[
+  Da im Zweikörperproblem sowohl der verallgemeinerte Bohr-Radius $a'_B = (4 pi epsilon_0 planck^2) \/ (mu e^2) prop 1\/mu$ als auch die Bindungsenergien $E_n prop mu$ direkt von der reduzierten Masse $mu = (m_1 m_2)\/(m_1 + m_2)$ abhängen, skalieren Atomgröße, Ionisationsenergie und Spektrallinien extrem stark mit der Teilchenmasse:
+  - *Myonischer Wasserstoff ($p^+ mu^-$):* Aus der verschobenen Lyman-$alpha$-Linie ($lambda_M = 0.65 thin "nm"$ statt $lambda_H approx 122 thin "nm"$) folgt $mu_M = mu_H (lambda_H \/ lambda_M) approx 187 thin m_e$ und damit eine Myonmasse von $m_mu approx 208 thin m_e$. Das Atom ist mit $a'_(B,M) approx 0.3 thin "pm"$ fast 200-mal kleiner als gewöhnlicher Wasserstoff ($a'_B approx 53 thin "pm"$) und besitzt eine Ionisationsenergie von $E_("ion",M) approx 2.5 thin "keV"$.
+  - *Positronium ($e^+ e^-$):* Mit $mu_P = m_e \/ 2$ verdoppelt sich der typische Abstand auf $a'_(B,P) approx 0.1 thin "nm"$, während sich die Ionisationsenergie auf $E_("ion",P) approx 6.8 thin "eV"$ halbiert und die Lyman-$alpha$-Wellenlänge auf $lambda_P approx 243 thin "nm"$ verdoppelt.
+  - *Vergleich zum Isotopeneffekt (H vs. D):* Die relative Verschiebung zwischen Wasserstoff und Deuterium beträgt lediglich $lambda_D \/ lambda_H - 1 = mu_H \/ mu_D - 1 approx -3 dot 10^(-4)$ und ist damit um Größenordnungen kleiner als bei exotischen Atomen.
+]
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
@@ -333,3 +346,13 @@ Fragen wir nach der Wahrscheinlichkeit $d P$, das Elektron (unabhängig von den 
   line((0.5, 0), (0.5, 2.98), stroke: (thickness: 0.6pt, dash: "dotted", paint: rgb("1c499c")))
   line((2.0, 0), (2.0, 1.07), stroke: (thickness: 0.6pt, dash: "dotted", paint: rgb("c92a2a")))
 })
+
+#uebung(title: "Bezug zu Blatt 09 (Aufgabe 9.3): Explizite Radialwellenfunktionen & Bohr-Korrespondenz")[
+  - *Explizite Darstellungen für $n = 1, 2$:* Mit der skalierten Radiuskoordinate $rho = (2 Z r) \/ (n a'_B)$ lauten die ersten normierten Radialanteile:
+    $ R_(10)(r) &= 2 (Z / a'_B)^(3\/2) e^(-(Z r) \/ a'_B), \
+      R_(20)(r) &= 1 / sqrt(8) (Z / a'_B)^(3\/2) (2 - (Z r) / a'_B) e^(-(Z r) \/ (2 a'_B)), \
+      R_(21)(r) &= 1 / sqrt(24) (Z / a'_B)^(3\/2) (Z r) / a'_B e^(-(Z r) \/ (2 a'_B)). $
+  - *Radiale Knoten:* Die radiale Wahrscheinlichkeitsdichte $P_(n l)(r) = r^2 abs(R_(n l)(r))^2$ besitzt für $r > 0$ genau $n - l - 1$ Nullstellen.
+  - *Maximale Aufenthaltswahrscheinlichkeit für $l_"max" = n - 1$:* Für zirkulare Zustände mit maximalem Drehimpuls ($l = n - 1$) hat das Laguerre-Polynom $L_0^(2n-1)(rho) = 1$ keine Nullstellen, und es gilt $P_(n, n-1)(rho) prop rho^(2n) e^(-rho)$. Nullsetzen der Ableitung liefert $rho = 2n$, also exakt den klassischen Bohrschen Bahnradius:
+    $ r_"max" = (n^2 a'_B) / Z. $
+]

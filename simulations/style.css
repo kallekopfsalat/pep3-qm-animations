@@ -216,6 +216,23 @@ a:hover {
   color: var(--text);
 }
 
+.update-note {
+  margin: 0 0 0.95rem;
+  padding: 0.5rem 0.85rem;
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.84rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.update-note-label {
+  font-weight: 600;
+  color: var(--amber);
+  margin-right: 0.25rem;
+}
+
 .hub-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
