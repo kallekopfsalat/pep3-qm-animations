@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PEP3 – Skript, Cheat-Sheet &amp; Interaktive Quantenmechanik-Simulationen</title>
   <link rel="stylesheet" href="style.css">
+  <script data-goatcounter="https://kallekopfsalat.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <div class="container">
@@ -41,8 +42,8 @@
             </p>
           </div>
           <div class="download-actions">
-            <a class="hub-cta emerald" href="PEP3_Skript.pdf" target="_blank" rel="noopener">PDF öffnen ↗</a>
-            <a class="hub-cta" href="PEP3_Skript.pdf" download="PEP3_Skript.pdf">Herunterladen ↓</a>
+            <a class="hub-cta emerald" href="PEP3_Skript.pdf" target="_blank" rel="noopener" data-gc-path="/open/skript-pdf" data-gc-title="Skript PDF öffnen">PDF öffnen ↗</a>
+            <a class="hub-cta" href="PEP3_Skript.pdf" download="PEP3_Skript.pdf" data-gc-path="/download/skript-pdf" data-gc-title="Skript PDF Download">Herunterladen ↓</a>
           </div>
         </article>
 
@@ -58,8 +59,8 @@
             </p>
           </div>
           <div class="download-actions">
-            <a class="hub-cta emerald" href="PEP3_CheatSheet.pdf" target="_blank" rel="noopener">PDF öffnen ↗</a>
-            <a class="hub-cta" href="PEP3_CheatSheet.pdf" download="PEP3_CheatSheet.pdf">Herunterladen ↓</a>
+            <a class="hub-cta emerald" href="PEP3_CheatSheet.pdf" target="_blank" rel="noopener" data-gc-path="/open/cheatsheet-pdf" data-gc-title="Cheat-Sheet PDF öffnen">PDF öffnen ↗</a>
+            <a class="hub-cta" href="PEP3_CheatSheet.pdf" download="PEP3_CheatSheet.pdf" data-gc-path="/download/cheatsheet-pdf" data-gc-title="Cheat-Sheet PDF Download">Herunterladen ↓</a>
           </div>
         </article>
       </div>
@@ -249,5 +250,18 @@
       </div>
     </footer>
   </div>
+  <script>
+    document.querySelectorAll('a[data-gc-path]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({
+            path: link.dataset.gcPath,
+            title: link.dataset.gcTitle,
+            event: true
+          });
+        }
+      });
+    });
+  </script>
 </body>
 </html>
