@@ -114,9 +114,13 @@
   lecturer: "Prof. Dr. M. Oberthaler",
   semester: "Wintersemester 2026/27",
   institution: "Ergänzungsmaterial zur Vorlesung · B.Sc. Physik",
+  version: "v1.16",
+  updated: "10.12.2026, 11:33 Uhr",
   author: "",
   body
 ) = {
+  let effective-version = sys.inputs.at("version", default: version)
+  let effective-updated = sys.inputs.at("updated", default: updated)
   set text(font: "New Computer Modern", lang: "de", size: 10.5pt, fill: luma(25))
   set par(justify: true, leading: 0.68em, spacing: 1.05em)
   set list(marker: (text(fill: col-accent)[•], text(fill: col-accent.lighten(30%))[–]))
@@ -318,6 +322,7 @@
           row-gutter: 0.6em,
           text(weight: "bold", fill: col-primary)[Bezugsvorlesung:], [PEP3 (#lecturer)],
           text(weight: "bold", fill: col-primary)[Semester:], [#semester],
+          text(weight: "bold", fill: col-primary)[Version & Stand:], [#effective-version · aktualisiert am #effective-updated],
           text(weight: "bold", fill: col-primary)[Quellenbasis:], [Vorlesungsnotizen, Demtröder Bd. 3 (Quantenphysik) & Übungsblätter],
         )
       ]

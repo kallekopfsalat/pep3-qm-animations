@@ -38,7 +38,12 @@ jobs:
         run: |
           mkdir -p _site
           cp -r simulations/* _site/
-          typst compile main.typ _site/PEP3_Skript.pdf
+          COMMIT_COUNT=$(git rev-list --count HEAD)
+          SCRIPT_VERSION="v1.${COMMIT_COUNT}"
+          SCRIPT_UPDATED=$(TZ="Europe/Berlin" date -d "@$(git log -1 --format=%ct)" "+%d.%m.%Y, %H:%M Uhr")
+          typst compile main.typ _site/PEP3_Skript.pdf \
+            --input "version=${SCRIPT_VERSION}" \
+            --input "updated=${SCRIPT_UPDATED}"
           typst compile cheat_sheet_qm.typ _site/PEP3_CheatSheet.pdf
           python3 scripts/update_site_changelog.py \
             --target _site/index.html \

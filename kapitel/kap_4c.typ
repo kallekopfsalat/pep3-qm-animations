@@ -15,14 +15,22 @@
 Ein beliebiges konservatives Kraftfeld mit stetigem Potential $V(x)$ besitze bei $x = x_0$ ein lokales Minimum (stabile Gleichgewichtslage). Entwickeln wir das Potential um diese Ruhelage in eine Taylor-Reihe:
 $ V(x) = V(x_0) + lr(frac(d V, d x) |)_(x_0) (x - x_0) + 1/2 lr(frac(d^2 V, d x^2) |)_(x_0) (x - x_0)^2 + 1/6 lr(frac(d^3 V, d x^3) |)_(x_0) (x - x_0)^3 + dots $
 
-Wählen wir den Koordinatenursprung im Minimum ($x_0 = 0$) und setzen dort den Energienullpunkt fest ($V(0) = 0$), so gilt:
-- Die Steigung im Extremum verschwindet: $V'(0) = 0$.
-- Die Krümmung $k = V''(0) > 0$ definiert die effektive Federkonstante der rücktreibenden Hookeschen Kraft $F(x) = - V'(x) = - k x$.
-- Für hinreichend kleine Auslenkungen $|x| << 1$ können alle anharmonischen Terme höherer Ordnung ($x^3, x^4, dots$) vernachlässigt werden.
+Wählen wir den Koordinatenursprung im Minimum ($x_0 = 0$) und setzen dort den Energienullpunkt fest ($V(0) = 0$), greifen drei *voneinander unabhängige* Eigenschaften ineinander:
++ *Energienullpunkt ($V(0) = 0$):* Dies ist eine reine Koordinaten- und Nullpunktswahl – ein vertikales Verschieben der Potentialkurve ändert weder ihre Steigung noch ihre Krümmung.
++ *Gleichgewichtslage ($V'(0) = 0$):* Diese Bedingung folgt *nicht* aus $V(0) = 0$, sondern daraus, dass $x_0 = 0$ ein lokales Extremum (waagerechte Tangente, kräftefreie Ruhelage) ist.
++ *Stabile Mulde ($k = V''(0) > 0$):* Die positive Krümmung stellt sicher, dass tatsächlich ein Tal vorliegt (und kein Maximum oder Sattelpunkt) und definiert die effektive Federkonstante.
++ *Steigung am Minimum vs. Kraft außerhalb:* Die Konstante $V'(0) = 0$ beschreibt ausschließlich die waagerechte Tangente exakt im tiefsten Punkt, während $V'(x)$ die Steigung an einem beliebigen Ort $x$ angibt. Leitet man die genäherte Parabel $V(x) = 1/2 k x^2$ nach $x$ ab, erhält man $V'(x) = k x$ (was für $x = 0$ wieder $0$ ergibt) und damit die rücktreibende Hookesche Kraft $F(x) = -V'(x) = -k x$. Anschaulich wirkt das Potential wie eine Schüssel: Die Kraft zeigt stets „bergab“ in Richtung Minimum (für $x > 0$ nach links, für $x < 0$ nach rechts).
++ *Kleine Auslenkungen ($|x| << 1$):* Nahe der Ruhelage können alle anharmonischen Terme höherer Ordnung ($x^3, x^4, dots$) vernachlässigt werden.
 
 #definition(title: "Das harmonische Parabelpotential")[
   Mit der klassischen Eigenkreisfrequenz $omega = sqrt(k / m)$ lautet das harmonische Potential:
   $ V(x) = 1/2 k x^2 = 1/2 m omega^2 x^2 $
+]
+
+#callout("Physikalische Einordnung: Herkunft von ω, Sinn und Grenzen der Näherung", rgb("#2b6cb0"))[
+  - *Herkunft der Kreisfrequenz $omega$:* Die Beziehung $omega = sqrt(k \/ m)$ stammt direkt aus der klassischen Newtonschen Bewegungsgleichung $m dot.double(x) = -k x$ bzw. $dot.double(x) + (k \/ m) x = 0$, deren harmonische Lösung $x(t) = A cos(omega t + phi.alt)$ mit dieser Eigenkreisfrequenz schwingt. Über die Umschreibung $k = m omega^2$ wird später die direkte Verbindung zwischen der klassischen Schwingungsfrequenz und dem quantenmechanischen Energieabstand $Delta E = planck omega$ sichtbar.
+  - *Koordinatenwahl vs. eigentliche Leistung der Taylor-Reihe:* Das Weglassen von $x_0$ und $V(x_0)$ ist *keine* Näherung, sondern nur die bequeme Wahl von Orts- und Energienullpunkt. Die eigentliche Leistung der Taylor-Reihe besteht im Beweis, dass *jedes* glatte reale Bindungspotential (z. B. ein Morse- oder Lennard-Jones-Potential) ganz unten in seiner Mulde in erster Näherung parabolisch ist – und sie liefert mit $k = V''(x_0)$ sofort die konkrete Vorschrift zur Berechnung von $omega$.
+  - *Grenzen der Näherung:* Das Streichen von $x^3, x^4, dots$ ist für kleine Auslenkungen (Grundzustand und niedrige Anregungen) sehr genau, da höhere Potenzen kleiner Auslenkungen rasch verschwinden. Bei hohen Energien bricht die Näherung jedoch zusammen: Reale Moleküle können bei großer Auslenkung dissoziieren (auseinanderreißen), während die idealisierte Parabel bis ins Unendliche ansteigt; bei großen Quantenzahlen müssen die anharmonischen Terme daher wieder als Korrektur berücksichtigt werden.
 ]
 
 *Reale physikalische Realisierungen:*
@@ -33,6 +41,9 @@ Wählen wir den Koordinatenursprung im Minimum ($x_0 = 0$) und setzen dort den E
 Für ein Teilchen der Masse $m$ im Parabelpotential lautet die zeitunabhängige Schrödingergleichung in Ortsdarstellung:
 $ - frac(planck^2, 2m) frac(d^2 phi.alt(x), d x^2) + 1/2 m omega^2 x^2 phi.alt(x) = E phi.alt(x) $
 
+*Bedeutung von $phi.alt_n (x)$ (stationäre Bausteine vs. beliebige Momentaufnahme):*
+Hier steht $phi.alt_n (x) = braket(x, n)$ – genauso wie das im Kastenpotential verwendete $psi_n (x)$ – für eine reine Ortswellenfunktion, stellt aber *keine* bloße Momentaufnahme eines beliebigen Teilchenzustands zu einem festen Zeitpunkt dar. Vielmehr bezeichnet $phi.alt_n (x)$ speziell den räumlichen Anteil eines *stationären Energieeigenzustands* $Psi_n (x, t) = phi.alt_n (x) e^(-i E_n t \/ planck)$ (mit zeitlich konstanter Aufenthaltsdichte $|Psi_n (x, t)|^2 = |phi.alt_n (x)|^2$). Ein allgemeines, im Potential schwingendes Wellenpaket erfüllt die zeitunabhängige Schrödingergleichung selbst zu einem einzelnen Zeitpunkt nicht; die Eigenfunktionen $phi.alt_n (x)$ bilden vielmehr den orthonormalen „Baukasten“, aus dem sich jeder zeitabhängige Zustand als Superposition $Psi(x, t) = sum_n c_n phi.alt_n (x) e^(-i E_n t \/ planck)$ zusammensetzt.
+
 Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"ho"$ (in der Literatur mitunter auch als $x_0$ oder $x_u$ notiert) ein:
 #definition(title: "Charakteristische Oszillatorlänge")[
   $ a_"ho" = sqrt(frac(planck, m omega)) $
@@ -41,6 +52,15 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
 ]
 
 === Lösung der Schrödingergleichung
+
+*Hinweis zum Wechsel zwischen $xi$ und $x$:*
+In der folgenden Grundzustandsherleitung rechnen wir bewusst noch einmal in der physikalischen Ortskoordinate $x$ mit einem zunächst offenen Parameter $b$, um durch Koeffizientenvergleich explizit zu beweisen, *warum* die Breite der Gauß-Glocke zwingend $b = (m omega) \/ planck = 1 \/ a_"ho"^2$ annehmen muss (statt $a_"ho"$ bereits vorauszusetzen). Die dimensionslose Variable $xi = x \/ a_"ho"$ bleibt dennoch unverzichtbar: *(1)* als einheitenfreies Argument der Hermite-Polynome $H_n (xi)$ (Quadratmeter lassen sich nicht von reinen Zahlen subtrahieren), *(2)* für eine universelle Standard-Differentialgleichung, die für jeden harmonischen Oszillator unabhängig von $m$ und $omega$ gleich aussieht, und *(3)* als natürliche Längenskala (wie in Abschnitt 4.6.6 gezeigt, liegen die klassischen Umkehrpunkte des Grundzustands exakt bei $xi = plus.minus 1$, also $x_u = plus.minus a_"ho"$).
+
+#intuition[
+  *Warum gerade eine Gauß-Funktion?* Der Ansatz $phi.alt_0 (x) = N e^(-b x^2 \/ 2)$ ist keineswegs geraten, sondern hat zwei tiefe Gründe:
+  + *Mathematisch (Asymptotik für $|xi| >> 1$):* In der dimensionslosen Gleichung $d^2 phi.alt \/ d xi^2 = (xi^2 - 2 E \/ (planck omega)) phi.alt$ fällt für sehr große Abstände die Konstante gegenüber $xi^2$ nicht mehr ins Gewicht, sodass $d^2 phi.alt \/ d xi^2 approx xi^2 phi.alt$ gilt. Anders als bei einer konstanten Potentialstufe ($d^2 phi.alt \/ d x^2 = alpha^2 phi.alt arrow.r e^(-alpha x)$) muss der Exponent hier *quadratisch* in $xi$ sein, damit zweimaliges Ableiten einen Faktor $xi^2$ nach vorne zieht. Da $e^(+xi^2 \/ 2)$ divergiert, bleibt nur $e^(-xi^2 \/ 2)$. Der Clou: Die zweite Ableitung von $e^(-xi^2 \/ 2)$ lautet exakt $(xi^2 - 1) e^(-xi^2 \/ 2)$ – der konstante Restterm $-1$ aus der Produktregel passt damit automatisch exakt zum Energieterm $-2 E \/ (planck omega)$ und erzwingt $E_0 = 1/2 planck omega$.
+  + *Physikalisch (Symmetrie & minimale Unschärfe):* Im Hamilton-Operator $op(H) = op(p)^2 \/ (2m) + 1/2 m omega^2 op(x)^2$ treten Ort und Impuls vollkommen symmetrisch quadratisch auf. Für minimal mögliche Energie darf die Wellenfunktion weder zu breit (hohe potentielle Energie) noch zu schmal (hohe Impulsunschärfe und kinetische Energie) sein. Die Gauß-Funktion ist die *einzige* Wellenfunktion, die das Heisenbergsche Unschärfeprodukt $Delta x dot Delta p = planck \/ 2$ exakt minimiert.
+]
 
 #herleitung(title: "Herleitung des Grundzustands und der Nullpunktsenergie")[
   Aufgrund des Parabelterms im Potential erwarten wir eine glockenförmige Wellenfunktion und setzen für den Grundzustand $phi.alt_0 (x)$ eine reine Gauß-Funktion an:
@@ -58,7 +78,7 @@ Zur Entdimensionierung führen wir die *charakteristische Oszillatorlänge* $a_"
     $ [ - frac(planck^2 b^2, 2m) + 1/2 m omega^2 ] x^2 + [ frac(planck^2 b, 2m) - E_0 ] = 0 $
   
   + *Koeffizientenvergleich:*
-    Da die Eigenenergie $E_0$ eine Konstante ist und nicht vom Ort $x$ abhängt, muss die $x$-Abhängigkeit identisch verschwinden. Für alle $x$ ist die Gleichung daher nur erfüllbar, wenn der Vorfaktor von $x^2$ exakt Null wird:
+    Dabei ist $E_0$ einfach der gesuchte (konstante, ortsunabhängige) Energieeigenwert $E$ aus der stationären Schrödingergleichung für den Grundzustand ($n = 0$). Da die Gleichung die Form $C_2 x^2 + C_0 = 0$ mit zwei Konstanten $C_2, C_0$ besitzt und für *alle* Orte $x in RR$ gleichzeitig gelten muss, müssen beide Vorfaktoren getrennt verschwinden (sofort ersichtlich durch Einsetzen von $x = 0 arrow.r C_0 = 0$ und anschließend $x = 1 arrow.r C_2 = 0$; wäre $E_0$ nicht konstant, könnte es den $x^2$-Term kompensieren):
     $ - frac(planck^2 b^2, 2m) + 1/2 m omega^2 = 0 quad arrow.r quad b^2 = frac(m^2 omega^2, planck^2) quad arrow.r quad b = frac(m omega, planck) = frac(1, a_"ho"^2) $
   
   + *Bestimmung der Grundzustandsenergie:*
@@ -97,6 +117,13 @@ Verallgemeinert man diesen Polynomansatz auf beliebige Quantenzahlen $n$, ergibt
   wobei $H_n (xi)$ die *Hermiteschen Polynome* bezeichnen.
 ]
 
+#callout("Aufbau der Lösung: Rolle der Hermite-Polynome & Normierungsfaktoren", rgb("#6b46c1"))[
+  - *Aufgabe und Herkunft der Hermite-Polynome:* Alle angeregten Zustände müssen für $|x| -> oo$ wie die Gauß-Kurve abfallen, gleichzeitig aber $n$ Knoten besitzen und *orthogonal* zu allen tieferen Zuständen sein. Eine bloße Monom-Potenz wie $xi^2 e^(-xi^2 \/ 2)$ wäre etwa überall positiv und könnte niemals orthogonal auf dem überall positiven Grundzustand $phi.alt_0$ stehen – erst das Abziehen einer Konstanten ($H_2 (xi) = 4 xi^2 - 2$) drückt die Kurve in der Mitte ins Negative, erzeugt zwei Nulldurchgänge und balanciert das Überlappungsintegral exakt auf Null. Mathematisch entstehen die $H_n (xi)$ als *Abbruch-Polynome* beim Potenzreihenansatz $phi.alt(xi) = H(xi) e^(-xi^2 \/ 2)$: Nur genau für die diskreten Energien $E_n = planck omega (n + 1/2)$ bricht die unendliche Reihe nach dem Glied $xi^n$ ab, sodass die Wellenfunktion im Unendlichen normierbar bleibt.
+  - *Aufschlüsselung der beiden Normierungsfaktoren:* Die verschachtelten Vorfaktoren vor $H_n$ enthalten keine neue Physik, sondern sorgen lediglich dafür, dass $integral_(-oo)^oo |phi.alt_n (x)|^2 d x = 1$ gilt:
+    + $sqrt(1 \/ (sqrt(pi) a_"ho"))$ normiert die reine Gauß-Glocke (da $integral_(-oo)^oo e^(-(x \/ a_"ho")^2) d x = sqrt(pi) a_"ho"$) und verleiht $|phi.alt_n (x)|^2$ die korrekte Einheit $"m"^(-1)$ (Wahrscheinlichkeit pro Länge).
+    + $1 \/ sqrt(2^n n!)$ kompensiert das rasche Anwachsen der Polynomkoeffizienten (führender Term $2^n xi^n$; das Integral $integral_(-oo)^oo H_n (xi)^2 e^(-xi^2) d xi$ liefert genau $sqrt(pi) dot 2^n n!$).
+]
+
 *Rekursionsrelation und erste Hermite-Polynome:*
 Die Hermite-Polynome gehorchen der Drei-Term-Rekursionsrelation:
 $ H_(n+1) (xi) = 2 xi H_n (xi) - 2 n H_(n-1) (xi) $
@@ -115,6 +142,19 @@ $ H_(n+1) (xi) = 2 xi H_n (xi) - 2 n H_(n-1) (xi) $
   Die Eigenfunktion $phi.alt_n (x)$ besitzt exakt $n$ reelle Nullstellen (Knoten).
 + *Orthonormalität:*
   $ braket(n, m) = integral_(-oo)^oo phi.alt_n^*(x) phi.alt_m (x) d x = delta_(n m) $
+
+#callout("Typische Fehlvorstellung: Warum n = 0 erlaubt ist (im Gegensatz zum Kastenpotential)", rgb("#b91c1c"))[
+  Aus dem Kastenpotential bleibt häufig hängen, dass $n = 0$ „verboten“ sei – beim harmonischen Oszillator taucht $n = 0$ dagegen als Grundzustand auf. Physikalisch verboten ist jedoch *niemals* der bloße Zählindex $n = 0$, sondern ein Zustand mit *identisch verschwindender Wellenfunktion* ($psi equiv 0$, nicht normierbar) oder mit *Energie $E = 0$* (Widerspruch zur Unschärferelation):
+  - *Im Kastenpotential* liefert $n = 0$ tatsächlich $psi_0 (x) prop sin(0) equiv 0$ und $E_0 = 0$; daher muss der Grundzustand dort bei $n = 1$ beginnen (mit $n - 1 = 0$ Knoten).
+  - *Beim harmonischen Oszillator* ist dagegen $H_0 (xi) = 1$, sodass $phi.alt_0 (x) = N e^(-xi^2 \/ 2)$ eine echte, normierbare Gauß-Glocke darstellt, und die Nullpunktsenergie steckt bereits im Term $+ 1/2$ von $E_n = planck omega (n + 1/2)$ ($E_0 = 1/2 planck omega > 0$). So zählt $n$ ab $0$ bequem sowohl die exakte Knotenanzahl als auch die Zahl der Energiequanten $planck omega$ oberhalb des Grundzustands.
+]
+
+#callout("Physikalische Intuition: Orthogonalität überlappender Wellenfunktionen im Ortsraum", rgb("#2b6cb0"))[
+  Wie können zwei räumlich stark überlappende Wellenkurven im selben $x$-Intervall „orthogonal“ (senkrecht aufeinander) stehen? Ein $90 degree$-Winkel existiert nicht im gezeichneten $x$-$phi.alt(x)$-Diagramm, sondern lässt sich auf drei Wegen anschaulich fassen:
+  + *Physikalisch (Messung):* Orthogonalität ($braket(n, m) = 0$ für $n != m$) bedeutet nach der Bornschen Regel $|braket(n, m)|^2 = 0$, dass sich beide Zustände bei einer Energiemessung zu $100 thin "%"$ gegenseitig ausschließen – genau wie die Pfade „oben“ und „unten“ am Strahlteiler, nur für Schwingungsmoden statt räumlicher Wege.
+  + *Visuell im Ortsraum (Vorzeichen-Balance):* Im Integral $integral_(-oo)^oo phi.alt_n (x) phi.alt_m (x) d x$ fließt an jedem Punkt das Produkt samt Vorzeichen ein. Orthogonalität heißt, dass sich Bereiche mit gleichem Vorzeichen (positiver Flächenbeitrag) und Bereiche mit entgegengesetztem Vorzeichen (negativer Beitrag) flächenmäßig exakt die Waage halten – etwa bei $phi.alt_0$ (überall positiv) und $phi.alt_1$ (links negativ, rechts positiv) oder bei $phi.alt_0$ und $phi.alt_2$ (die negative Mulde in der Mitte kompensiert die beiden positiven Flügel außen auf Null).
+  + *Geometrisch & Analogie:* Tastet man die $x$-Achse in unendlich feinen Punkten $x_1, x_2, dots$ ab, bilden die Funktionswerte unendlich lange Spaltenvektoren im Hilbertraum, deren Skalarprodukt verschwindet – sie stehen dort wie die unabhängigen Obertöne derselben Gitarrensaite senkrecht aufeinander.
+]
 
 #diagram(caption: [Parabelpotential $V(x) = 1/2 m omega^2 x^2$ mit äquidistanten Energieniveaus $E_0$ bis $E_3$, eingezeichneten Eigenfunktionen $phi.alt_n (x)$ und klassischen Umkehrpunkten.], {
   import draw: *
@@ -221,6 +261,13 @@ $ 1/2 m omega^2 x_u^2 = E_n = (n + 1/2) planck omega quad arrow.r quad x_u = plu
   Für $|x| > x_u$ ist die kinetische Energie klassisch negativ ($E - V(x) < 0$). Dennoch fällt die Wellenfunktion dort nicht abrupt ab, sondern klingt als Gaußsche Einhüllende $e^(- 1/2 (x / a_"ho")^2)$ stetig gegen Null ab. Die Wahrscheinlichkeit, das Teilchen im klassisch verbotenen Bereich anzutreffen, beträgt im Grundzustand exakt:
   $ P(|x| > a_"ho") = 2 integral_(a_"ho")^oo |phi.alt_0 (x)|^2 d x = 1 - "erf"(1) approx 15.7 thin "%" $
 
+*Mathematischer Hinweis zur Gaußschen Fehlerfunktion:*
+Das Symbol $"erf"(z)$ bezeichnet die *Gaußsche Fehlerfunktion* (engl. *error function*):
+$ "erf"(z) = frac(2, sqrt(pi)) integral_0^z e^(-t^2) d t $
+Sie wird als eigenständige benannte Funktion eingeführt, weil $e^(-t^2)$ keine elementare Stammfunktion besitzt (wichtige Eckwerte: $"erf"(0) = 0$, $"erf"(1) approx 0.8427$, $"erf"(oo) = 1$). Mit der Substitution $t = x \/ a_"ho"$ beträgt die Wahrscheinlichkeit, das Teilchen *innerhalb* der klassischen Umkehrpunkte zu finden:
+$ P(|x| <= a_"ho") = 2 integral_0^(a_"ho") frac(1, sqrt(pi) a_"ho") e^(-(x \/ a_"ho")^2) d x = frac(2, sqrt(pi)) integral_0^1 e^(-t^2) d t = "erf"(1) approx 84.3 thin "%" $
+sodass für den klassisch verbotenen Außenbereich direkt $P(|x| > a_"ho") = 1 - "erf"(1) approx 15.7 thin "%"$ verbleibt.
+
 === Die algebraische Methode: Leiteroperatoren
 Neben der analytischen Lösung über Differentialgleichungen lässt sich das Problem elegant über die von Paul Dirac eingeführte algebraische Methode der *Leiteroperatoren* (Erzeugungs- und Vernichtungsoperatoren) lösen:
 
@@ -243,6 +290,17 @@ $ op(a)^dagger ket(n) = sqrt(n + 1) ket(n + 1) quad ("Erzeugungsoperator: hebt d
 $ op(n) ket(n) = n ket(n) quad (n in {0, 1, 2, dots}) $
 Jeder beliebige Zustand lässt sich sukzessive aus dem Vakuumzustand $ket(0)$ aufbauen:
 $ ket(n) = frac((op(a)^dagger)^n, sqrt(n!)) ket(0) $
+
+#callout("Begriffsklärung & Fehlvorstellung: Besetzungszahloperator und drei Rollen von Operatoren", rgb("#b91c1c"))[
+  *Was misst eigentlich $op(n) = op(a)^dagger op(a)$?*
+  Der Besetzungszahloperator $op(n)$ ist ein *hermitescher Operator* – also eine vollwertige Observable. Sein Eigenwert $n$ zählt physikalisch die Anzahl der angeregten Energiequanten $planck omega$ oberhalb der Nullpunktsenergie (im quantisierten Lichtfeld konkret die Photonenzahl); wegen $op(H) = planck omega (op(n) + 1/2)$ ist jede Messung von $op(n)$ direkt gleichwertig zu einer Energiemessung.
+
+  *Drei verschiedene Rollen von Operatoren (Rechenwerkzeug vs. Laborbauteil):*
+  Mathematisch bildet *jeder* Operator einen Zustandsvektor $ket(psi)$ auf einen anderen Vektor $op(O) ket(psi)$ ab (selbst der Ortsoperator $op(x)$ überführt $ket(0)$ in $prop ket(1)$); nur Eigenzustände bleiben bis auf einen Skalarfaktor unverändert. Dennoch haben die drei Operatortypen im Experiment völlig verschiedene Bedeutungen:
+  + *Unitäre Operatoren* ($op(U)^dagger op(U) = op(bb(1))$, z. B. Strahlteiler, Phasenschieber, Zeitentwicklung $e^(-i op(H) t \/ planck)$): Nur sie stehen eins zu eins für reale physikalische Zustandsänderungen im Labor, da sie die Norm (Gesamtwahrscheinlichkeit $100 thin "%"$) erhalten.
+  + *Hermitesche Operatoren / Observablen* ($op(A)^dagger = op(A)$, z. B. $op(x), op(p), op(H), op(n)$): Reine Rechenwerkzeuge zur Bestimmung möglicher Messwerte und Erwartungswerte. Eine Messung im Labor verwandelt $ket(psi)$ *nicht* in $op(A) ket(psi)$ (das wäre nicht einmal normiert), sondern projiziert auf einen Eigenzustand.
+  + *Leiteroperatoren ($op(a), op(a)^dagger$):* Sie sind *weder* hermitesch *noch* unitär – es gibt kein Laborbauteil, das direkt $op(a)$ oder $op(a)^dagger$ auf ein Teilchen anwendet (sie verändern die Norm um $sqrt(n + 1)$ bzw. vernichten $ket(0)$ zu $0$). In erster Linie sind sie ein algebraisches Faktorisierungswerkzeug (das komplexe Analogon zu $u^2 + v^2 = (u - i v)(u + i v)$ für $op(H)$), aus dem wegen $[op(x), op(p)] = i planck$ die Nullpunktsenergie $+ 1/2 planck omega$ ohne Differentialgleichung folgt. Indirekt tauchen sie jedoch als Bausteine in realen Wechselwirkungs-Operatoren auf (z. B. Licht-Atom-Kopplung über $op(x) prop op(a) + op(a)^dagger$), die dann über eine *unitäre* Zeitentwicklung reale Übergänge $ket(n) arrow.r ket(n plus.minus 1)$ antreiben.
+]
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
