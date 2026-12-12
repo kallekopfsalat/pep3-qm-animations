@@ -476,12 +476,13 @@
 // 9. NATURKONSTANTEN & ÜBUNGS-SHORTCUTS
 // ============================================================================
 
+#v(-0.35em)
 #sec("9", "Naturkonstanten & Übungs-Shortcuts")
 
 #table(
   columns: (1fr, 1fr, 1fr),
   stroke: (x: none, y: 0.45pt + col-rule),
-  inset: (x: 6.5pt, y: 5pt),
+  inset: (x: 6.5pt, y: 4.5pt),
   fill: (_, y) => if calc.even(y) { luma(250) } else { white },
   [*Planck-Konstante* \ $h = 6.626 dot 10^(-34) thin "J s"$],
   [*Reduziertes Quantum* \ $planck = h / (2 pi) = 1.055 dot 10^(-34) thin "J s"$],
@@ -495,4 +496,41 @@
   [*Bohrscher Radius* \ $a_0 = 0.529 thin "Å" = 5.292 dot 10^(-11) thin "m"$],
   [*Rydberg-Energie (H)* \ $R_y^* approx 13.60 thin "eV"$],
   [*Rydberg-Konstante* \ $R_oo = 109 thin 737.3 thin "cm"^(-1)$ \ $R_y = 109 thin 677.6 thin "cm"^(-1)$],
+)
+
+// ============================================================================
+// 10. WICHTIGE INTEGRALE FÜR OPERATOREN & ERWARTUNGSWERTE
+// ============================================================================
+
+#v(-0.35em)
+#sec("10", "Wichtige Integrale für Operatoren & Erwartungswerte")
+
+#table(
+  columns: (4.1cm, 1fr),
+  stroke: (x: none, y: 0.45pt + col-rule),
+  inset: (x: 7pt, y: 4.5pt),
+  align: (left + top, left + top),
+  fill: (_, y) => if calc.odd(y) { luma(251) } else { white },
+  topic("Gauß-Integrale", note: [$alpha > 0$, über $(-oo, oo)$, Parität]),
+  [
+    $I_0 = integral_(-oo)^oo e^(-alpha x^2) d x = sqrt(pi / alpha)$, $quad I_2 = integral_(-oo)^oo x^2 e^(-alpha x^2) d x = 1 / (2 alpha) sqrt(pi / alpha)$, $quad I_4 = 3 / (4 alpha^2) sqrt(pi / alpha)$ \
+    Allgemein ($n in NN_0$): $I_(2 n) = (2 n - 1)!! / (2 alpha)^n sqrt(pi / alpha) = (-d / (d alpha))^n I_0$; $quad$ ungerade: $I_(2 n + 1) = integral_(-oo)^oo x^(2 n + 1) e^(-alpha x^2) d x = 0$
+  ],
+
+  topic("Gauß-Fourier & erf", note: [$Re(alpha) > 0$, quadr. Erg.]),
+  [
+    $integral_(-oo)^oo e^(-alpha x^2 + b x) d x = sqrt(pi / alpha) e^(b^2 / (4 alpha))$ $==>$ Fourier ($b = -i k$): $integral_(-oo)^oo e^(-alpha x^2 - i k x) d x = sqrt(pi / alpha) e^(-k^2 / (4 alpha))$ \
+    Fehlerfunktion (HO-Tunneln): $"erf"(z) = 2 / sqrt(pi) integral_0^z e^(-t^2) d t$, $quad "erf"(1) approx 0.8427$ ($1 - "erf"(1) approx 15.7 thin %$)
+  ],
+
+  topic("Radialintegrale (H)", note: [für $R_(n l) (r)$, $alpha > 0, n in NN_0$]),
+  [
+    $integral_0^oo r^n e^(-alpha r) d r = n! / alpha^(n + 1)$ $quad$ (z. B. $n = 2$: $2 / alpha^3$; $quad n = 3$: $6 / alpha^4$; $quad n = 4$: $24 / alpha^5$)
+  ],
+
+  topic("Dirac-Delta & Kasten", note: [Basiswechsel & Symmetrie]),
+  [
+    $integral_(-oo)^oo e^(i (k - k') x) d x = 2 pi thin delta(k - k')$, $quad integral_(-oo)^oo f(x) delta(x - x_0) d x = f(x_0)$ \
+    $integral_0^d sin^2((n pi x) / d) d x = d / 2$, $quad integral_0^d x sin^2((n pi x) / d) d x = d^2 / 4$ (Symmetrie um $x = d / 2$)
+  ],
 )

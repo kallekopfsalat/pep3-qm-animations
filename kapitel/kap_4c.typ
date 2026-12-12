@@ -317,8 +317,11 @@ $ ket(n) = frac((op(a)^dagger)^n, sqrt(n!)) ket(0) $
 ]
 
 === Das Ehrenfest-Theorem
-Für jeden quantenmechanischen Operator $op(A)$ folgt die Zeitableitung seines Erwartungswerts aus der Heisenbergschen Bewegungsgleichung:
+Das Ehrenfest-Theorem beantwortet, wie aus der Schrödingergleichung direkt die klassischen Newtonschen Bewegungsgleichungen für *Erwartungswerte (Mittelwerte)* hervorgehen. Betrachtet wird dabei ausdrücklich die Zeitableitung des zeitabhängigen *Erwartungswerts* $expval(op(A))(t) = bra(psi(t)) op(A)(t) ket(psi(t))$ – nicht etwa eine Zeitableitung des Operators selbst:
 $ frac(d, d t) expval(op(A)) = frac(1, i planck) expval([op(A), op(H)]) + expval(frac(partial op(A), partial t)) $
+
+*Herkunft der drei Terme (Produktregel):*
+In $expval(op(A))(t) = bra(psi(t)) op(A)(t) ket(psi(t))$ können drei Faktoren von der Zeit $t$ abhängen: *(1)* der zeitentwickelte Ket $ket(psi(t))$ gemäß der Schrödingergleichung $partial_t ket(psi) = frac(1, i planck) op(H) ket(psi)$, *(2)* der konjugierte Bra $bra(psi(t))$ mit entgegengesetztem Vorzeichen $partial_t bra(psi) = -frac(1, i planck) bra(psi) op(H)$ sowie *(3)* eine eventuelle explizite Zeitabhängigkeit $partial op(A) \/ partial t$ des Operators (die bei zeitunabhängigen Operatoren wie $op(x)$ oder $op(p)$ verschwindet). Wendet man die Produktregel an, fassen sich die beiden Zustandsableitungen *(1)* und *(2)* genau zum Kommutator-Erwartungswert $frac(1, i planck) bra(psi) (op(A) op(H) - op(H) op(A)) ket(psi) = frac(1, i planck) expval([op(A), op(H)])$ zusammen!
 
 #herleitung(title: "Klassische Bewegungsgleichungen für Erwartungswerte")[
   Mit dem Hamilton-Operator $op(H) = frac(op(p)^2, 2m) + V(op(x))$ berechnen wir die Kommutatoren:
@@ -329,6 +332,13 @@ $ frac(d, d t) expval(op(A)) = frac(1, i planck) expval([op(A), op(H)]) + expval
   + *Impulsableitung:*
     $ [op(p), op(H)] = [op(p), V(op(x))] = - i planck frac(d V, d x) = - i planck V'(op(x)) $
     $ frac(d, d t) expval(op(p)) = - expval(V'(op(x))) $
+]
+
+#callout("Rechenhilfe & Gültigkeitsbereich: Kommutatoren im Alltag", rgb("#6b46c1"))[
+  - *Bedeutung & konkretes Rechenrezept:* Der Kommutator $[op(A), op(B)] = op(A) op(B) - op(B) op(A)$ misst, wie stark die Reihenfolge zweier Operationen ins Gewicht fällt ($= 0$ bedeutet Vertauschbarkeit). Im Alltag berechnet man ihn nach einem festen Schema: Man hängt rechts eine beliebige Testfunktion $psi(x)$ (bzw. einen Zustand $ket(psi)$) an, führt beide Reihenfolgen $op(A)(op(B) psi)$ und $op(B)(op(A) psi)$ Schritt für Schritt aus, achtet beim Ableiten strikt auf die *Produktregel* und zieht das zweite Ergebnis vom ersten ab (vgl. Abschnitt 3.2.2 für $[op(x), op(p)]$).
+  - *Wichtigste algebraische Regeln:*
+    $[op(A), op(A)] = 0$, $quad [op(A), op(B)] = -[op(B), op(A)]$, $quad [op(A), op(B) + op(C)] = [op(A), op(B)] + [op(A), op(C)]$, sowie die *Produktregel* $[op(A), op(B) op(C)] = [op(A), op(B)] op(C) + op(B) [op(A), op(C)]$ (woraus oben sofort $[op(x), op(p)^2] = [op(x), op(p)] op(p) + op(p) [op(x), op(p)] = 2 i planck op(p)$ folgt).
+  - *Gültigkeitsbereich nach Operatortyp:* Die Definition $[op(A), op(B)]$ ist rein algebraisch und gilt für *beliebige lineare Operatoren* (hermitesch, unitär oder nicht-hermitesche Leiteroperatoren wie $[op(a), op(a)^dagger] = op(bb(1))$). Die Ehrenfest-Gleichung in dieser Form setzt hingegen eine unitäre Zeitentwicklung mit *hermiteschem Hamilton-Operator* $op(H)$ voraus und wird typischerweise auf hermitesche Observablen $op(A)$ angewendet, damit ihre Erwartungswerte reelle Messmittelwerte beschreiben.
 ]
 
 *Der harmonische Oszillator als exakter Spezialfall:*
@@ -363,6 +373,13 @@ Wenden wir den Zeitentwicklungsoperator an, so bleibt der Zustand zu allen Zeite
 - Der Schwerpunkt vollführt eine reine klassische Kosinus-Schwingung mit der Periode $T = (2 pi) / omega$:
   $ expval(x)(t) = x_"shift" cos(omega t), wide expval(p)(t) = - m omega x_"shift" sin(omega t) $
 - Im Gegensatz zum freien Wellenpaket (das linear in der Zeit zerfließt) kompensiert das Parabelpotential die quantenmechanische Dispersion exakt: Das Wellenpaket schwingt für alle Zeiten formstabil zwischen den klassischen Umkehrpunkten $plus.minus x_"shift"$ hin und her!
+
+#intuition[
+  *Was ist die „Fock-Basis“ und warum zerfließt $|Psi_alpha (x, t)|^2$ nicht?*
+  Die *Fock-Basis* (Besetzungszahlbasis) ist schlicht die vollständige Orthonormalbasis der diskreten Energieeigenzustände ${ket(0), ket(1), ket(2), dots}$, in der jeder Basiszustand durch die Anzahl $n$ der Schwingungsquanten (den Eigenwert des Besetzungszahloperators $op(n) = op(a)^dagger op(a)$) eindeutig gekennzeichnet ist. Der kohärente Zustand $ket(alpha)$ ist eine maßgeschneiderte Superposition genau dieser $ket(n)$-Zustände mit poisson-verteilten Gewichten.
+
+  Dass diese Überlagerung im Gegensatz zum freien Teilchen *nicht* zerfließt, beruht auf zwei zusammenwirkenden Ursachen: *(1)* Das Parabelpotential übt jederzeit eine rücktreibende Kraft aus, die das Paket beständig wieder in die Mulde zurückzieht, statt es auseinanderlaufen zu lassen. *(2)* Weil alle Energieniveaus streng *äquidistant* sind ($Delta E = planck omega$), drehen sich sämtliche Phasenfaktoren $e^(-i E_n t \/ planck) = e^(-i omega t \/ 2) (e^(-i omega t))^n$ perfekt im Takt. Dadurch läuft schlicht der Parameter $alpha(t) = alpha e^(-i omega t)$ mit konstanter Kreisfrequenz $omega$ auf einem Kreis in der komplexen Ebene um – die Gauß-Glocke behält dauerhaft exakt dieselbe Breite $a_"ho"$, während ihr Schwerpunkt klassisch harmonisch schwingt.
+]
 
 === Das Bohrsche Korrespondenzprinzip für große Quantenzahlen
 Wie nähert sich die stationäre quantenmechanische Wahrscheinlichkeitsdichte $|phi.alt_n (x)|^2$ für große Quantenzahlen ($n >> 1$) dem klassischen Verhalten an?

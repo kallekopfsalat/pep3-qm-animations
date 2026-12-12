@@ -189,6 +189,9 @@ Da einlaufende und reflektierte Welle im selben Gebiet I ($V = 0$) mit derselben
 $ R = frac(|j_"refl"|, |j_"ein"|) = frac(v |B|^2, v |A|^2) = frac(|B|^2, |A|^2) = 1, wide T = 1 - R = 0 $
 Es findet *vollständige Reflexion* statt ($R = 1$). Dennoch dringt das Teilchen vor seiner Umkehr als evaneszente Welle messbar tief in die verbotene Barriere ein!
 
+*Mathematischer Hinweis (Betragsquadrate statt gewöhnlicher Quadrate):*
+Warum stehen in $R = |B|^2 \/ |A|^2$ (und genauso bei $T = (k' \/ k)(|C|^2 \/ |A|^2)$) konsequent *Betragsquadrate* statt einfacher Quadrate $B^2 \/ A^2$? Die Streuamplituden $A, B, C$ sind im Allgemeinen *komplexe Zahlen*, die sowohl den Amplitudenbetrag als auch eine Phasenverschiebung kodieren. Ein gewöhnliches Quadrat $z^2$ einer komplexen Zahl ist jedoch meist weiterhin komplex und kann sogar negativ sein (etwa $i^2 = -1$) – für Wahrscheinlichkeiten und Teilchenstromdichten wäre dies physikalisch sinnlos. Erst das *Betragsquadrat* $|z|^2 = z^* z$ löscht den komplexen Phasenfaktor vollständig aus und liefert stets eine reelle, nicht-negative Zahl (z. B. $|i|^2 = (-i) dot i = 1$).
+
 #callout("Typische Fehlvorstellung: Keine Energiedissipation trotz exponentiellem Abklingen", rgb("#b91c1c"))[
   Aus dem Alltag verbinden wir exponentielles Abklingen meist mit Reibung, Absorption oder zeitlicher Dämpfung. Bei der Potentialstufe für $E < V_0$ gibt es jedoch *keinerlei Energieverlust*: Das reelle Potential $V_0$ ist rein konservativ und wandelt nichts in Wärme um.
 

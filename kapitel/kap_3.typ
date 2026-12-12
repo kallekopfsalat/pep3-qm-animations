@@ -205,6 +205,13 @@ Wir untersuchen nun, wie der abstrakte Impulsoperator $op(p)$ wirkt, wenn wir ih
   )
 ]
 
+#callout("Praxishilfe: Basiswechsel, Heimspiel-Basis und Umgang mit Integralen", rgb("#2b6cb0"))[
+  - *Warum in eine kontinuierliche Orts- oder Impulsbasis wechseln, wenn eine diskrete Eigenbasis existiert?*
+    Auch wenn eine diskrete Basis von Energieeigenzuständen $ket(n)$ für Zeitentwicklungen äußerst praktisch ist, besitzt jeder Operator seine eigene *„Heimspiel-Basis“*, in der er nicht als komplizierte Ableitung, sondern als bloße Multiplikation wirkt: Im Ortsraum wird $op(x)$ (bzw. $V(op(x))$) einfach zur Zahl $x$ (bzw. $V(x)$), während im Impulsraum $op(p)^2$ und $op(E)_"kin"$ auf reine Multiplikation mit $planck^2 k^2$ bzw. $frac(planck^2 k^2, 2m)$ schrumpfen. Erst die Auswertung in dieser jeweiligen Heimspiel-Basis liefert die konkreten Zahlenwerte von Matrixelementen und Erwartungswerten, mit denen man anschließend bequem in der diskreten Basis weiterrechnen kann.
+  - *Zustand $ket(0)$ vs. Wellenfunktion $psi_0 (x)$ – und warum kein Doppelintegral entsteht:*
+    Man sollte sauber zwischen dem abstrakten Zustandsvektor $ket(0) = integral_(-oo)^oo d x' psi_0 (x') ket(x')$ und seiner *Ortswellenfunktion* $psi_0 (x) = braket(x, 0)$ (die selbst bereits ausgewertet ist und kein Integral mehr trägt) unterscheiden. Für die Impulswellenfunktion $tilde(psi)_0 (k) = braket(k, 0)$ wendet man die Fourier-Transformation daher genau *einmal* auf die fertige Funktion $psi_0 (x)$ an – es bleibt bei *einem einzigen Integral* über $x$ (bzw. $x'$). Tauchen beim formalen Einschieben von Vollständigkeitsrelationen dennoch zwei kontinuierliche Variablen $x$ und $x'$ auf, kollabiert das überzählige Integral unmittelbar mithilfe der Orthonormalitätsrelation $braket(x, x') = delta(x - x')$ (genau wie oben in der Herleitung für $braket(k, k') = delta(k - k')$). Berechnet man einen Erwartungswert $bra(n) op(A) ket(n)$ direkt in der Heimspiel-Basis von $op(A)$, bleibt von vornherein nur ein einziges Integral über $x$ oder $k$ stehen.
+]
+
 === Der kanonische Kommutator und die Unschärferelation
 Da die Operatoren $op(x)$ und $op(p)$ in Ortsdarstellung aus Multiplikation und Ableitung bestehen, untersuchen wir ihre Vertauschbarkeit:
 
