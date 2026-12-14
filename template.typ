@@ -284,7 +284,7 @@
           #text(size: 7.4pt, weight: "bold", fill: col-accent, tracking: 0.08em)[WEBSITE & SIMULATIONEN]
           #v(0.25em)
           #text(size: 8.8pt, fill: luma(40))[
-            Aktuelle PDF-Fassung (wird bei neuen Kapiteln automatisch unter demselben Link aktualisiert) & 10 interaktive HTML5-Simulationen:
+            Aktuelle PDF-Fassung (wird bei neuen Kapiteln automatisch unter demselben Link aktualisiert) & 11 interaktive HTML5-Simulationen:
           ]
           #v(0.3em)
           #link(sim-base-url)[#text(size: 8.3pt, weight: "bold", fill: col-primary)[kallekopfsalat.github.io/pep3-qm-animations ↗]]

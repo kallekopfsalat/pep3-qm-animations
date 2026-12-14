@@ -123,6 +123,10 @@ Da $L_x$ und $L_y$ unscharf sind ($expval(op(L)_x) = expval(op(L)_y) = 0$), vera
   content((1.0, 2.75), text(size: 8.5pt)[$|arrow(L)| = sqrt(6) planck$], anchor: "south", padding: 2pt, fill: white)
 })
 
+#simulation("11_kugelflaechenfunktionen.html", [Kugelflächenfunktionen $Y_l^m$ & Schnittebenen-Explorer])[
+  Untersuche die Kugelflächenfunktionen $Y_l^m (theta, phi.alt)$ bis $l = 25$ als drehbare deformierte Kugel, Farbprojektion, $|Y|^2$-Verteilung, 3D-Polarplot oder synchron in allen vier Ansichten nebeneinander – inklusive frei neigbarer Schnittebene und abgerollter 2D-Oszillationsprofile für $Re Y$, $Im Y$ und $|Y|$.
+]
+
 === Polardiagramme und reelle Orbitale
 Während die 3D-Klickwolken in Abschnitt 5.2.2 die vollständige räumliche Aufenthaltswahrscheinlichkeit $|R_(n l) (r) Y_l^m (theta, phi.alt)|^2$ (inklusive radialer Knotenflächen wie beim $2s$-Zustand) zeigen, betrachten wir im Folgenden isoliert nur die *reine Winkelverteilung* $|Y_l^m (theta, phi.alt)|^2$. Sie lässt sich anschaulich konstruieren, indem man die Winkelabhängigkeit über $theta in [0, pi]$ abrollt und anschließend in ein Polardiagramm überträgt:
 
@@ -135,8 +139,8 @@ Während die 3D-Klickwolken in Abschnitt 5.2.2 die vollständige räumliche Aufe
 - *$d_(z^2)$-Zustand ($l = 2, m = 0$):*
   $ Y_2^0 (theta, phi.alt) = 1/4 sqrt(frac(5, pi)) (2 cos^2 theta - sin^2 theta) = 1/4 sqrt(frac(5, pi)) (3 cos^2 theta - 1) $
   Besitzt zwei symmetrische Knotenkegel bei $theta approx 0.304 pi$ ($54.7 degree$) und $pi - 0.304 pi$, was im Polardiagramm zu den zwei Hauptkeulen entlang $z$ und einem Äquatorwulst führt.
-- *Zustände mit $m != 0$ und reelle Linearkombinationen:*
-  $ Y_1^(plus.minus 1) (theta, phi.alt) = minus.plus 1/2 sqrt(frac(3, 2 pi)) sin theta thin e^(plus.minus i phi.alt) $
+- #block(breakable: false)[*Zustände mit $m != 0$ und reelle Linearkombinationen:* \
+  $ Y_1^(plus.minus 1) (theta, phi.alt) = minus.plus 1/2 sqrt(frac(3, 2 pi)) sin theta thin e^(plus.minus i phi.alt) $]
   Wegen $|e^(plus.minus i phi.alt)|^2 = 1$ ist das Betragsquadrat $|Y_1^(plus.minus 1)|^2 prop sin^2 theta$ vollkommen rotationssymmetrisch um die $z$-Achse und besitzt am Äquator ($theta = pi/2$) sein Maximum – dieser komplexe Eigenzustand bildet also *keine Hantel-Struktur*, sondern einen Torus um die $z$-Achse!
 
   Um die aus der Chemie bekannten reellen Hantel-Orbitale entlang der $x$- und $y$-Achse zu erhalten, bildet man orthogonale Linearkombinationen der entarteten Eigenfunktionen $Y_1^(+1)$ und $Y_1^(-1)$:

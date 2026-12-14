@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11 · Kugelflächenfunktionen &amp; Schnittebenen-Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css">
+  <script data-goatcounter="https://kallekopfsalat.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+  <style>
+    .sh-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 330px) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .sh-cut-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 330px) minmax(0, 1.15fr) minmax(260px, 0.92fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .sh-cut-layout {
+        grid-template-columns: minmax(280px, 330px) minmax(0, 1fr);
+      }
+      .cut-plots-col {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+    }
+    @media (max-width: 860px) {
+      .sh-layout,
+      .sh-cut-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cut-plots-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .webgl-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 360px;
+      background: #fcfdff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+    .webgl-wrap:active {
+      cursor: grabbing;
+    }
+    .webgl-wrap.quad-mode {
+      aspect-ratio: 1.18 / 1;
+      min-height: 460px;
+    }
+    @media (max-width: 640px) {
+      .webgl-wrap {
+        aspect-ratio: 1 / 1;
+        min-height: 310px;
+      }
+      .webgl-wrap.quad-mode {
+        aspect-ratio: 1 / 1.05;
+        min-height: 340px;
+      }
+    }
+    .webgl-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .overlay-canvas {
+      pointer-events: none;
+    }
+    .cut-plots-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .step-btn {
+      width: 30px;
+      height: 28px;
+      padding: 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.83rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-row input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    select.select-input {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .rep-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.38rem;
+    }
+    .rep-grid .btn.span-2 {
+      grid-column: 1 / -1;
+    }
+    .viewer-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+    .drag-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    :fullscreen .fullscreen-host,
+    .fullscreen-host:fullscreen {
+      background: var(--bg);
+      padding: 0.85rem;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>Kugelflächenfunktionen Y<sub>l</sub><sup>m</sup> &amp; Schnittebenen-Explorer</h1>
+          <p class="subtitle">Deformierte Kugeln, Farbprojektionen, 3D-Polarplots &amp; interaktive 2D-Schnitte bis l = 25</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 5.3</span>
+    </nav>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="explorer">Tab A · 3D-Explorer &amp; 4-fach-Ansicht</button>
+      <button class="tab-btn" type="button" data-tab="cut">Tab B · Schnittebene &amp; 2D-Profile</button>
+    </div>
+
+    <div class="fullscreen-host" id="fsHost">
+      <!-- ==================== TAB A: EXPLORER ==================== -->
+      <div id="tab-explorer" class="tab-panel active">
+        <div class="sh-layout">
+          <aside class="controls-panel card">
+            <div class="control-group">
+              <div class="control-label"><span>Schnellauswahl (Presets)</span></div>
+              <div class="btn-row" id="presetRowA">
+                <button class="btn" type="button" data-l="0" data-m="0" data-a="0.35">s (0,0)</button>
+                <button class="btn" type="button" data-l="1" data-m="0" data-a="0.45">p<sub>z</sub> (1,0)</button>
+                <button class="btn" type="button" data-l="1" data-m="1" data-a="0.55">p<sub>+1</sub> (1,1)</button>
+                <button class="btn" type="button" data-l="2" data-m="0" data-a="0.40">d<sub>z²</sub> (2,0)</button>
+                <button class="btn" type="button" data-l="2" data-m="1" data-a="0.45">d<sub>xz</sub> (2,1)</button>
+                <button class="btn" type="button" data-l="3" data-m="2" data-a="0.40">f (3,2)</button>
+                <button class="btn" type="button" data-l="22" data-m="0" data-a="0.10">Y<sub>22</sub><sup>0</sup></button>
+                <button class="btn" type="button" data-l="22" data-m="11" data-a="0.25">Y<sub>22</sub><sup>11</sup></button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Drehimpulsgrad l (0 … 25)</span>
+                <span class="control-val" id="valLA">3</span>
+              </div>
+              <div class="step-row">
+                <button class="btn step-btn" type="button" id="decLA">−</button>
+                <input id="sliderLA" type="range" min="0" max="25" step="1" value="3">
+                <button class="btn step-btn" type="button" id="incLA">+</button>
+              </div>
+
+              <div class="control-label" style="margin-top:0.3rem;">
+                <span>Magnetische Ordnung m (−l … +l)</span>
+                <span class="control-val" id="valMA">1</span>
+              </div>
+              <div class="step-row">
+                <button class="btn step-btn" type="button" id="decMA">−</button>
+                <input id="sliderMA" type="range" min="-3" max="3" step="1" value="1">
+                <button class="btn step-btn" type="button" id="incMA">+</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Angezeigte Größe F</span></div>
+              <div class="btn-row" id="qtyBtns">
+                <button class="btn active" type="button" data-qty="re">Re Y</button>
+                <button class="btn" type="button" data-qty="im">Im Y</button>
+                <button class="btn" type="button" data-qty="abs">|Y|</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Darstellung</span></div>
+              <div class="rep-grid" id="repBtns">
+                <button class="btn active" type="button" data-rep="deformed">Deformierte Kugel</button>
+                <button class="btn" type="button" data-rep="color">Farbe auf Kugel</button>
+                <button class="btn" type="button" data-rep="prob">|Y|² auf Kugel</button>
+                <button class="btn" type="button" data-rep="polar">Polarplot</button>
+                <button class="btn span-2" type="button" data-rep="quad">Alle vier nebeneinander</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Deformation a</span>
+                <span class="control-val" id="valAA">0.40</span>
+              </div>
+              <input id="sliderAA" type="range" min="0.00" max="1.00" step="0.01" value="0.40">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Farbskala</span></div>
+              <select class="select-input" id="cmapA">
+                <option value="turbo" selected>Turbo (MATLAB)</option>
+                <option value="rdbu">RdBu (Divergierend)</option>
+                <option value="viridis">Viridis</option>
+                <option value="script">Skript-Blau / Rot</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Phasenrotation e<sup>i(mφ − τ)</sup></span>
+                <span class="control-val" id="valSpeedA">1.0×</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn primary" type="button" id="playBtnA">▶ Phase animieren</button>
+                <button class="btn" type="button" id="resetPhaseA">τ = 0</button>
+              </div>
+              <input id="speedSliderA" type="range" min="0.2" max="2.5" step="0.1" value="1.0">
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Drehimpuls |L|</div>
+                <div class="metric-val" id="metLA">√12 ħ</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Projektion L<sub>z</sub></div>
+                <div class="metric-val cyan" id="metLzA">+1 ħ</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Winkelknoten</div>
+                <div class="metric-val purple" id="metNodesA">l = 3 (2+1)</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="canvas-area card">
+            <div class="card-title">
+              <span id="titleA">Deformierte Kugel: r = 1 + a · Re Y<sub>3</sub><sup>1</sup></span>
+              <span class="chapter-badge emerald" id="badgeA">l = 3, m = +1</span>
+            </div>
+            <div class="webgl-wrap" id="wrapA">
+              <canvas id="glCanvasA"></canvas>
+              <canvas id="overlayCanvasA" class="overlay-canvas"></canvas>
+            </div>
+            <div class="viewer-footer">
+              <span class="drag-hint">Ziehen zum Drehen · Scrollen/Pinch zum Zoomen · Doppelklick = Reset</span>
+              <div class="btn-row">
+                <button class="btn" type="button" id="resetViewA">Ansicht zurücksetzen</button>
+                <button class="btn primary" type="button" id="fsBtnA">Vollbild</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB B: CUT PLANE ==================== -->
+      <div id="tab-cut" class="tab-panel">
+        <div class="sh-cut-layout">
+          <aside class="controls-panel card">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Drehimpulsgrad l (0 … 25)</span>
+                <span class="control-val" id="valLB">22</span>
+              </div>
+              <div class="step-row">
+                <button class="btn step-btn" type="button" id="decLB">−</button>
+                <input id="sliderLB" type="range" min="0" max="25" step="1" value="3">
+                <button class="btn step-btn" type="button" id="incLB">+</button>
+              </div>
+
+              <div class="control-label" style="margin-top:0.3rem;">
+                <span>Magnetische Ordnung m (−l … +l)</span>
+                <span class="control-val" id="valMB">1</span>
+              </div>
+              <div class="step-row">
+                <button class="btn step-btn" type="button" id="decMB">−</button>
+                <input id="sliderMB" type="range" min="-3" max="3" step="1" value="1">
+                <button class="btn step-btn" type="button" id="incMB">+</button>
+              </div>
+
+              <div class="btn-row" id="presetRowB" style="margin-top:0.25rem;">
+                <button class="btn" type="button" data-l="22" data-m="11" data-a="0.25">Y<sub>22</sub><sup>11</sup> (xy-Schnitt)</button>
+                <button class="btn" type="button" data-l="22" data-m="0" data-a="0.10">Y<sub>22</sub><sup>0</sup> (xz-Schnitt)</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Deformation a</span>
+                <span class="control-val" id="valAB">0.40</span>
+              </div>
+              <input id="sliderAB" type="range" min="0.00" max="1.00" step="0.01" value="0.40">
+
+              <label class="check-row" style="margin-top:0.2rem;">
+                <input type="checkbox" id="showRefSphere" checked>
+                <span>Transparente Referenzkugel r = 1</span>
+              </label>
+              <div class="control-label" style="margin-top:0.15rem;">
+                <span>Deckkraft Referenzkugel</span>
+                <span class="control-val" id="valOpacity">0.30</span>
+              </div>
+              <input id="sliderOpacity" type="range" min="0.05" max="0.70" step="0.01" value="0.30">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Schnittebene</span></div>
+              <label class="check-row">
+                <input type="checkbox" id="showCutPlane" checked>
+                <span>Schnittebene &amp; Kurven anzeigen</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="clipSphere" checked>
+                <span>Kugel aufschneiden (vorderen Teil entfernen)</span>
+              </label>
+              <div class="btn-row" style="margin-top:0.2rem;">
+                <button class="btn active" type="button" id="planeXY">xy</button>
+                <button class="btn" type="button" id="planeXZ">xz</button>
+                <button class="btn" type="button" id="planeYZ">yz</button>
+              </div>
+
+              <div class="control-label" style="margin-top:0.25rem;">
+                <span>Neigung gegen xy-Ebene</span>
+                <span class="control-val" id="valTilt">0°</span>
+              </div>
+              <input id="sliderTilt" type="range" min="0" max="90" step="1" value="0">
+
+              <div class="control-label">
+                <span>Rotation um z-Achse</span>
+                <span class="control-val" id="valRotZ">0°</span>
+              </div>
+              <input id="sliderRotZ" type="range" min="0" max="360" step="1" value="0">
+
+              <div class="control-label">
+                <span>Abstand d vom Ursprung</span>
+                <span class="control-val" id="valOffsetD">0.05</span>
+              </div>
+              <input id="sliderOffsetD" type="range" min="-0.95" max="0.95" step="0.01" value="0.05">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Kurven auf dem Schnittkreis</span></div>
+              <div class="btn-row" style="gap:0.75rem;">
+                <label class="check-row"><input type="checkbox" id="curveRe" checked><span style="font-weight:700;color:#111827;">— Re Y</span></label>
+                <label class="check-row"><input type="checkbox" id="curveIm" checked><span style="font-weight:700;color:#9d174d;">— Im Y</span></label>
+                <label class="check-row"><input type="checkbox" id="curveAbs" checked><span style="font-weight:700;color:#d97706;">— |Y|</span></label>
+              </div>
+              <div class="control-label" style="margin-top:0.35rem;"><span>Farbskala &amp; Animation</span></div>
+              <select class="select-input" id="cmapB">
+                <option value="turbo" selected>Turbo (MATLAB)</option>
+                <option value="rdbu">RdBu (Divergierend)</option>
+                <option value="viridis">Viridis</option>
+                <option value="script">Skript-Blau / Rot</option>
+              </select>
+              <div class="btn-row" style="margin-top:0.25rem;">
+                <button class="btn primary" type="button" id="playBtnB">▶ Phase animieren</button>
+                <button class="btn" type="button" id="resetPhaseB">τ = 0</button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="canvas-area card">
+            <div class="card-title">
+              <span id="titleB">Deformierte Kugel (aufgeschnitten): r = 1 + a · Re Y<sub>3</sub><sup>1</sup></span>
+              <span class="chapter-badge emerald" id="badgeB">ρ = 1.00</span>
+            </div>
+            <div class="webgl-wrap" id="wrapB">
+              <canvas id="glCanvasB"></canvas>
+              <canvas id="overlayCanvasB" class="overlay-canvas"></canvas>
+            </div>
+            <div class="viewer-footer">
+              <span class="drag-hint">Ziehen zum Drehen · Scrollen/Pinch zum Zoomen · Doppelklick = Reset</span>
+              <div class="btn-row">
+                <button class="btn" type="button" id="resetViewB">Ansicht zurücksetzen</button>
+                <button class="btn primary" type="button" id="fsBtnB">Vollbild</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cut-plots-col">
+            <div class="card">
+              <div class="card-title">
+                <span id="polarCutTitle">Polarschnitt: r(s) = ρ + a · F(s)</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="polarCutCanvas" width="440" height="400"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Funktionsverlauf entlang des Schnittkreises (s ∈ [0°, 360°])</span>
+              </div>
+              <div class="canvas-box">
+                <canvas id="linearCutCanvas" width="440" height="250"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Physikalischer Zusammenhang:</strong> Die Kugelflächenfunktionen <code>Y<sub>l</sub><sup>m</sup>(θ, φ) ∝ P<sub>l</sub><sup>|m|</sup>(cos θ) e<sup>imφ</sup></code> sind die universellen Winkel-Eigenfunktionen jedes zentralen Potentials. In der Ebene senkrecht zur <code>z</code>-Achse (Tab B, <code>xy</code>-Schnitt) schwingen Real- und Imaginärteil entlang des Umfangs genau <code>|m|</code>-mal mit konstantem Betrag <code>|Y|</code>; entlang eines Meridians (<code>xz</code>-Schnitt) erscheinen insgesamt <code>l − |m|</code> Polarknoten.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== MATHEMATIK: KUGELFLÄCHENFUNKTIONEN ====================
+      function normAssocLegendre(l, absM, x) {
+        var sinT = Math.sqrt(Math.max(0.0, 1.0 - x * x));
+        var pmm = 1.0 / Math.sqrt(4.0 * Math.PI);
+        if (absM > 0) {
+          var factor = 1.0;
+          for (var k = 1; k <= absM; k++) {
+            pmm *= -Math.sqrt((2.0 * k + 1.0) / (2.0 * k)) * sinT;
+          }
+        }
+        if (l === absM) return pmm;
+        var pmmp1 = x * Math.sqrt(2.0 * absM + 3.0) * pmm;
+        if (l === absM + 1) return pmmp1;
+        var pll = 0.0;
+        for (var ll = absM + 2; ll <= l; ll++) {
+          var a = Math.sqrt((4.0 * ll * ll - 1.0) / (ll * ll - absM * absM));
+          var b = Math.sqrt(((2.0 * ll + 1.0) * ((ll - 1) * (ll - 1) - absM * absM)) / ((2.0 * ll - 3.0) * (ll * ll - absM * absM)));
+          pll = a * x * pmmp1 - b * pmm;
+          pmm = pmmp1;
+          pmmp1 = pll;
+        }
+        return pll;
+      }
+
+      function sphericalHarmonic(l, m, theta, phi, tau) {
+        var absM = Math.abs(m);
+        var p = normAssocLegendre(l, absM, Math.cos(theta));
+        var sign = (m < 0 && (absM & 1) === 1) ? -1.0 : 1.0;
+        var amp = sign * p;
+        var phase = m * phi - (tau || 0.0);
+        var re = amp * Math.cos(phase);
+        var im = amp * Math.sin(phase);
+        var abs = Math.abs(p);
+        return { re: re, im: im, abs: abs, prob: p * p, amp: amp };
+      }
+
+      // ==================== FARBSKALEN ====================
+      function clamp01(t) {
+        return t < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);
+      }
+
+      // Google / MATLAB Turbo colormap polynomial approximation
+      function cmapTurbo(t) {
+        t = clamp01(t);
+        var r = 0.13572138 + t * (4.61539260 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943))));
+        var g = 0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * (4.27729857 + t * 2.82956604))));
+        var b = 0.10667330 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973))));
+        return [clamp01(r), clamp01(g), clamp01(b)];
+      }
+
+      function interpStops(stops, t) {
+        t = clamp01(t);
+        var n = stops.length - 1;
+        var scaled = t * n;
+        var idx = Math.min(n - 1, Math.floor(scaled));
+        var f = scaled - idx;
+        var c0 = stops[idx];
+        var c1 = stops[idx + 1];
+        return [
+          c0[0] + (c1[0] - c0[0]) * f,
+          c0[1] + (c1[1] - c0[1]) * f,
+          c0[2] + (c1[2] - c0[2]) * f
+        ];
+      }
+
+      var RDBU_STOPS = [
+        [0.10, 0.25, 0.62],
+        [0.29, 0.56, 0.85],
+        [0.95, 0.96, 0.98],
+        [0.90, 0.43, 0.32],
+        [0.68, 0.09, 0.15]
+      ];
+      var VIRIDIS_STOPS = [
+        [0.267, 0.005, 0.329],
+        [0.230, 0.322, 0.546],
+        [0.128, 0.567, 0.551],
+        [0.369, 0.789, 0.383],
+        [0.993, 0.906, 0.144]
+      ];
+      var SCRIPT_STOPS = [
+        [0.102, 0.212, 0.365],
+        [0.235, 0.490, 0.760],
+        [0.965, 0.973, 0.988],
+        [0.863, 0.310, 0.282],
+        [0.725, 0.110, 0.110]
+      ];
+
+      function evalColormap(name, t) {
+        if (name === 'rdbu') return interpStops(RDBU_STOPS, t);
+        if (name === 'viridis') return interpStops(VIRIDIS_STOPS, t);
+        if (name === 'script') return interpStops(SCRIPT_STOPS, t);
+        return cmapTurbo(t);
+      }
+
+      // ==================== MATRIX & VEKTOR-HELPER ====================
+      function mat4Identity() {
+        return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      }
+
+      function mat4Multiply(a, b) {
+        var out = new Float32Array(16);
+        for (var c = 0; c < 4; c++) {
+          for (var r = 0; r < 4; r++) {
+            out[c * 4 + r] =
+              a[0 * 4 + r] * b[c * 4 + 0] +
+              a[1 * 4 + r] * b[c * 4 + 1] +
+              a[2 * 4 + r] * b[c * 4 + 2] +
+              a[3 * 4 + r] * b[c * 4 + 3];
+          }
+        }
+        return out;
+      }
+
+      function mat4Perspective(fovy, aspect, near, far) {
+        var f = 1.0 / Math.tan(fovy * 0.5);
+        var nf = 1.0 / (near - far);
+        var out = new Float32Array(16);
+        out[0] = f / aspect;
+        out[5] = f;
+        out[10] = (far + near) * nf;
+        out[11] = -1.0;
+        out[14] = 2.0 * far * near * nf;
+        return out;
+      }
+
+      function mat4LookAt(eye, center, up) {
+        var fx = center[0] - eye[0], fy = center[1] - eye[1], fz = center[2] - eye[2];
+        var fl = Math.hypot(fx, fy, fz) || 1.0;
+        fx /= fl; fy /= fl; fz /= fl;
+        var sx = fy * up[2] - fz * up[1];
+        var sy = fz * up[0] - fx * up[2];
+        var sz = fx * up[1] - fy * up[0];
+        var sl = Math.hypot(sx, sy, sz) || 1.0;
+        sx /= sl; sy /= sl; sz /= sl;
+        var ux = sy * fz - sz * fy;
+        var uy = sz * fx - sx * fz;
+        var uz = sx * fy - sy * fx;
+        var out = mat4Identity();
+        out[0] = sx; out[4] = sy; out[8] = sz;
+        out[1] = ux; out[5] = uy; out[9] = uz;
+        out[2] = -fx; out[6] = -fy; out[10] = -fz;
+        out[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
+        out[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
+        out[14] = (fx * eye[0] + fy * eye[1] + fz * eye[2]);
+        return out;
+      }
+
+      function projectPoint(mvp, p, vpX, vpY, vpW, vpH) {
+        var x = mvp[0] * p[0] + mvp[4] * p[1] + mvp[8] * p[2] + mvp[12];
+        var y = mvp[1] * p[0] + mvp[5] * p[1] + mvp[9] * p[2] + mvp[13];
+        var w = mvp[3] * p[0] + mvp[7] * p[1] + mvp[11] * p[2] + mvp[15];
+        if (Math.abs(w) < 1e-6) return null;
+        var ndcX = x / w;
+        var ndcY = y / w;
+        return [
+          vpX + (ndcX * 0.5 + 0.5) * vpW,
+          vpY + (1.0 - (ndcY * 0.5 + 0.5)) * vpH
+        ];
+      }
+
+      // ==================== WEBGL 1.0 RENDERER ====================
+      var SURF_VS = [
+        'attribute vec3 aPos;',
+        'attribute vec3 aNorm;',
+        'attribute vec3 aColor;',
+        'uniform mat4 uMVP;',
+        'varying vec3 vWorldPos;',
+        'varying vec3 vNorm;',
+        'varying vec3 vColor;',
+        'void main() {',
+        '  vWorldPos = aPos;',
+        '  vNorm = aNorm;',
+        '  vColor = aColor;',
+        '  gl_Position = uMVP * vec4(aPos, 1.0);',
+        '}'
+      ].join('\n');
+
+      var SURF_FS = [
+        'precision mediump float;',
+        'varying vec3 vWorldPos;',
+        'varying vec3 vNorm;',
+        'varying vec3 vColor;',
+        'uniform vec3 uLightDir1;',
+        'uniform vec3 uLightDir2;',
+        'uniform float uAlpha;',
+        'uniform int uClipEnabled;',
+        'uniform vec3 uClipNormal;',
+        'uniform float uClipOffset;',
+        'uniform int uFlatColor;',
+        'void main() {',
+        '  if (uClipEnabled == 1 && dot(vWorldPos, uClipNormal) > uClipOffset) discard;',
+        '  if (uFlatColor == 1) {',
+        '    gl_FragColor = vec4(vColor, uAlpha);',
+        '    return;',
+        '  }',
+        '  vec3 n = normalize(vNorm);',
+        '  if (!gl_FrontFacing) n = -n;',
+        '  float diff1 = max(dot(n, normalize(uLightDir1)), 0.0);',
+        '  float diff2 = max(dot(n, normalize(uLightDir2)), 0.0);',
+        '  float backDim = gl_FrontFacing ? 1.0 : 0.86;',
+        '  float shade = (0.34 + 0.54 * diff1 + 0.22 * diff2) * backDim;',
+        '  vec3 col = clamp(vColor * shade, 0.0, 1.0);',
+        '  gl_FragColor = vec4(col, uAlpha);',
+        '}'
+      ].join('\n');
+
+      function compileShader(gl, type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh));
+        }
+        return sh;
+      }
+
+      function createRenderer(canvas) {
+        var gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+        if (!gl) return null;
+        var vs = compileShader(gl, gl.VERTEX_SHADER, SURF_VS);
+        var fs = compileShader(gl, gl.FRAGMENT_SHADER, SURF_FS);
+        var prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        var locs = {
+          aPos: gl.getAttribLocation(prog, 'aPos'),
+          aNorm: gl.getAttribLocation(prog, 'aNorm'),
+          aColor: gl.getAttribLocation(prog, 'aColor'),
+          uMVP: gl.getUniformLocation(prog, 'uMVP'),
+          uLightDir1: gl.getUniformLocation(prog, 'uLightDir1'),
+          uLightDir2: gl.getUniformLocation(prog, 'uLightDir2'),
+          uAlpha: gl.getUniformLocation(prog, 'uAlpha'),
+          uClipEnabled: gl.getUniformLocation(prog, 'uClipEnabled'),
+          uClipNormal: gl.getUniformLocation(prog, 'uClipNormal'),
+          uClipOffset: gl.getUniformLocation(prog, 'uClipOffset'),
+          uFlatColor: gl.getUniformLocation(prog, 'uFlatColor')
+        };
+
+        function makeMeshBuffer() {
+          return {
+            pos: gl.createBuffer(),
+            norm: gl.createBuffer(),
+            col: gl.createBuffer(),
+            idx: gl.createBuffer(),
+            count: 0
+          };
+        }
+
+        function uploadMesh(buf, data) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.pos);
+          gl.bufferData(gl.ARRAY_BUFFER, data.positions, gl.DYNAMIC_DRAW);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.norm);
+          gl.bufferData(gl.ARRAY_BUFFER, data.normals, gl.DYNAMIC_DRAW);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.col);
+          gl.bufferData(gl.ARRAY_BUFFER, data.colors, gl.DYNAMIC_DRAW);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.idx);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW);
+          buf.count = data.indices.length;
+        }
+
+        function drawMesh(buf, alpha, clipOn, clipNormal, clipOffset, flat) {
+          if (!buf.count) return;
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.pos);
+          gl.enableVertexAttribArray(locs.aPos);
+          gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.norm);
+          gl.enableVertexAttribArray(locs.aNorm);
+          gl.vertexAttribPointer(locs.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf.col);
+          gl.enableVertexAttribArray(locs.aColor);
+          gl.vertexAttribPointer(locs.aColor, 3, gl.FLOAT, false, 0, 0);
+
+          gl.uniform1f(locs.uAlpha, alpha);
+          gl.uniform1i(locs.uClipEnabled, clipOn ? 1 : 0);
+          if (clipOn) {
+            gl.uniform3fv(locs.uClipNormal, clipNormal);
+            gl.uniform1f(locs.uClipOffset, clipOffset);
+          }
+          gl.uniform1i(locs.uFlatColor, flat ? 1 : 0);
+
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.idx);
+          gl.drawElements(gl.TRIANGLES, buf.count, gl.UNSIGNED_SHORT, 0);
+        }
+
+        var linePosBuf = gl.createBuffer();
+        var lineNormBuf = gl.createBuffer();
+        var lineColBuf = gl.createBuffer();
+        function drawLines(positions, colors, clipOn, clipNormal, clipOffset) {
+          var n = positions.length / 3;
+          if (!n) return;
+          var norms = new Float32Array(positions.length);
+          for (var i = 2; i < norms.length; i += 3) norms[i] = 1.0;
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, linePosBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(locs.aPos);
+          gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineNormBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, norms, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(locs.aNorm);
+          gl.vertexAttribPointer(locs.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, lineColBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, colors, gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(locs.aColor);
+          gl.vertexAttribPointer(locs.aColor, 3, gl.FLOAT, false, 0, 0);
+
+          gl.uniform1f(locs.uAlpha, 1.0);
+          gl.uniform1i(locs.uClipEnabled, clipOn ? 1 : 0);
+          if (clipOn) {
+            gl.uniform3fv(locs.uClipNormal, clipNormal);
+            gl.uniform1f(locs.uClipOffset, clipOffset);
+          }
+          gl.uniform1i(locs.uFlatColor, 1);
+          gl.drawArrays(gl.LINES, 0, n);
+        }
+
+        return {
+          gl: gl,
+          prog: prog,
+          locs: locs,
+          makeMeshBuffer: makeMeshBuffer,
+          uploadMesh: uploadMesh,
+          drawMesh: drawMesh,
+          drawLines: drawLines
+        };
+      }
+
+      // ==================== MESH-GENERIERUNG ====================
+      function buildHarmonicMesh(opts) {
+        var l = opts.l;
+        var m = opts.m;
+        var qty = opts.qty;      // 're' | 'im' | 'abs'
+        var rep = opts.rep;      // 'deformed' | 'color' | 'prob' | 'polar'
+        var a = opts.a;
+        var cmap = opts.cmap;
+        var tau = opts.tau;
+        var nT = opts.nTheta;
+        var nP = opts.nPhi;
+
+        var rows = nT + 1;
+        var cols = nP + 1;
+        var vCount = rows * cols;
+        var positions = new Float32Array(vCount * 3);
+        var normals = new Float32Array(vCount * 3);
+        var colors = new Float32Array(vCount * 3);
+        var vals = new Float32Array(vCount);
+
+        var absM = Math.abs(m);
+        var sign = (m < 0 && (absM & 1) === 1) ? -1.0 : 1.0;
+
+        // Theta-abh. Faktor einmal pro Zeile berechnen (spart viel CPU bei hohem l)
+        var pTheta = new Float32Array(rows);
+        var sinTheta = new Float32Array(rows);
+        var cosTheta = new Float32Array(rows);
+        for (var i = 0; i < rows; i++) {
+          var th = (Math.PI * i) / nT;
+          sinTheta[i] = Math.sin(th);
+          cosTheta[i] = Math.cos(th);
+          pTheta[i] = normAssocLegendre(l, absM, cosTheta[i]);
+        }
+
+        var cosPhi = new Float32Array(cols);
+        var sinPhi = new Float32Array(cols);
+        var cosPhase = new Float32Array(cols);
+        var sinPhase = new Float32Array(cols);
+        for (var j = 0; j < cols; j++) {
+          var ph = (2.0 * Math.PI * j) / nP;
+          cosPhi[j] = Math.cos(ph);
+          sinPhi[j] = Math.sin(ph);
+          var ang = m * ph - tau;
+          cosPhase[j] = Math.cos(ang);
+          sinPhase[j] = Math.sin(ang);
+        }
+
+        var maxAbsF = 1e-6;
+        var maxProb = 1e-6;
+        for (var i = 0; i < rows; i++) {
+          var amp = sign * pTheta[i];
+          var ab = Math.abs(pTheta[i]);
+          var pr = ab * ab;
+          if (ab > maxAbsF) maxAbsF = ab;
+          if (pr > maxProb) maxProb = pr;
+          for (var j = 0; j < cols; j++) {
+            var v;
+            if (qty === 're') v = amp * cosPhase[j];
+            else if (qty === 'im') v = amp * sinPhase[j];
+            else v = ab;
+            vals[i * cols + j] = v;
+          }
+        }
+
+        // Farbbereich bestimmen
+        var minC, maxC;
+        if (rep === 'prob') {
+          minC = 0.0;
+          maxC = maxProb;
+        } else if (qty === 'abs') {
+          minC = 0.0;
+          maxC = maxAbsF;
+        } else {
+          minC = -maxAbsF;
+          maxC = maxAbsF;
+        }
+
+        var polarScale = 1.25 / maxAbsF;
+        var spanC = (maxC - minC) || 1.0;
+
+        for (var i = 0; i < rows; i++) {
+          var sT = sinTheta[i];
+          var cT = cosTheta[i];
+          var prVal = pTheta[i] * pTheta[i];
+          for (var j = 0; j < cols; j++) {
+            var idx = i * cols + j;
+            var f = vals[idx];
+            var r;
+            if (rep === 'deformed') r = Math.max(0.05, 1.0 + a * f);
+            else if (rep === 'polar') r = Math.abs(f) * polarScale;
+            else r = 1.0;
+
+            var x = r * sT * cosPhi[j];
+            var y = r * sT * sinPhi[j];
+            var z = r * cT;
+            positions[idx * 3] = x;
+            positions[idx * 3 + 1] = y;
+            positions[idx * 3 + 2] = z;
+
+            var cScalar = (rep === 'prob') ? prVal : f;
+            var tCol = (cScalar - minC) / spanC;
+            var rgb = evalColormap(cmap, tCol);
+            colors[idx * 3] = rgb[0];
+            colors[idx * 3 + 1] = rgb[1];
+            colors[idx * 3 + 2] = rgb[2];
+          }
+        }
+
+        // Glatte Vertex-Normalen per zentralen Differenzen
+        for (var i = 0; i < rows; i++) {
+          var i0 = i > 0 ? i - 1 : 0;
+          var i1 = i < nT ? i + 1 : nT;
+          for (var j = 0; j < cols; j++) {
+            var idx = i * cols + j;
+            if (i === 0 || i === nT) {
+              var s = (i === 0) ? 1.0 : -1.0;
+              normals[idx * 3] = 0.0;
+              normals[idx * 3 + 1] = 0.0;
+              normals[idx * 3 + 2] = s;
+              continue;
+            }
+            var j0 = (j - 1 + nP) % nP;
+            var j1 = (j + 1) % nP;
+            var a0 = (i0 * cols + j) * 3;
+            var a1 = (i1 * cols + j) * 3;
+            var b0 = (i * cols + j0) * 3;
+            var b1 = (i * cols + j1) * 3;
+            var tx = positions[a1] - positions[a0];
+            var ty = positions[a1 + 1] - positions[a0 + 1];
+            var tz = positions[a1 + 2] - positions[a0 + 2];
+            var px = positions[b1] - positions[b0];
+            var py = positions[b1 + 1] - positions[b0 + 1];
+            var pz = positions[b1 + 2] - positions[b0 + 2];
+            var nx = ty * pz - tz * py;
+            var ny = tz * px - tx * pz;
+            var nz = tx * py - ty * px;
+            var nl = Math.hypot(nx, ny, nz);
+            if (nl < 1e-7) {
+              nx = positions[idx * 3];
+              ny = positions[idx * 3 + 1];
+              nz = positions[idx * 3 + 2];
+              nl = Math.hypot(nx, ny, nz) || 1.0;
+            }
+            normals[idx * 3] = nx / nl;
+            normals[idx * 3 + 1] = ny / nl;
+            normals[idx * 3 + 2] = nz / nl;
+          }
+        }
+
+        var indices = new Uint16Array(nT * nP * 6);
+        var ptr = 0;
+        for (var i = 0; i < nT; i++) {
+          for (var j = 0; j < nP; j++) {
+            var p0 = i * cols + j;
+            var p1 = p0 + 1;
+            var p2 = (i + 1) * cols + j;
+            var p3 = p2 + 1;
+            indices[ptr++] = p0; indices[ptr++] = p2; indices[ptr++] = p1;
+            indices[ptr++] = p1; indices[ptr++] = p2; indices[ptr++] = p3;
+          }
+        }
+
+        return {
+          positions: positions,
+          normals: normals,
+          colors: colors,
+          indices: indices,
+          minC: minC,
+          maxC: maxC
+        };
+      }
+
+      function buildUnitSphereOverlay(nT, nP, r, rgb) {
+        var rows = nT + 1, cols = nP + 1, vCount = rows * cols;
+        var positions = new Float32Array(vCount * 3);
+        var normals = new Float32Array(vCount * 3);
+        var colors = new Float32Array(vCount * 3);
+        for (var i = 0; i < rows; i++) {
+          var th = (Math.PI * i) / nT;
+          var sT = Math.sin(th), cT = Math.cos(th);
+          for (var j = 0; j < cols; j++) {
+            var ph = (2.0 * Math.PI * j) / nP;
+            var nx = sT * Math.cos(ph), ny = sT * Math.sin(ph), nz = cT;
+            var idx = (i * cols + j) * 3;
+            positions[idx] = r * nx; positions[idx + 1] = r * ny; positions[idx + 2] = r * nz;
+            normals[idx] = nx; normals[idx + 1] = ny; normals[idx + 2] = nz;
+            colors[idx] = rgb[0]; colors[idx + 1] = rgb[1]; colors[idx + 2] = rgb[2];
+          }
+        }
+        var indices = new Uint16Array(nT * nP * 6);
+        var ptr = 0;
+        for (var i = 0; i < nT; i++) {
+          for (var j = 0; j < nP; j++) {
+            var p0 = i * cols + j, p1 = p0 + 1, p2 = (i + 1) * cols + j, p3 = p2 + 1;
+            indices[ptr++] = p0; indices[ptr++] = p2; indices[ptr++] = p1;
+            indices[ptr++] = p1; indices[ptr++] = p2; indices[ptr++] = p3;
+          }
+        }
+        return { positions: positions, normals: normals, colors: colors, indices: indices };
+      }
+
+      // ==================== SCHNITTEBENEN-GEOMETRIE ====================
+      function getCutPlaneBasis(tiltDeg, rotZDeg) {
+        var al = (tiltDeg * Math.PI) / 180.0;
+        var ga = (rotZDeg * Math.PI) / 180.0;
+        var cA = Math.cos(al), sA = Math.sin(al);
+        var cG = Math.cos(ga), sG = Math.sin(ga);
+        // u, v in der Schnittebene, n = u x v als Normalenvektor
+        var u = [cG, sG, 0.0];
+        var v = [-sG * cA, cG * cA, sA];
+        var n = [sG * sA, -cG * sA, cA];
+        return { u: u, v: v, n: n };
+      }
+
+      function computeCutProfile(l, m, a, tau, tiltDeg, rotZDeg, offsetD, steps) {
+        var basis = getCutPlaneBasis(tiltDeg, rotZDeg);
+        var u = basis.u, v = basis.v, n = basis.n;
+        var rho = Math.sqrt(Math.max(0.0, 1.0 - offsetD * offsetD));
+        var pts = [];
+        var maxAbs = 1e-6;
+        for (var k = 0; k <= steps; k++) {
+          var s = (2.0 * Math.PI * k) / steps;
+          var cs = Math.cos(s), ss = Math.sin(s);
+          var px = offsetD * n[0] + rho * (cs * u[0] + ss * v[0]);
+          var py = offsetD * n[1] + rho * (cs * u[1] + ss * v[1]);
+          var pz = offsetD * n[2] + rho * (cs * u[2] + ss * v[2]);
+          var theta = Math.acos(Math.max(-1.0, Math.min(1.0, pz)));
+          var phi = Math.atan2(py, px);
+          var sh = sphericalHarmonic(l, m, theta, phi, tau);
+          if (sh.abs > maxAbs) maxAbs = sh.abs;
+          pts.push({
+            s: s,
+            p: [px, py, pz],
+            re: sh.re,
+            im: sh.im,
+            abs: sh.abs
+          });
+        }
+        return { basis: basis, rho: rho, d: offsetD, pts: pts, maxAbs: maxAbs, a: a };
+      }
+
+      // ==================== 3D-ACHSEN & KURVEN FÜR WEBGL ====================
+      function buildAxesLines(len) {
+        var pos = new Float32Array([
+          -len, 0, 0, len, 0, 0,
+          0, -len, 0, 0, len, 0,
+          0, 0, -len, 0, 0, len
+        ]);
+        var col = new Float32Array(pos.length);
+        for (var i = 0; i < col.length; i += 3) {
+          col[i] = 0.14; col[i + 1] = 0.18; col[i + 2] = 0.24;
+        }
+        return { pos: pos, col: col };
+      }
+
+      // ==================== 2D OVERLAY-ZEICHNUNG (ACHSENLABELS, TITEL, COLORBAR) ====================
+      function drawColorbar(ctx, x, y, w, h, cmap, minVal, maxVal, fontPx) {
+        var gradSteps = 48;
+        for (var k = 0; k < gradSteps; k++) {
+          var tTop = 1.0 - (k + 0.5) / gradSteps;
+          var rgb = evalColormap(cmap, tTop);
+          ctx.fillStyle = 'rgb(' + Math.round(rgb[0] * 255) + ',' + Math.round(rgb[1] * 255) + ',' + Math.round(rgb[2] * 255) + ')';
+          var y0 = y + (k / gradSteps) * h;
+          var y1 = y + ((k + 1) / gradSteps) * h + 0.6;
+          ctx.fillRect(x, y0, w, y1 - y0);
+        }
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = fontPx + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        var ticks = (minVal < -1e-6) ? [maxVal, 0, minVal] : [maxVal, 0.5 * (maxVal + minVal), minVal];
+        var span = (maxVal - minVal) || 1.0;
+        for (var i = 0; i < ticks.length; i++) {
+          var tv = ticks[i];
+          var ty = y + (1.0 - (tv - minVal) / span) * h;
+          ctx.beginPath();
+          ctx.moveTo(x + w, ty);
+          ctx.lineTo(x + w + 4, ty);
+          ctx.stroke();
+          var lbl = Math.abs(tv) < 1e-4 ? '0.0' : tv.toFixed(Math.abs(tv) < 0.1 ? 2 : 1);
+          ctx.fillText(lbl, x + w + 6, ty);
+        }
+      }
+
+      function drawAxisLabels(ctx, mvp, vpX, vpY, vpW, vpH, axisLen, fontPx) {
+        var axes = [
+          { pt: [axisLen * 1.10, 0, 0], txt: 'x' },
+          { pt: [0, axisLen * 1.10, 0], txt: 'y' },
+          { pt: [0, 0, axisLen * 1.10], txt: 'z' }
+        ];
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'italic bold ' + fontPx + 'px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (var i = 0; i < axes.length; i++) {
+          var p2 = projectPoint(mvp, axes[i].pt, vpX, vpY, vpW, vpH);
+          if (!p2) continue;
+          if (p2[0] < vpX + 10 || p2[0] > vpX + vpW - 10 || p2[1] < vpY + 10 || p2[1] > vpY + vpH - 10) continue;
+          ctx.fillText(axes[i].txt, p2[0], p2[1]);
+        }
+      }
+
+      // ==================== TAB B: 2D SCHNITT-PLOTS ====================
+      function drawPolarCutCanvas(canvas, prof, showCurves) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var rect = canvas.getBoundingClientRect();
+        var wCss = rect.width || 420;
+        var hCss = Math.round(wCss * 0.88);
+        if (canvas.width !== Math.round(wCss * dpr) || canvas.height !== Math.round(hCss * dpr)) {
+          canvas.width = Math.round(wCss * dpr);
+          canvas.height = Math.round(hCss * dpr);
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, wCss, hCss);
+        ctx.fillStyle = '#fcfdff';
+        ctx.fillRect(0, 0, wCss, hCss);
+
+        var maxR = Math.max(1.08, prof.rho + prof.a * prof.maxAbs * 1.06);
+        var padT = 26, padB = 18, padX = 18;
+        var availW = wCss - padX * 2;
+        var availH = hCss - padT - padB;
+        var scale = 0.45 * Math.min(availW, availH) / maxR;
+        var cx = wCss * 0.53;
+        var cy = padT + availH * 0.50;
+
+        // Achsenkreuz in der Schnittebene
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR * scale * 1.08, cy);
+        ctx.lineTo(cx + maxR * scale * 1.08, cy);
+        ctx.moveTo(cx, cy + maxR * scale * 1.08);
+        ctx.lineTo(cx, cy - maxR * scale * 1.08);
+        ctx.stroke();
+
+        // Referenzkreis r = rho
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, prof.rho * scale, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+
+        // Winkelpfeil s
+        var rArr = Math.max(0.32, prof.rho * 0.58) * scale;
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rArr, 0, -0.58, true);
+        ctx.stroke();
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 12px Georgia, serif';
+        ctx.fillText('s', cx + rArr * 0.80, cy - rArr * 0.36);
+
+        // Kurven r(s) = rho + a * F(s)
+        function plotPolarCurve(field, color, lw) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          for (var k = 0; k < prof.pts.length; k++) {
+            var p = prof.pts[k];
+            var rad = Math.max(0.0, prof.rho + prof.a * p[field]) * scale;
+            var px = cx + rad * Math.cos(p.s);
+            var py = cy - rad * Math.sin(p.s);
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+        if (showCurves.abs) plotPolarCurve('abs', '#d97706', 1.8);
+        if (showCurves.im) plotPolarCurve('im', '#9d174d', 1.55);
+        if (showCurves.re) plotPolarCurve('re', '#111827', 1.85);
+
+        // Markierung s = 0
+        var r0 = Math.max(0.0, prof.rho + prof.a * prof.pts[0].re) * scale;
+        ctx.fillStyle = '#9d174d';
+        ctx.beginPath();
+        ctx.arc(cx + r0, cy, 3.2, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // Mini-Legende oben links
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        var lx = 10, ly = 14;
+        ctx.fillStyle = '#475569';
+        ctx.fillText('--- Kreis ρ = ' + prof.rho.toFixed(2), lx, ly);
+        if (showCurves.re) { ctx.fillStyle = '#111827'; ctx.fillText('— ρ + a·Re Y', lx, ly + 15); }
+        if (showCurves.im) { ctx.fillStyle = '#9d174d'; ctx.fillText('— ρ + a·Im Y', lx, ly + 30); }
+        if (showCurves.abs) { ctx.fillStyle = '#d97706'; ctx.fillText('— ρ + a·|Y|', lx, ly + 45); }
+      }
+
+      function drawLinearCutCanvas(canvas, prof, showCurves) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var rect = canvas.getBoundingClientRect();
+        var wCss = rect.width || 420;
+        var hCss = Math.round(wCss * 0.56);
+        if (canvas.width !== Math.round(wCss * dpr) || canvas.height !== Math.round(hCss * dpr)) {
+          canvas.width = Math.round(wCss * dpr);
+          canvas.height = Math.round(hCss * dpr);
+        }
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, wCss, hCss);
+        ctx.fillStyle = '#fcfdff';
+        ctx.fillRect(0, 0, wCss, hCss);
+
+        var padL = 42, padR = 14, padT = 14, padB = 28;
+        var pw = wCss - padL - padR;
+        var ph = hCss - padT - padB;
+        var yLim = Math.max(0.2, prof.maxAbs * 1.12);
+
+        function mapX(s) { return padL + (s / (2 * Math.PI)) * pw; }
+        function mapY(v) { return padT + (0.5 - v / (2.0 * yLim)) * ph; }
+
+        // Rahmen & Nulllinie
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padL, padT, pw, ph);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(0));
+        ctx.lineTo(padL + pw, mapY(0));
+        ctx.stroke();
+
+        // Ticks y
+        ctx.fillStyle = '#475569';
+        ctx.font = '10.5px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        var yStep = yLim > 1.0 ? 0.5 : (yLim > 0.35 ? 0.2 : 0.1);
+        for (var yv = -Math.floor(yLim / yStep) * yStep; yv <= yLim + 1e-6; yv += yStep) {
+          var yy = mapY(yv);
+          if (yy < padT + 4 || yy > padT + ph - 4) continue;
+          ctx.fillText(Math.abs(yv) < 1e-6 ? '0.0' : yv.toFixed(1), padL - 5, yy);
+        }
+
+        // Ticks x (0, 90, 180, 270, 360)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (var deg = 0; deg <= 360; deg += 90) {
+          var xx = padL + (deg / 360.0) * pw;
+          ctx.beginPath();
+          ctx.moveTo(xx, padT + ph);
+          ctx.lineTo(xx, padT + ph + 4);
+          ctx.stroke();
+          ctx.fillText(deg + '°', xx, padT + ph + 6);
+        }
+
+        function plotLin(field, color, lw) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          for (var k = 0; k < prof.pts.length; k++) {
+            var px = mapX(prof.pts[k].s);
+            var py = mapY(prof.pts[k][field]);
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        if (showCurves.abs) plotLin('abs', '#d97706', 1.75);
+        if (showCurves.im) plotLin('im', '#9d174d', 1.4);
+        if (showCurves.re) plotLin('re', '#111827', 1.7);
+      }
+
+      // ==================== ZUSTAND & CONTROLLER ====================
+      var state = {
+        tab: 'explorer',
+        l: 3,
+        m: 1,
+        qty: 're',         // 're' | 'im' | 'abs'
+        rep: 'deformed',   // 'deformed' | 'color' | 'prob' | 'polar' | 'quad'
+        a: 0.40,
+        cmap: 'turbo',
+        tau: 0.0,
+        playing: false,
+        speed: 1.0,
+        // Camera
+        camAzim: -2.35,    // Blick wie Vorlesung (+x rechts-hinten, +y links-hinten, +z oben)
+        camElev: 0.42,
+        camDist: 4.15,
+        // Cut plane (Tab B)
+        showRefSphere: true,
+        refOpacity: 0.30,
+        showCutPlane: true,
+        clipSphere: true,
+        tiltDeg: 0,
+        rotZDeg: 0,
+        offsetD: 0.05,
+        curveRe: true,
+        curveIm: true,
+        curveAbs: true
+      };
+
+      var rendererA = createRenderer(document.getElementById('glCanvasA'));
+      var rendererB = createRenderer(document.getElementById('glCanvasB'));
+
+      // Mesh Buffers Tab A (4 für Quad-Modus)
+      var quadReps = ['deformed', 'color', 'prob', 'polar'];
+      var meshBufsA = quadReps.map(function () { return rendererA.makeMeshBuffer(); });
+      var metaQuadA = quadReps.map(function () { return { minC: -1, maxC: 1, title: '' }; });
+
+      // Mesh Buffers Tab B
+      var meshBufB = rendererB.makeMeshBuffer();
+      var refBufB = rendererB.makeMeshBuffer();
+      var refUploadedB = false;
+
+      var dirtyA = true;
+      var dirtyB = true;
+
+      function getSubscript(n) { return String(n); }
+
+      function qtyLabelHTML(qty, l, m) {
+        var q = qty === 're' ? 'Re ' : (qty === 'im' ? 'Im ' : '|') ;
+        var end = qty === 'abs' ? '|' : '';
+        return q + 'Y<sub>' + l + '</sub><sup>' + m + '</sup>' + end;
+      }
+
+      function qtyLabelPlain(qty, l, m) {
+        if (qty === 'abs') return '|Y(' + l + ',' + m + ')|';
+        return (qty === 're' ? 'Re ' : 'Im ') + 'Y(' + l + ',' + m + ')';
+      }
+
+      function syncAllControls() {
+        document.getElementById('sliderLA').value = state.l;
+        document.getElementById('valLA').textContent = state.l;
+        document.getElementById('sliderLB').value = state.l;
+        document.getElementById('valLB').textContent = state.l;
+
+        var sMA = document.getElementById('sliderMA');
+        var sMB = document.getElementById('sliderMB');
+        sMA.min = -state.l; sMA.max = state.l; sMA.value = state.m;
+        sMB.min = -state.l; sMB.max = state.l; sMB.value = state.m;
+        var mTxt = (state.m > 0 ? '+' : '') + state.m;
+        document.getElementById('valMA').textContent = state.m;
+        document.getElementById('valMB').textContent = state.m;
+
+        document.getElementById('sliderAA').value = state.a;
+        document.getElementById('valAA').textContent = state.a.toFixed(2);
+        document.getElementById('sliderAB').value = state.a;
+        document.getElementById('valAB').textContent = state.a.toFixed(2);
+
+        document.getElementById('cmapA').value = state.cmap;
+        document.getElementById('cmapB').value = state.cmap;
+
+        document.getElementById('badgeA').textContent = 'l = ' + state.l + ', m = ' + mTxt;
+        var rho = Math.sqrt(Math.max(0.0, 1.0 - state.offsetD * state.offsetD));
+        document.getElementById('badgeB').textContent = 'ρ = ' + rho.toFixed(2);
+
+        // Titel aktualisieren
+        var titleA = document.getElementById('titleA');
+        var qh = qtyLabelHTML(state.qty, state.l, state.m);
+        if (state.rep === 'deformed') titleA.innerHTML = 'Deformierte Kugel: r = 1 + a · ' + qh;
+        else if (state.rep === 'color') titleA.innerHTML = 'Einheitskugel, Farbe = ' + qh;
+        else if (state.rep === 'prob') titleA.innerHTML = 'Einheitskugel, Farbe = |Y<sub>' + state.l + '</sub><sup>' + state.m + '</sup>|²';
+        else if (state.rep === 'polar') titleA.innerHTML = 'Polarplot: r ∝ |' + qh + '|';
+        else titleA.innerHTML = 'Alle vier Darstellungen · ' + qh;
+
+        document.getElementById('titleB').innerHTML = 'Deformierte Kugel: r = 1 + a · Re Y<sub>' + state.l + '</sub><sup>' + state.m + '</sup>';
+
+        // Live-Metriken
+        var ll1 = state.l * (state.l + 1);
+        document.getElementById('metLA').textContent = '√' + ll1 + ' ħ (' + Math.sqrt(ll1).toFixed(2) + ' ħ)';
+        document.getElementById('metLzA').textContent = mTxt + ' ħ';
+        var azN = Math.abs(state.m);
+        var polN = state.l - azN;
+        document.getElementById('metNodesA').textContent = 'l = ' + state.l + ' (' + polN + ' polar, ' + azN + ' az.)';
+
+        // Wrap Klasse für Quad
+        document.getElementById('wrapA').classList.toggle('quad-mode', state.rep === 'quad');
+
+        // Preset-Highlight
+        document.querySelectorAll('#presetRowA .btn').forEach(function (b) {
+          var bl = parseInt(b.dataset.l, 10);
+          var bm = parseInt(b.dataset.m, 10);
+          b.classList.toggle('active', bl === state.l && bm === state.m);
+        });
+        document.querySelectorAll('#qtyBtns .btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.qty === state.qty);
+        });
+        document.querySelectorAll('#repBtns .btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.rep === state.rep);
+        });
+
+        var playLabel = state.playing ? '⏸ Pause' : '▶ Phase animieren';
+        document.getElementById('playBtnA').textContent = playLabel;
+        document.getElementById('playBtnB').textContent = playLabel;
+      }
+
+      function rebuildMeshesA() {
+        var isQuad = state.rep === 'quad';
+        var nT = isQuad ? 76 : (state.l > 12 ? 120 : 88);
+        var nP = isQuad ? 136 : (state.l > 12 ? 210 : 156);
+        var targets = isQuad ? [0, 1, 2, 3] : [quadReps.indexOf(state.rep)];
+        for (var k = 0; k < targets.length; k++) {
+          var rIdx = targets[k];
+          var repName = quadReps[rIdx];
+          var data = buildHarmonicMesh({
+            l: state.l,
+            m: state.m,
+            qty: state.qty,
+            rep: repName,
+            a: state.a,
+            cmap: state.cmap,
+            tau: state.tau,
+            nTheta: nT,
+            nPhi: nP
+          });
+          rendererA.uploadMesh(meshBufsA[rIdx], data);
+          metaQuadA[rIdx] = {
+            minC: data.minC,
+            maxC: data.maxC,
+            rep: repName
+          };
+        }
+        dirtyA = false;
+      }
+
+      var cachedCutProfile = null;
+      function rebuildMeshesB() {
+        var nT = state.l > 12 ? 116 : 84;
+        var nP = state.l > 12 ? 204 : 152;
+        var data = buildHarmonicMesh({
+          l: state.l,
+          m: state.m,
+          qty: 're',
+          rep: 'deformed',
+          a: state.a,
+          cmap: state.cmap,
+          tau: state.tau,
+          nTheta: nT,
+          nPhi: nP
+        });
+        rendererB.uploadMesh(meshBufB, data);
+        meshBufB.minC = data.minC;
+        meshBufB.maxC = data.maxC;
+
+        if (!refUploadedB) {
+          var refData = buildUnitSphereOverlay(48, 84, 1.0, [0.58, 0.72, 0.88]);
+          rendererB.uploadMesh(refBufB, refData);
+          refUploadedB = true;
+        }
+        cachedCutProfile = computeCutProfile(
+          state.l, state.m, state.a, state.tau,
+          state.tiltDeg, state.rotZDeg, state.offsetD, 260
+        );
+        dirtyB = false;
+      }
+
+      function computeCamera(aspect) {
+        var d = state.camDist;
+        var ce = Math.cos(state.camElev), se = Math.sin(state.camElev);
+        var ca = Math.cos(state.camAzim), sa = Math.sin(state.camAzim);
+        var eye = [d * ce * ca, d * ce * sa, d * se];
+        var view = mat4LookAt(eye, [0, 0, 0], [0, 0, 1]);
+        var proj = mat4Perspective(38 * Math.PI / 180, aspect, 0.1, 30.0);
+        var mvp = mat4Multiply(proj, view);
+        var light1 = [eye[0] - 0.8, eye[1] + 0.6, eye[2] + 1.8];
+        var light2 = [-eye[0] * 0.6 + 1.0, -eye[1] * 0.6, 0.4];
+        return { mvp: mvp, light1: light1, light2: light2 };
+      }
+
+      function syncOverlaySize(glCanvas, overlayCanvas) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var rect = glCanvas.getBoundingClientRect();
+        var w = Math.max(100, Math.round(rect.width * dpr));
+        var h = Math.max(100, Math.round(rect.height * dpr));
+        if (glCanvas.width !== w || glCanvas.height !== h) {
+          glCanvas.width = w; glCanvas.height = h;
+        }
+        if (overlayCanvas.width !== w || overlayCanvas.height !== h) {
+          overlayCanvas.width = w; overlayCanvas.height = h;
+        }
+        return { w: w, h: h, dpr: dpr, wCss: rect.width, hCss: rect.height };
+      }
+
+      var axesData = buildAxesLines(1.52);
+
+      function renderA() {
+        if (dirtyA) rebuildMeshesA();
+        var glCanvas = document.getElementById('glCanvasA');
+        var ovCanvas = document.getElementById('overlayCanvasA');
+        var sz = syncOverlaySize(glCanvas, ovCanvas);
+        var gl = rendererA.gl;
+        var ctx = ovCanvas.getContext('2d');
+        ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
+        ctx.clearRect(0, 0, sz.wCss, sz.hCss);
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        gl.clearColor(0.988, 0.992, 1.0, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        if (state.rep !== 'quad') {
+          var rIdx = quadReps.indexOf(state.rep);
+          var cbW = Math.min(82, sz.wCss * 0.16);
+          var vpW = sz.w - Math.round(cbW * sz.dpr);
+          var cam = computeCamera((vpW / sz.h) || 1);
+          gl.viewport(0, 0, vpW, sz.h);
+          gl.uniformMatrix4fv(rendererA.locs.uMVP, false, cam.mvp);
+          gl.uniform3fv(rendererA.locs.uLightDir1, cam.light1);
+          gl.uniform3fv(rendererA.locs.uLightDir2, cam.light2);
+          rendererA.drawLines(axesData.pos, axesData.col, false);
+          rendererA.drawMesh(meshBufsA[rIdx], 1.0, false, null, 0, false);
+
+          drawAxisLabels(ctx, cam.mvp, 0, 0, sz.wCss - cbW, sz.hCss, 1.52, 14);
+          var meta = metaQuadA[rIdx];
+          drawColorbar(ctx, sz.wCss - cbW + 6, 26, 14, sz.hCss - 52, state.cmap, meta.minC, meta.maxC, 11);
+        } else {
+          var halfW = Math.floor(sz.w / 2), halfH = Math.floor(sz.h / 2);
+          var halfWCss = sz.wCss * 0.5, halfHCss = sz.hCss * 0.5;
+          var quadTitles = [
+            'Deformiert: r = 1 + a·F',
+            'Farbe auf Einheitskugel',
+            '|Y|² auf Einheitskugel',
+            'Polarplot: r ∝ |F|'
+          ];
+          var cbWQuad = Math.min(54, halfWCss * 0.19);
+          var subAspect = ((halfWCss - cbWQuad) / halfHCss) || 1;
+          var camQ = computeCamera(subAspect);
+          gl.uniformMatrix4fv(rendererA.locs.uMVP, false, camQ.mvp);
+          gl.uniform3fv(rendererA.locs.uLightDir1, camQ.light1);
+          gl.uniform3fv(rendererA.locs.uLightDir2, camQ.light2);
+
+          for (var q = 0; q < 4; q++) {
+            var col = q % 2;
+            var row = Math.floor(q / 2);
+            var vxCss = col * halfWCss;
+            var vyCss = row * halfHCss;
+            var glVpX = Math.round(vxCss * sz.dpr);
+            var glVpY = Math.round((1 - row) * halfH);
+            var glVpW = Math.max(10, Math.round((halfWCss - cbWQuad) * sz.dpr));
+            gl.viewport(glVpX, glVpY, glVpW, halfH);
+            rendererA.drawLines(axesData.pos, axesData.col, false);
+            rendererA.drawMesh(meshBufsA[q], 1.0, false, null, 0, false);
+
+            drawAxisLabels(ctx, camQ.mvp, vxCss, vyCss, halfWCss - cbWQuad, halfHCss, 1.52, 11.5);
+            ctx.fillStyle = '#1a365d';
+            ctx.font = 'bold 11.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(quadTitles[q], vxCss + (halfWCss - cbWQuad) * 0.5, vyCss + 6);
+            var mQ = metaQuadA[q];
+            drawColorbar(ctx, vxCss + halfWCss - cbWQuad + 2, vyCss + 24, 10, halfHCss - 36, state.cmap, mQ.minC, mQ.maxC, 9.5);
+          }
+
+          // Trennlinien für 2x2
+          ctx.strokeStyle = '#d8e1ec';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(halfWCss, 0); ctx.lineTo(halfWCss, sz.hCss);
+          ctx.moveTo(0, halfHCss); ctx.lineTo(sz.wCss, halfHCss);
+          ctx.stroke();
+        }
+      }
+
+      function renderB() {
+        if (dirtyB) rebuildMeshesB();
+        var glCanvas = document.getElementById('glCanvasB');
+        var ovCanvas = document.getElementById('overlayCanvasB');
+        var sz = syncOverlaySize(glCanvas, ovCanvas);
+        var gl = rendererB.gl;
+        var ctx = ovCanvas.getContext('2d');
+        ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
+        ctx.clearRect(0, 0, sz.wCss, sz.hCss);
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.clearColor(0.988, 0.992, 1.0, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        var cbW = Math.min(76, sz.wCss * 0.16);
+        var vpW = sz.w - Math.round(cbW * sz.dpr);
+        var cam = computeCamera((vpW / sz.h) || 1);
+        gl.viewport(0, 0, vpW, sz.h);
+        gl.uniformMatrix4fv(rendererB.locs.uMVP, false, cam.mvp);
+        gl.uniform3fv(rendererB.locs.uLightDir1, cam.light1);
+        gl.uniform3fv(rendererB.locs.uLightDir2, cam.light2);
+
+        rendererB.drawLines(axesData.pos, axesData.col, false);
+
+        var clipNormal = new Float32Array(cachedCutProfile.basis.n);
+        var clipOffset = state.offsetD;
+        gl.disable(gl.BLEND);
+        rendererB.drawMesh(meshBufB, 1.0, state.clipSphere, clipNormal, clipOffset, false);
+
+        // Schnittebenen-Ring & 3D-Kurven in der Ebene
+        if (state.showCutPlane && cachedCutProfile) {
+          var prof = cachedCutProfile;
+          var pts = prof.pts;
+          var nSeg = pts.length - 1;
+          var segsPos = [];
+          var segsCol = [];
+          function pushLoop(rFn, rgb) {
+            for (var k = 0; k < nSeg; k++) {
+              var r0 = rFn(pts[k]), r1 = rFn(pts[k + 1]);
+              segsPos.push(
+                pts[k].p[0] * r0, pts[k].p[1] * r0, pts[k].p[2] * r0,
+                pts[k + 1].p[0] * r1, pts[k + 1].p[1] * r1, pts[k + 1].p[2] * r1
+              );
+              segsCol.push(rgb[0], rgb[1], rgb[2], rgb[0], rgb[1], rgb[2]);
+            }
+          }
+          // Äußerer Schnittring (hellblau) + Referenzkreis r = 1
+          pushLoop(function () { return 1.0; }, [0.30, 0.45, 0.65]);
+          if (state.curveRe) pushLoop(function (pt) { return Math.max(0.05, 1.0 + state.a * pt.re); }, [0.08, 0.09, 0.13]);
+          if (state.curveIm) pushLoop(function (pt) { return Math.max(0.05, 1.0 + state.a * pt.im); }, [0.62, 0.09, 0.30]);
+          if (state.curveAbs) pushLoop(function (pt) { return Math.max(0.05, 1.0 + state.a * pt.abs); }, [0.85, 0.47, 0.02]);
+
+          // Äußerer Schnittring-Halo
+          var basis = prof.basis;
+          var outerR = 1.48;
+          for (var k = 0; k < 96; k++) {
+            var a0 = (2 * Math.PI * k) / 96, a1 = (2 * Math.PI * (k + 1)) / 96;
+            var p0x = state.offsetD * basis.n[0] + outerR * (Math.cos(a0) * basis.u[0] + Math.sin(a0) * basis.v[0]);
+            var p0y = state.offsetD * basis.n[1] + outerR * (Math.cos(a0) * basis.u[1] + Math.sin(a0) * basis.v[1]);
+            var p0z = state.offsetD * basis.n[2] + outerR * (Math.cos(a0) * basis.u[2] + Math.sin(a0) * basis.v[2]);
+            var p1x = state.offsetD * basis.n[0] + outerR * (Math.cos(a1) * basis.u[0] + Math.sin(a1) * basis.v[0]);
+            var p1y = state.offsetD * basis.n[1] + outerR * (Math.cos(a1) * basis.u[1] + Math.sin(a1) * basis.v[1]);
+            var p1z = state.offsetD * basis.n[2] + outerR * (Math.cos(a1) * basis.u[2] + Math.sin(a1) * basis.v[2]);
+            segsPos.push(p0x, p0y, p0z, p1x, p1y, p1z);
+            segsCol.push(0.45, 0.62, 0.85, 0.45, 0.62, 0.85);
+          }
+          rendererB.drawLines(new Float32Array(segsPos), new Float32Array(segsCol), false);
+        }
+
+        // Transparente Referenzkugel r = 1 zuletzt mit Depth-Mask aus
+        if (state.showRefSphere) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          rendererB.drawMesh(refBufB, state.refOpacity, state.clipSphere, clipNormal, clipOffset, false);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+
+        drawAxisLabels(ctx, cam.mvp, 0, 0, sz.wCss - cbW, sz.hCss, 1.52, 14);
+        drawColorbar(ctx, sz.wCss - cbW + 6, 26, 14, sz.hCss - 52, state.cmap, meshBufB.minC, meshBufB.maxC, 11);
+
+        // 2D-Schnitte zeichnen
+        var showCurves = { re: state.curveRe, im: state.curveIm, abs: state.curveAbs };
+        drawPolarCutCanvas(document.getElementById('polarCutCanvas'), cachedCutProfile, showCurves);
+        drawLinearCutCanvas(document.getElementById('linearCutCanvas'), cachedCutProfile, showCurves);
+      }
+
+      function renderCurrent() {
+        if (state.tab === 'explorer') renderA();
+        else renderB();
+      }
+
+      // ==================== INTERAKTION: MAUS, TOUCH, ZOOM, DOPPELKLICK ====================
+      function attachOrbitHandlers(wrapEl) {
+        var dragging = false;
+        var lastX = 0, lastY = 0;
+        var pinchDist = 0;
+
+        wrapEl.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          wrapEl.setPointerCapture(e.pointerId);
+        });
+        wrapEl.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - lastX;
+          var dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          var sens = e.pointerType === 'touch' ? 0.011 : 0.0085;
+          state.camAzim -= dx * sens;
+          state.camElev = Math.max(-1.48, Math.min(1.48, state.camElev + dy * sens));
+          renderCurrent();
+        });
+        function endDrag(e) {
+          dragging = false;
+          try { wrapEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        wrapEl.addEventListener('pointerup', endDrag);
+        wrapEl.addEventListener('pointercancel', endDrag);
+
+        wrapEl.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          var factor = e.deltaY > 0 ? 1.09 : 0.92;
+          state.camDist = Math.max(2.1, Math.min(9.0, state.camDist * factor));
+          renderCurrent();
+        }, { passive: false });
+
+        wrapEl.addEventListener('touchstart', function (e) {
+          if (e.touches.length === 2) {
+            dragging = false;
+            pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+        wrapEl.addEventListener('touchmove', function (e) {
+          if (e.touches.length === 2 && pinchDist > 0) {
+            var nd = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            state.camDist = Math.max(2.1, Math.min(9.0, state.camDist * (pinchDist / nd)));
+            pinchDist = nd;
+            renderCurrent();
+          }
+        }, { passive: true });
+
+        wrapEl.addEventListener('dblclick', function () {
+          resetCamera();
+        });
+      }
+
+      function resetCamera() {
+        state.camAzim = -2.35;
+        state.camElev = 0.42;
+        state.camDist = 4.15;
+        renderCurrent();
+      }
+
+      attachOrbitHandlers(document.getElementById('wrapA'));
+      attachOrbitHandlers(document.getElementById('wrapB'));
+
+      // ==================== UI EVENTS ====================
+      function setLM(newL, newM, optA) {
+        state.l = Math.max(0, Math.min(25, newL));
+        if (newM !== undefined && newM !== null) state.m = newM;
+        state.m = Math.max(-state.l, Math.min(state.l, state.m));
+        if (optA !== undefined) state.a = optA;
+        dirtyA = true;
+        dirtyB = true;
+        syncAllControls();
+        renderCurrent();
+      }
+
+      document.getElementById('sliderLA').addEventListener('input', function (e) { setLM(parseInt(e.target.value, 10), state.m); });
+      document.getElementById('sliderLB').addEventListener('input', function (e) { setLM(parseInt(e.target.value, 10), state.m); });
+      document.getElementById('decLA').addEventListener('click', function () { setLM(state.l - 1, state.m); });
+      document.getElementById('incLA').addEventListener('click', function () { setLM(state.l + 1, state.m); });
+      document.getElementById('decLB').addEventListener('click', function () { setLM(state.l - 1, state.m); });
+      document.getElementById('incLB').addEventListener('click', function () { setLM(state.l + 1, state.m); });
+
+      document.getElementById('sliderMA').addEventListener('input', function (e) { setLM(state.l, parseInt(e.target.value, 10)); });
+      document.getElementById('sliderMB').addEventListener('input', function (e) { setLM(state.l, parseInt(e.target.value, 10)); });
+      document.getElementById('decMA').addEventListener('click', function () { setLM(state.l, state.m - 1); });
+      document.getElementById('incMA').addEventListener('click', function () { setLM(state.l, state.m + 1); });
+      document.getElementById('decMB').addEventListener('click', function () { setLM(state.l, state.m - 1); });
+      document.getElementById('incMB').addEventListener('click', function () { setLM(state.l, state.m + 1); });
+
+      document.querySelectorAll('#presetRowA .btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setLM(parseInt(btn.dataset.l, 10), parseInt(btn.dataset.m, 10), parseFloat(btn.dataset.a));
+        });
+      });
+      document.querySelectorAll('#presetRowB .btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var lVal = parseInt(btn.dataset.l, 10);
+          var mVal = parseInt(btn.dataset.m, 10);
+          var aVal = parseFloat(btn.dataset.a);
+          if (mVal === 0) {
+            setPlanePreset('xz');
+          } else {
+            setPlanePreset('xy');
+          }
+          setLM(lVal, mVal, aVal);
+        });
+      });
+
+      document.querySelectorAll('#qtyBtns .btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.qty = btn.dataset.qty;
+          dirtyA = true;
+          syncAllControls();
+          renderCurrent();
+        });
+      });
+
+      document.querySelectorAll('#repBtns .btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.rep = btn.dataset.rep;
+          dirtyA = true;
+          syncAllControls();
+          renderCurrent();
+        });
+      });
+
+      function setA(v) {
+        state.a = v;
+        dirtyA = true; dirtyB = true;
+        syncAllControls();
+        renderCurrent();
+      }
+      document.getElementById('sliderAA').addEventListener('input', function (e) { setA(parseFloat(e.target.value)); });
+      document.getElementById('sliderAB').addEventListener('input', function (e) { setA(parseFloat(e.target.value)); });
+
+      function setCmap(v) {
+        state.cmap = v;
+        dirtyA = true; dirtyB = true;
+        syncAllControls();
+        renderCurrent();
+      }
+      document.getElementById('cmapA').addEventListener('change', function (e) { setCmap(e.target.value); });
+      document.getElementById('cmapB').addEventListener('change', function (e) { setCmap(e.target.value); });
+
+      // Cut plane controls
+      document.getElementById('showRefSphere').addEventListener('change', function (e) {
+        state.showRefSphere = e.target.checked; renderB();
+      });
+      document.getElementById('sliderOpacity').addEventListener('input', function (e) {
+        state.refOpacity = parseFloat(e.target.value);
+        document.getElementById('valOpacity').textContent = state.refOpacity.toFixed(2);
+        renderB();
+      });
+      document.getElementById('showCutPlane').addEventListener('change', function (e) {
+        state.showCutPlane = e.target.checked; renderB();
+      });
+      document.getElementById('clipSphere').addEventListener('change', function (e) {
+        state.clipSphere = e.target.checked; renderB();
+      });
+
+      function updatePlaneUI() {
+        document.getElementById('sliderTilt').value = state.tiltDeg;
+        document.getElementById('valTilt').textContent = state.tiltDeg + '°';
+        document.getElementById('sliderRotZ').value = state.rotZDeg;
+        document.getElementById('valRotZ').textContent = state.rotZDeg + '°';
+        document.getElementById('sliderOffsetD').value = state.offsetD;
+        document.getElementById('valOffsetD').textContent = state.offsetD.toFixed(2);
+        document.getElementById('planeXY').classList.toggle('active', state.tiltDeg === 0);
+        document.getElementById('planeXZ').classList.toggle('active', state.tiltDeg === 90 && (state.rotZDeg % 180 === 0));
+        document.getElementById('planeYZ').classList.toggle('active', state.tiltDeg === 90 && (state.rotZDeg % 180 === 90));
+        syncAllControls();
+      }
+
+      function setPlanePreset(mode) {
+        if (mode === 'xy') { state.tiltDeg = 0; state.rotZDeg = 0; }
+        else if (mode === 'xz') { state.tiltDeg = 90; state.rotZDeg = 0; }
+        else if (mode === 'yz') { state.tiltDeg = 90; state.rotZDeg = 90; }
+        dirtyB = true;
+        updatePlaneUI();
+        if (state.tab === 'cut') renderB();
+      }
+
+      document.getElementById('planeXY').addEventListener('click', function () { setPlanePreset('xy'); });
+      document.getElementById('planeXZ').addEventListener('click', function () { setPlanePreset('xz'); });
+      document.getElementById('planeYZ').addEventListener('click', function () { setPlanePreset('yz'); });
+
+      document.getElementById('sliderTilt').addEventListener('input', function (e) {
+        state.tiltDeg = parseInt(e.target.value, 10);
+        dirtyB = true; updatePlaneUI(); renderB();
+      });
+      document.getElementById('sliderRotZ').addEventListener('input', function (e) {
+        state.rotZDeg = parseInt(e.target.value, 10);
+        dirtyB = true; updatePlaneUI(); renderB();
+      });
+      document.getElementById('sliderOffsetD').addEventListener('input', function (e) {
+        state.offsetD = parseFloat(e.target.value);
+        dirtyB = true; updatePlaneUI(); renderB();
+      });
+
+      document.getElementById('curveRe').addEventListener('change', function (e) { state.curveRe = e.target.checked; renderB(); });
+      document.getElementById('curveIm').addEventListener('change', function (e) { state.curveIm = e.target.checked; renderB(); });
+      document.getElementById('curveAbs').addEventListener('change', function (e) { state.curveAbs = e.target.checked; renderB(); });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.dataset.tab;
+          state.tab = target;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          document.getElementById('tab-explorer').classList.toggle('active', target === 'explorer');
+          document.getElementById('tab-cut').classList.toggle('active', target === 'cut');
+          syncAllControls();
+          renderCurrent();
+        });
+      });
+
+      // Reset & Fullscreen
+      document.getElementById('resetViewA').addEventListener('click', resetCamera);
+      document.getElementById('resetViewB').addEventListener('click', resetCamera);
+
+      function toggleFS() {
+        var host = document.getElementById('fsHost');
+        if (!document.fullscreenElement) {
+          host.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+      document.getElementById('fsBtnA').addEventListener('click', toggleFS);
+      document.getElementById('fsBtnB').addEventListener('click', toggleFS);
+      document.addEventListener('fullscreenchange', function () { setTimeout(renderCurrent, 60); });
+
+      // Phase animation
+      var lastTs = null;
+      function togglePlay() {
+        state.playing = !state.playing;
+        lastTs = null;
+        syncAllControls();
+        if (state.playing) requestAnimationFrame(tick);
+      }
+      function resetPhase() {
+        state.tau = 0.0;
+        dirtyA = true; dirtyB = true;
+        renderCurrent();
+      }
+      document.getElementById('playBtnA').addEventListener('click', togglePlay);
+      document.getElementById('playBtnB').addEventListener('click', togglePlay);
+      document.getElementById('resetPhaseA').addEventListener('click', resetPhase);
+      document.getElementById('resetPhaseB').addEventListener('click', resetPhase);
+      document.getElementById('speedSliderA').addEventListener('input', function (e) {
+        state.speed = parseFloat(e.target.value);
+        document.getElementById('valSpeedA').textContent = state.speed.toFixed(1) + '×';
+      });
+
+      function tick(ts) {
+        if (!state.playing) return;
+        if (lastTs !== null) {
+          var dt = Math.min(0.05, (ts - lastTs) / 1000.0);
+          state.tau += dt * 1.8 * state.speed;
+          dirtyA = true;
+          dirtyB = true;
+          renderCurrent();
+        }
+        lastTs = ts;
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', renderCurrent);
+
+      // Expose pure math helper only in non-browser/node test contexts if needed
+      if (typeof window !== 'undefined') {
+        window.__shMath = { sphericalHarmonic: sphericalHarmonic, computeCutProfile: computeCutProfile };
+      }
+
+      // Initialer Start
+      updatePlaneUI();
+      syncAllControls();
+      renderCurrent();
+    })();
+  </script>
+</body>
+</html>
