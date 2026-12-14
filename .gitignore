@@ -1,6 +1,8 @@
 # Temporäre Render-Dateien & Build-Ausgaben
 *.png
 *.jpg
+!kapitel/img/*.png
+!kapitel/img/*.jpg
 scratch/
 _site/
 
