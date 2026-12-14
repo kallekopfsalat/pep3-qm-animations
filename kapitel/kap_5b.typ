@@ -124,7 +124,7 @@ Da $L_x$ und $L_y$ unscharf sind ($expval(op(L)_x) = expval(op(L)_y) = 0$), vera
 })
 
 === Polardiagramme und reelle Orbitale
-Die räumliche Winkelverteilung der Elektronenwolke lässt sich anschaulich konstruieren, indem man die Winkelabhängigkeit über $theta in [0, pi]$ abrollt und anschließend in ein Polardiagramm überträgt:
+Während die 3D-Klickwolken in Abschnitt 5.2.2 die vollständige räumliche Aufenthaltswahrscheinlichkeit $|R_(n l) (r) Y_l^m (theta, phi.alt)|^2$ (inklusive radialer Knotenflächen wie beim $2s$-Zustand) zeigen, betrachten wir im Folgenden isoliert nur die *reine Winkelverteilung* $|Y_l^m (theta, phi.alt)|^2$. Sie lässt sich anschaulich konstruieren, indem man die Winkelabhängigkeit über $theta in [0, pi]$ abrollt und anschließend in ein Polardiagramm überträgt:
 
 - *$s$-Zustand ($l = 0, m = 0$):*
   $ Y_0^0 (theta, phi.alt) = frac(1, 2 sqrt(pi)) wide arrow.r wide |Y_0^0|^2 = frac(1, 4 pi) = "const" $

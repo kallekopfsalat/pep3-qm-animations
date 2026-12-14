@@ -74,6 +74,10 @@ Der vollständige Zweikörper-Hamilton-Operator lautet:
 $ op(H) = op(E)_"kin" + op(E)_"pot" = frac(op(arrow(p))_2^2, 2 m_K) + frac(op(arrow(p))_1^2, 2 m_e) - frac(Z e^2, 4 pi epsilon_0 |arrow(r)_1 - arrow(r)_2|) $
 In Ortsdarstellung ergibt dies die sechsdimensionale stationäre Schrödingergleichung für $Psi(arrow(r)_1, arrow(r)_2)$:
 $ [ - frac(planck^2, 2 m_K) Delta_2 - frac(planck^2, 2 m_e) Delta_1 - frac(Z e^2, 4 pi epsilon_0 |arrow(r)_1 - arrow(r)_2|) ] Psi(arrow(r)_1, arrow(r)_2) = E_"ges" Psi(arrow(r)_1, arrow(r)_2) $
+Dabei stehen $Delta_1 = partial^2 \/ partial x_1^2 + partial^2 \/ partial y_1^2 + partial^2 \/ partial z_1^2$ und $Delta_2 = partial^2 \/ partial x_2^2 + partial^2 \/ partial y_2^2 + partial^2 \/ partial z_2^2$ für die beiden getrennten dreidimensionalen Laplace-Operatoren bezüglich der Ortskoordinaten des *ersten Teilchens* (Elektron, $arrow(r)_1$) bzw. des *zweiten Teilchens* (Atomkern, $arrow(r)_2$). Sie beschreiben zusammen die kinetische Energie beider Teilchen, während das anziehende Coulomb-Potential ausschließlich von ihrem relativen Abstand $|arrow(r)_1 - arrow(r)_2|$ abhängt.
+
+*Ziel der Koordinatentransformation:*
+Weil das Potential die Einzelkoordinaten $arrow(r)_1$ und $arrow(r)_2$ über die Differenz $arrow(r)_1 - arrow(r)_2$ miteinander koppelt, lässt sich die Gleichung in den ursprünglichen Variablen nicht direkt lösen. Wir zerlegen die Dynamik daher in die freie *Schwerpunktsbewegung* des gesamten Atoms (Gesamtmasse $M$) und die interne *Relativbewegung* (mit der reduzierten Masse $mu$). Die folgende Kettenregel-Rechnung übersetzt lediglich die Ableitungen nach $arrow(r)_1$ und $arrow(r)_2$ in Ableitungen nach den neuen Koordinaten $arrow(r)_S$ und $arrow(r)$ – mit dem entscheidenden Gewinn, dass sich die störenden gemischten Ableitungen $partial^2 \/ (partial x_S partial x)$ beim Aufsummieren der kinetischen Energien exakt wegheben. Dadurch reduziert sich die interne Atomphysik exakt auf ein effektives Einteilchenproblem der Masse $mu$ im Coulomb-Potential $V(r)$.
 
 #herleitung(title: "Separation in Schwerpunkts- und Relativbewegung")[
   Wir führen die *Schwerpunktskoordinate* $arrow(r)_S = vec(x_S, y_S, z_S)$ mit der Gesamtmasse $M = m_K + m_e$ sowie den *Relativvektor* $arrow(r) = vec(x, y, z)$ ein:
@@ -158,10 +162,36 @@ $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, ph
   $ E_n = - frac(mu e^4, 8 h^2 epsilon_0^2) dot frac(Z^2, n^2) = - R_y^* dot frac(Z^2, n^2) wide "mit" wide R_y^* approx 13.6 thin "eV" $
 ]
 
+#intuition[
+  *Warum 3D-Kugelkoordinaten, woher kommt $op(arrow(L))^2$, und wie sieht das räumlich aus?*
+  - *3D und Kugelkoordinaten $(r, theta, phi.alt)$:* Da sich das Elektron im dreidimensionalen Raum um den Kern bewegt, hängt die stationäre Wellenfunktion von drei Raumkoordinaten ab. Weil das Coulomb-Potential $V(r)$ nur vom Kernabstand $r$ abhängt, passen Kugelkoordinaten perfekt zur Symmetrie: $r$ gibt die Entfernung zum Kern an, die Winkel $(theta, phi.alt)$ beschreiben die Raumrichtung.
+  - *Herkunft von $op(arrow(L))^2$:* Der Bahndrehimpulsoperator wird hier nicht künstlich von außen hinzugefügt, sondern steckt bereits im dreidimensionalen Laplace-Operator $Delta_r$: Zerlegt man die räumlichen zweiten Ableitungen in Kugelkoordinaten, entsprechen die Winkelableitungen exakt der Rotationsenergie $op(arrow(L))^2 \/ (2 mu r^2)$ zusätzlich zur rein radialen Bewegung.
+  - *Rolle von $R_(n l) (r)$ und $Y_(l m) (theta, phi.alt)$:* Durch den Produktansatz übernimmt $R_(n l) (r)$ den rein radialen Verlauf samt kugelsymmetrischen Knotenschalen, während die Kugelflächenfunktionen $Y_(l m) (theta, phi.alt)$ die dreidimensionale Winkelform und Ausrichtung festlegen (ganz ähnlich zu stehenden Schwingungsmoden einer Kugeloberfläche).
+  - *Keine auslaufende Kugelwelle, sondern 3D-stehende Welle:* Für gebundene Zustände ($E < 0$) läuft *keine* Welle nach außen ins Unendliche davon. Vielmehr bildet sich eine räumliche *stehende Materiewelle* – messbar als dreidimensionale Punktwolke („Klick-Darstellung“ wiederholter Ortsmessungen), z. B. eine dichte Kugel bei $1s$, eine Kugel mit innerem Kern und radialer Knotenschale bei $2s$ sowie zwei Keulen ober- und unterhalb der Knotenebene bei $2p_z$ (siehe Abbildung).
+]
+
+#figure(
+  block(
+    width: 100%,
+    inset: 8pt,
+    stroke: 0.5pt + col-rule,
+    radius: 5pt,
+    fill: luma(252),
+    image("img/orbitale_3d_klickwolken.png", width: 100%),
+  ),
+  caption: [Dreidimensionale Aufenthaltswahrscheinlichkeit $|psi_(n l m) (r, theta, phi.alt)|^2$ als „Klick-Wolke“ für $1s$ (links), $2s$ (Mitte, vorderer Quadrant ausgeschnitten, sodass innerer Kern und radiale Knotenschale bei $r = 2 thin a_0$ sichtbar werden) sowie $2p_z$ (rechts, zwei Keulen ober- und unterhalb der äquatorialen Knotenebene $z = 0$). Während hier die vollständige 3D-Dichte inklusive Radialstruktur dargestellt ist, zeigen die späteren Polardiagramme in Abschnitt 5.3.3 ausschließlich die 2D-Winkelverteilung $|Y_l^m (theta, phi.alt)|^2$.],
+)
+
 *Vergleich der Energiespektren:*
 - *Kastenpotential:* $E_n prop n^2$ (Abstände wachsen linear mit $n$).
 - *Harmonischer Oszillator:* $E_n prop (n + 1/2)$ (äquidistante Niveaus).
 - *Coulomb-Potential ($1/r$):* $E_n prop - 1 / n^2$ (negative Bindungsenergien, die sich gegen die Ionisationsgrenze $E = 0$ für $n -> oo$ unendlich dicht zusammenziehen).
+
+#callout("Anschauliche Bedeutung der Quantenzahlen (n, l, m) und Zustandsübergänge", rgb("#2b6cb0"))[
+  - *Bedeutung von $(n, l, m)$:* Die Hauptquantenzahl $n >= 1$ bestimmt die *Energieschale und typische Ausdehnung* des Orbitals. Die Drehimpulsquantenzahl $l in {0, 1, dots, n - 1}$ ($s, p, d, f, dots$) legt den *Betrag des Bahndrehimpulses* und die *Grundform* der Wolke fest (kugelförmig für $s$, hantelförmig für $p$ usw.). Die magnetische Quantenzahl $m in {-l, dots, +l}$ bestimmt schließlich die *räumliche Ausrichtung* bzw. $z$-Projektion $L_z = m planck$.
+  - *Warum existiert kein Zustand $ket(1\, 1\, 0)$?* Weil die Rand- und Normierungsbedingungen zwingend $l <= n - 1$ fordern, ist für $n = 1$ ausschließlich $l = 0$ (und damit $m = 0$) erlaubt – in der innersten Schale gibt es nur den $1s$-Zustand $ket(1\, 0\, 0)$. Der erste $p$-Zustand ($l = 1$) tritt erst ab $n = 2$ auf, also als $ket(2\, 1\, 0)$ ($2p_z$).
+  - *Wie wechselt ein Elektron zwischen Zuständen?* Im Experiment regt man Übergänge gezielt durch das Einstrahlen von Photonen passender Energie $h nu = |E_k - E_i|$ (oder durch Teilchenstöße) an; entsprechend fällt das Atom spontan oder stimuliert unter Emission eines Photons in einen tieferen Zustand zurück. Da jedes Photon selbst einen Drehimpuls von $1 thin planck$ trägt, gelten aus Drehimpulserhaltung für elektrische Dipolübergänge die strengen *Auswahlregeln* $Delta l = plus.minus 1$ und $Delta m in {0, plus.minus 1}$ (je nach Polarisation des Lichts, näher ausgeführt in Abschnitt 5.6).
+]
 
 #uebung(title: "Bezug zu Blatt 09 (Aufgabe 9.2): Exotische Atome & reduzierte Masse")[
   Da im Zweikörperproblem sowohl der verallgemeinerte Bohr-Radius $a'_B = (4 pi epsilon_0 planck^2) \/ (mu e^2) prop 1\/mu$ als auch die Bindungsenergien $E_n prop mu$ direkt von der reduzierten Masse $mu = (m_1 m_2)\/(m_1 + m_2)$ abhängen, skalieren Atomgröße, Ionisationsenergie und Spektrallinien extrem stark mit der Teilchenmasse:
@@ -173,6 +203,11 @@ $ op(arrow(L))^2 Y_(l m) (theta, phi.alt) = planck^2 l(l + 1) Y_(l m) (theta, ph
 === Die radiale Wellenfunktion und das Effektivpotential
 Setzen wir den Separationsansatz $psi(r, theta, phi.alt) = R(r) Y_(l m) (theta, phi.alt)$ in die 3D-Schrödingergleichung ein, erhalten wir für den Radialanteil $R(r)$ die gewöhnliche Differentialgleichung:
 $ - frac(planck^2, 2 mu) frac(1, r^2) frac(d, d r) (r^2 frac(d R, d r)) + [ V(r) + frac(planck^2 l(l + 1), 2 mu r^2) ] R(r) = E R(r) $
+
+*Warum vereinfacht $u(r) = r R(r)$ trotz zweiter Ableitung?*
+Auf den ersten Blick wirkt der kompakte Ausdruck mit $R(r)$ harmlos. Schreibt man ihn jedoch mittels Produktregel aus,
+$ frac(1, r^2) frac(d, d r) (r^2 frac(d R, d r)) = frac(d^2 R, d r^2) + frac(2, r) frac(d R, d r), $
+erkennt man einen störenden ersten Ableitungsterm $(2 \/ r) frac(d R, d r)$. Die Substitution $u(r) = r R(r)$ entfernt genau diese erste Ableitung vollständig und überführt die Gleichung in die gewohnte Form einer eindimensionalen Schrödingergleichung zweiter Ordnung für $u(r)$ mit effektivem Potential $V_"eff" (r)$.
 
 #herleitung(title: [Substitution $u(r) = r R(r)$ und effektive 1D-Gleichung])[
   Um die erste Ableitung zu eliminieren, führen wir die Hilfsfunktion $u(r) = r dot R(r)$ ein (Demtröder Kap. 5.1.2):
