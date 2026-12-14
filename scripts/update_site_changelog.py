@@ -69,34 +69,11 @@ def parse_current_changes(changelog_path: Path) -> str:
     return " · ".join(items)
 
 
-def commit_exists(rev: str) -> bool:
-    if not rev or re.fullmatch(r"0+", rev):
-        return False
-    res = run_git("cat-file", "-e", f"{rev}^{{commit}}")
-    return res.returncode == 0
-
-
-def changelog_updated_in_push(before: str, changelog_path: Path) -> bool:
-    rel = changelog_path.as_posix()
-    if commit_exists(before):
-        res = run_git("diff", "--name-only", before, "HEAD", "--", rel)
-        if res.returncode == 0:
-            return bool(res.stdout.strip())
-    if commit_exists("HEAD~1"):
-        res = run_git("diff", "--name-only", "HEAD~1", "HEAD", "--", rel)
-        if res.returncode == 0:
-            return bool(res.stdout.strip())
-    return True
-
-
 def resolve_note(changelog_path: Path, before: str, event: str) -> tuple[str, str]:
+    del before, event  # kept for CLI backwards compatibility
     parsed = parse_current_changes(changelog_path)
-    if event in ("workflow_dispatch", "local"):
-        if parsed:
-            return parsed, "CHANGELOG.md"
-    else:
-        if parsed and changelog_updated_in_push(before, changelog_path):
-            return parsed, "CHANGELOG.md"
+    if parsed:
+        return parsed, "CHANGELOG.md"
 
     subject = run_git("log", "-1", "--format=%s")
     if subject.returncode == 0 and subject.stdout.strip():
