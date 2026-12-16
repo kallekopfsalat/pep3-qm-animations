@@ -124,7 +124,7 @@ Da $L_x$ und $L_y$ unscharf sind ($expval(op(L)_x) = expval(op(L)_y) = 0$), vera
 })
 
 #simulation("11_kugelflaechenfunktionen.html", [Kugelflächenfunktionen $Y_l^m$ & Schnittebenen-Explorer])[
-  Untersuche die Kugelflächenfunktionen $Y_l^m (theta, phi.alt)$ bis $l = 25$ als drehbare deformierte Kugel, Farbprojektion, $|Y|^2$-Verteilung, 3D-Polarplot oder synchron in allen vier Ansichten nebeneinander – inklusive frei neigbarer Schnittebene und abgerollter 2D-Oszillationsprofile für $Re Y$, $Im Y$ und $|Y|$.
+  Untersuche die Kugelflächenfunktionen $Y_l^m (theta, phi.alt)$ bis $l = 25$ (komplex und als reelle Linearkombinationen $F_x, F_y, F_z$) als deformierte Kugel, Farbprojektion, $|Y|^2$-Phasen-Polarplot oder synchron in allen vier Ansichten – inklusive frei neigbarer Schnittebene und 2D-Profilen.
 ]
 
 === Polardiagramme und reelle Orbitale
@@ -193,6 +193,22 @@ Während die 3D-Klickwolken in Abschnitt 5.2.2 die vollständige räumliche Aufe
   )
   content((4.0, -1.8), text(size: 8.5pt)[$p_x$ ($l=1, |m|=1$)], anchor: "north", padding: 2pt, fill: white)
 })
+
+#uebung(title: "Bezug zu Blatt 10 (Aufgaben 10.1 & 10.2): Drehimpulseigenfunktionen & Darstellungen der Kugelflächenfunktionen")[
+  - *Eigenwertgleichung von $op(L)_z$ und Verifikation (Aufgabe 10.1):* Aus $op(arrow(L)) = op(arrow(r)) times op(arrow(p))$ folgt $op(L)_z = (planck \/ i)(x frac(partial, partial y) - y frac(partial, partial x))$. Über die Kettenregel in Kugelkoordinaten verschwinden die Koeffizienten von $frac(partial, partial r)$ und $frac(partial, partial theta)$ wegen $x frac(partial r, partial y) - y frac(partial r, partial x) = 0$ identisch, während $x frac(partial phi.alt, partial y) - y frac(partial phi.alt, partial x) = 1$ unmittelbar auf
+    $ op(L)_z = frac(planck, i) frac(partial, partial phi.alt) $
+    führt. Die Eigenwertgleichung $op(L)_z ket(l\, m) = planck m ket(l\, m)$ besitzt damit die Ortsdarstellung $braket(arrow(x), l\, m) = f(r, theta) e^(i m phi.alt)$, wobei die $2 pi$-Periodizität (Eindeutigkeit) $m in ZZ$ erzwingt ($m = 0$ bei $phi.alt$-Unabhängigkeit). Durch direktes Einsetzen in $op(arrow(L))^2$ und $op(L)_z$ lassen sich die niedrigsten Kugelflächenfunktionen $Y_0^0$, $Y_1^0$ und $Y_1^(plus.minus 1)$ als gemeinsame Eigenfunktionen mit Eigenwerten $planck^2 l(l + 1)$ und $planck m$ bestätigen.
+
+  - *Plot-Darstellungen von $Y_(l m)$ und reelle Kombinationen (Aufgabe 10.2):* Für $l = 1$ und $m in {-1, 0, +1}$ lassen sich in `PlotSphericalHarmonics.py`, `BeispielKartesischerPlot.py` und `BeispielDichtePlotAufEinheitskugel.py` drei komplementäre Darstellungen von $|Y_(l m) (theta, phi.alt)|^2$ vergleichen:
+    1. *Separate 1D-Schnitte über $theta$ und $phi.alt$:* Zeigen die $phi.alt$-Unabhängigkeit der Betragsquadrate $|Y_(l m)|^2$ (konstant in $phi.alt$).
+    2. *Kartesischer 3D-Radiusplot mit Phasenfarbe:* Der Abstand vom Ursprung entspricht $|Y_(l m)|^2$ (oder wahlweise $|Re Y|$ bzw. $|Im Y|$), während die Farbe die komplexe Phase $arg(Y_(l m))$ kodiert (ein Phasensprung von $pi$ markiert einen Vorzeichenwechsel).
+    3. *Farb- oder Helligkeitsdichte auf der Einheitskugel:* Bildet $|Y_(l m)|^2$, $Re Y_(l m)$ oder $Im Y_(l m)$ verzerrungsfrei direkt auf die Kugeloberfläche $r = 1$ ab.
+    Die Überlagerungen $F_x (theta, phi.alt) = frac(1, sqrt(2))(Y_1^1 - Y_1^(-1))$, $F_y (theta, phi.alt) = frac(1, sqrt(2))(Y_1^1 + Y_1^(-1))$ und $F_z (theta, phi.alt) = Y_1^0$ brechen die Azimutalsymmetrie von $|Y_1^(plus.minus 1)|^2$ und erzeugen Hantel-Maxima entlang der $x$-, $y$- bzw. $z$-Achse ($theta = pi\/2$ bei $phi.alt in {0, pi}$ für $F_x$, $phi.alt in {pi\/2, 3 pi\/2}$ für $F_y$ sowie $theta in {0, pi}$ für $F_z$).
+
+  - *Kombination zur Gesamtwellenfunktion (`Wasserstoff_Phue.py`):* Multipliziert man den über rekursive zugeordnete Laguerre-Polynome berechneten Radialanteil $R_(n l) (r)$ mit $Y_(l m) (theta, phi.alt)$, erhält man die vollständige Eigenfunktion
+    $ Psi_(n l m) (r, theta, phi.alt) = R_(n l) (r) Y_(l m) (theta, phi.alt) $
+    und kann daraus hochaufgelöste 2D-Wahrscheinlichkeitsdichteschnitte $|Psi_(n l m)|^2$ in der $x z$- und $x y$-Ebene (`DensityCut_xz_*.png`, `DensityCut_xy_*.png`) auswerten.
+]
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
 
@@ -340,5 +356,18 @@ Im Grenzfall sehr großer Hauptquantenzahlen ($n >> 1$, sogenannte *Rydberg-Atom
   Für $Delta n = 1$ geht die quantenmechanische Übergangsfrequenz exakt in die klassische Umlauffrequenz über, und für $Delta n = 2, 3, dots$ ergeben sich die klassischen harmonischen Oberschwingungen.
 
 #simulation("09_wasserstoff_orbitale.html", "Wasserstoff-Orbitale, Radialdichte & Drehimpuls-Kegel")[
-  Erkunde die exakten Eigenfunktionen $psi_(n, l, m) (r, theta, phi.alt)$ bis $n = 5$ in drei synchronisierten Ansichten: 2D-Wahrscheinlichkeits- und Phasenschnitt mit einblendbarem Bohr-Kreis $r_n = n^2 a_0$, radiale Dichte $P_(n l) (r)$ inklusive Effektivpotential $V_"eff" (r)$ sowie interaktiv drehbares 3D-Vektorkegel-Modell des Bahndrehimpulses (inkl. zirkularem Rydberg-Preset $5g$).
+  Erkunde die exakten Eigenfunktionen $psi_(n, l, m) (r, theta, phi.alt)$ bis $n = 15$ im Einzel- oder $x z + x y$-Dual-Schnitt: 2D-Wahrscheinlichkeits- und Phasenschnitt mit einblendbarem Bohr-Kreis $r_n = n^2 a_0$, radiale Dichte $P_(n l) (r)$ inklusive $V_"eff" (r)$ sowie interaktiv drehbares 3D-Vektorkegel-Modell (inkl. Blatt-10- und Bohr-Ring-Presets).
+]
+
+#uebung(title: "Bezug zu Blatt 10 (Aufgabe 10.3) & Bartelmann: Bohrsches Atommodell, Einheiten & QM-Korrespondenz")[
+  - *Bohrsches Modell und Einheitensystem (Bartelmann, Kap. 1.4):* Das Bohrsche Modell postuliert stationäre, strahlungsfreie Zustände, die Frequenzbedingung $h nu = E_m - E_n$ sowie die Wirkungs- bzw. Drehimpulsquantelung $integral.cont p thin d q = n h arrow.r L = mu v_n r_n = n planck$ (äquivalent zu einer stehenden De-Broglie-Materiewelle entlang des Bahnumfangs, $2 pi r_n = n lambda_n$). Zusammen mit dem Kräftegleichgewicht folgen $r_n = (n^2 a'_B) \/ Z$, $v_n = (Z alpha c) \/ n$ (für Wasserstoff $v_n \/ c approx 7.3 dot 10^(-3) \/ n$) und $E_n = -frac(mu e^4, 8 epsilon_0^2 h^2) frac(Z^2, n^2) = -frac(1, 2) (frac(Z alpha, n))^2 m_e c^2$.
+    *Hinweis zum Einheitensystem:* Die Herleitung im Bartelmann-Kapitel verwendet cgs-Einheiten ($F_c = Z e^2 \/ r^2$, $V(r) = -Z e^2 \/ r$), während im SI-System im Coulomb-Potential und in der Coulomb-Kraft stets der zusätzliche Faktor $1 \/ (4 pi epsilon_0)$ auftritt.
+
+  - *Vergleich mit der vollen QM-Lösung (`Wasserstoff_Phue.py`):* Für eine feste Hauptquantenzahl $n$ kommen zirkulare Zustände mit maximalem Drehimpuls $l = n - 1$ und $|m| = l$ (z. B. $n = 7, l = 6$ oder $n = 42, l = 41$) der Bohrschen Kreisbahn vom Radius $r_"Bohr" = n^2 a'_B \/ Z$ am nächsten: Im $x y$-Schnitt konzentriert sich die Dichte eng um den äquatorialen Ring bei $r = r_"Bohr"$. Qualitativ bleibt das Elektron jedoch stets durch eine ausgedehnte Wahrscheinlichkeitsdichte $|Psi_(n l m)|^2$ statt durch eine scharfe klassische Trajektorie beschrieben. Für kleinere Drehimpulse $l < n - 1$ (bei $m = l$) treten zusätzlich $n - l - 1$ radiale Knoten und innere Schalenstrukturen auf (bei $|m| < l$, z. B. $l = 6, m = 4$, spaltet sich die Dichte zudem in polare Keulen abseits der Äquatorebene auf).
+
+  - *Korrespondenzprinzip für Umlauf- und Rephasierungszeit (Aufgabe 10.3d):* Die klassische Umlaufdauer auf der $n$-ten Bohrschen Bahn beträgt
+    $ t_n = frac(2 pi r_n, v_n) = frac(32 pi^3 epsilon_0^2 planck^3, mu Z^2 e^4) thin n^3. $
+    Für eine quantenmechanische Superposition zweier benachbarter Energiezustände $ket(n)$ und #box[$ket(n + 1)$] gilt im Limes großer $n$ wegen $frac(1, n^2) - frac(1, (n+1)^2) = frac(2 n + 1, n^2 (n+1)^2) approx frac(2, n^3)$ für die Rephasierungszeit:
+    $ t_"QM" = frac(2 pi planck, Delta E_n) arrow.r frac(32 pi^3 epsilon_0^2 planck^3, mu Z^2 e^4) thin n^3 = t_n. $
+    Klassische Umlauffrequenz und quantenmechanische Übergangsfrequenz stimmen für große $n$ somit exakt überein.
 ]

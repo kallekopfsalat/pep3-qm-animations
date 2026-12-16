@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12 · 1D-Wellenpaket- &amp; Potential-Labor (Split-Step-Fourier)</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="stylesheet" href="style.css">
+  <script data-goatcounter="https://kallekopfsalat.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="container">
+    <nav class="topbar">
+      <div class="topbar-left">
+        <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
+        <div class="title-group">
+          <h1>1D-Wellenpaket- &amp; Potential-Labor (Split-Step-Fourier)</h1>
+          <p class="subtitle">Echtzeit-Zeitentwicklung von Gauß-Wellenpaketen in Stufen-, Barriere-, Doppelmulden- &amp; Gravitationspotentialen</p>
+        </div>
+      </div>
+      <span class="chapter-badge">Kap. 4.4–4.7 · Blatt 10</span>
+    </nav>
+
+    <div class="sim-layout">
+      <div class="canvas-area">
+        <div class="card">
+          <div class="card-title">
+            <span id="main-title">Ortsraum: Potentialstufe &amp; laufendes Wellenpaket</span>
+            <span id="main-tag" style="font-size:0.78rem;color:var(--cyan);">Split-Step-Fourier (N = 512)</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="mainCanvas" width="760" height="320"></canvas>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:#1a365d"></span>|ψ(x, t)|² (Dichte)</span>
+            <span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Re ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#6b46c1"></span>Im ψ(x, t)</span>
+            <span class="legend-item"><span class="swatch" style="background:#64748b"></span>Potential V(x)</span>
+            <span class="legend-item"><span class="swatch" style="background:#b45309"></span>Energie ⟨E⟩</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="sub-title">Impulsraum |ψ̃(k, t)|² (Aufspaltung in k &lt; 0 und k &gt; 0)</span>
+            <span id="sub-tag" style="font-size:0.78rem;color:var(--emerald);">ℏ = m = 1</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="subCanvas" width="760" height="190"></canvas>
+          </div>
+          <div class="legend" id="sub-legend">
+            <span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ̃(k, t)|²</span>
+            <span class="legend-item"><span class="swatch" style="background:#b45309"></span>±k₀</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="controls-panel card">
+        <div class="control-group">
+          <div class="control-label"><span>Szenario wählen</span></div>
+          <div class="btn-row" id="scen-row">
+            <button class="btn active" type="button" data-scen="step">Potentialstufe</button>
+            <button class="btn" type="button" data-scen="barrier">Barriere (Tunneln)</button>
+            <button class="btn" type="button" data-scen="doublewell">Doppelmulde</button>
+            <button class="btn emerald" type="button" data-scen="qbounce">q-Bounce (Spiegel)</button>
+          </div>
+        </div>
+
+        <!-- Potentialstufe -->
+        <div class="control-group" id="ctrl-step">
+          <div class="control-label">
+            <span>Stufenhöhe V₀</span>
+            <span class="control-val" id="val-step-v0">6.0</span>
+          </div>
+          <input id="sl-step-v0" type="range" min="0" max="14" step="0.2" value="6.0">
+
+          <div class="control-label">
+            <span>Anfangswellenzahl k₀ (E₀ ≈ ½ k₀²)</span>
+            <span class="control-val" id="val-step-k0">3.5</span>
+          </div>
+          <input id="sl-step-k0" type="range" min="0.8" max="5.5" step="0.1" value="3.5">
+
+          <div class="control-label">
+            <span>Paketbreite σ</span>
+            <span class="control-val" id="val-step-sig">1.60</span>
+          </div>
+          <input id="sl-step-sig" type="range" min="0.6" max="3.0" step="0.1" value="1.6">
+        </div>
+
+        <!-- Barriere -->
+        <div class="control-group" id="ctrl-barrier" style="display:none;">
+          <div class="control-label">
+            <span>Barrierehöhe V₀</span>
+            <span class="control-val" id="val-bar-v0">7.5</span>
+          </div>
+          <input id="sl-bar-v0" type="range" min="1.0" max="14" step="0.2" value="7.5">
+
+          <div class="control-label">
+            <span>Barrierebreite a</span>
+            <span class="control-val" id="val-bar-a">1.20</span>
+          </div>
+          <input id="sl-bar-a" type="range" min="0.3" max="4.0" step="0.1" value="1.2">
+
+          <div class="control-label">
+            <span>Anfangswellenzahl k₀</span>
+            <span class="control-val" id="val-bar-k0">3.4</span>
+          </div>
+          <input id="sl-bar-k0" type="range" min="1.0" max="5.5" step="0.1" value="3.4">
+
+          <div class="control-label">
+            <span>Paketbreite σ</span>
+            <span class="control-val" id="val-bar-sig">1.60</span>
+          </div>
+          <input id="sl-bar-sig" type="range" min="0.6" max="3.0" step="0.1" value="1.6">
+        </div>
+
+        <!-- Doppelmulde -->
+        <div class="control-group" id="ctrl-doublewell" style="display:none;">
+          <div class="control-label">
+            <span>Barrierehöhe V₀</span>
+            <span class="control-val" id="val-dw-v0">3.2</span>
+          </div>
+          <input id="sl-dw-v0" type="range" min="1.2" max="6.0" step="0.1" value="3.2">
+
+          <div class="control-label">
+            <span>Muldenabstand d</span>
+            <span class="control-val" id="val-dw-d">2.00</span>
+          </div>
+          <input id="sl-dw-d" type="range" min="1.4" max="2.8" step="0.05" value="2.0">
+
+          <div class="control-label">
+            <span>Paketbreite σ</span>
+            <span class="control-val" id="val-dw-sig">0.65</span>
+          </div>
+          <input id="sl-dw-sig" type="range" min="0.4" max="1.3" step="0.05" value="0.65">
+        </div>
+
+        <!-- q-Bounce -->
+        <div class="control-group" id="ctrl-qbounce" style="display:none;">
+          <div class="control-label">
+            <span>Gravitation g</span>
+            <span class="control-val" id="val-qb-g">1.8</span>
+          </div>
+          <input id="sl-qb-g" type="range" min="0.5" max="3.5" step="0.1" value="1.8">
+
+          <div class="control-label">
+            <span>Fallhöhe z₀</span>
+            <span class="control-val" id="val-qb-z0">6.0</span>
+          </div>
+          <input id="sl-qb-z0" type="range" min="2.5" max="11.0" step="0.2" value="6.0">
+
+          <div class="control-label">
+            <span>Paketbreite σ</span>
+            <span class="control-val" id="val-qb-sig">0.85</span>
+          </div>
+          <input id="sl-qb-sig" type="range" min="0.45" max="1.6" step="0.05" value="0.85">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Kurven &amp; Zeitsteuerung</span></div>
+          <div class="btn-row">
+            <button class="btn active" type="button" id="tog-prob">|ψ|²</button>
+            <button class="btn" type="button" id="tog-re">Re ψ</button>
+            <button class="btn" type="button" id="tog-im">Im ψ</button>
+          </div>
+          <div class="control-label">
+            <span>Geschwindigkeit</span>
+            <span class="control-val" id="val-speed">1.0×</span>
+          </div>
+          <input id="sl-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0">
+          <div class="btn-row">
+            <button class="btn primary" type="button" id="btn-play">Pause</button>
+            <button class="btn" type="button" id="btn-step">+Δt Schritt</button>
+            <button class="btn" type="button" id="btn-reset">Zurücksetzen (t = 0)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Live-Messwerte</span></div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-m1">Energie ⟨E⟩</div>
+              <div class="metric-val cyan" id="val-m1">6.22</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-m2">Reflexion R</div>
+              <div class="metric-val rose" id="val-m2">0.0 %</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-m3">Transmission T</div>
+              <div class="metric-val emerald" id="val-m3">100.0 %</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label" id="lbl-m4">Theorie T(⟨E⟩)</div>
+              <div class="metric-val amber" id="val-m4">–</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note" id="info-note">
+          <strong>Potentialstufe (Blatt 10, SplitStepFourierGaussOnPotentialStep):</strong> Das einlaufende Wellenpaket besitzt eine Impulsbreite Δk ∝ 1/σ. An der Stufe bei x = 0 teilt es sich in eine reflektierte (k &lt; 0) und eine transmittierte Welle (k &gt; 0) auf – selbst für E &gt; V₀ gilt R &gt; 0!
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const mainCanvas = document.getElementById("mainCanvas");
+    const subCanvas = document.getElementById("subCanvas");
+    const btnPlay = document.getElementById("btn-play");
+
+    const N = 512;
+    const psiRe = new Float64Array(N);
+    const psiIm = new Float64Array(N);
+    const tmpRe = new Float64Array(N);
+    const tmpIm = new Float64Array(N);
+    const xGrid = new Float64Array(N);
+    const kGrid = new Float64Array(N);
+    const vGrid = new Float64Array(N);
+    const halfStepRe = new Float64Array(N);
+    const halfStepIm = new Float64Array(N);
+    const kinStepRe = new Float64Array(N);
+    const kinStepIm = new Float64Array(N);
+    const absorbW = new Float64Array(N);
+    const specDensity = new Float64Array(N);
+
+    // Precompute bit-reversal and twiddle factors for N = 512
+    const bitRev = new Uint16Array(N);
+    const bits = 9; // 2^9 = 512
+    for (let i = 0; i < N; i++) {
+      let r = 0;
+      for (let b = 0; b < bits; b++) {
+        if ((i >> b) & 1) r |= 1 << (bits - 1 - b);
+      }
+      bitRev[i] = r;
+    }
+
+    function fft(re, im, invert) {
+      for (let i = 0; i < N; i++) {
+        const j = bitRev[i];
+        if (i < j) {
+          let t = re[i]; re[i] = re[j]; re[j] = t;
+          t = im[i]; im[i] = im[j]; im[j] = t;
+        }
+      }
+      const sign = invert ? 1 : -1;
+      for (let len = 2; len <= N; len <<= 1) {
+        const half = len >> 1;
+        const ang = (sign * 2 * Math.PI) / len;
+        const wLenRe = Math.cos(ang);
+        const wLenIm = Math.sin(ang);
+        for (let i = 0; i < N; i += len) {
+          let wRe = 1, wIm = 0;
+          for (let j = 0; j < half; j++) {
+            const uRe = re[i + j];
+            const uIm = im[i + j];
+            const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+            const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+            re[i + j] = uRe + vRe;
+            im[i + j] = uIm + vIm;
+            re[i + j + half] = uRe - vRe;
+            im[i + j + half] = uIm - vIm;
+            const nwRe = wRe * wLenRe - wIm * wLenIm;
+            wIm = wRe * wLenIm + wIm * wLenRe;
+            wRe = nwRe;
+          }
+        }
+      }
+      if (invert) {
+        const invN = 1 / N;
+        for (let i = 0; i < N; i++) {
+          re[i] *= invN;
+          im[i] *= invN;
+        }
+      }
+    }
+
+    const state = {
+      scen: "step", // "step" | "barrier" | "doublewell" | "qbounce"
+      playing: true,
+      speed: 1.0,
+      showProb: true,
+      showRe: false,
+      showIm: false,
+      t: 0,
+      L: 64,
+      dx: 64 / N,
+      dt: 0.008,
+      viewMin: -20,
+      viewMax: 20,
+      E0: 0,
+      absLeft: 0,
+      absRight: 0,
+      history: [],
+      step: { v0: 6.0, k0: 3.5, sig: 1.6 },
+      barrier: { v0: 7.5, a: 1.2, k0: 3.4, sig: 1.6 },
+      doublewell: { v0: 3.2, d: 2.0, sig: 0.65 },
+      qbounce: { g: 1.8, z0: 6.0, sig: 0.85 },
+    };
+
+    function syncSliderLabels() {
+      document.getElementById("val-step-v0").textContent = state.step.v0.toFixed(1);
+      document.getElementById("val-step-k0").textContent = state.step.k0.toFixed(1);
+      document.getElementById("val-step-sig").textContent = state.step.sig.toFixed(2);
+      document.getElementById("val-bar-v0").textContent = state.barrier.v0.toFixed(1);
+      document.getElementById("val-bar-a").textContent = state.barrier.a.toFixed(2);
+      document.getElementById("val-bar-k0").textContent = state.barrier.k0.toFixed(1);
+      document.getElementById("val-bar-sig").textContent = state.barrier.sig.toFixed(2);
+      document.getElementById("val-dw-v0").textContent = state.doublewell.v0.toFixed(1);
+      document.getElementById("val-dw-d").textContent = state.doublewell.d.toFixed(2);
+      document.getElementById("val-dw-sig").textContent = state.doublewell.sig.toFixed(2);
+      document.getElementById("val-qb-g").textContent = state.qbounce.g.toFixed(1);
+      document.getElementById("val-qb-z0").textContent = state.qbounce.z0.toFixed(1);
+      document.getElementById("val-qb-sig").textContent = state.qbounce.sig.toFixed(2);
+      document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
+    }
+
+    function initSimulation() {
+      state.t = 0;
+      state.absLeft = 0;
+      state.absRight = 0;
+      state.history = [];
+
+      let xMin = -32, L = 64, dt = 0.008;
+      let x0 = -10, k0 = 3.5, sig = 1.6;
+
+      if (state.scen === "step") {
+        L = 64; xMin = -32; dt = 0.008;
+        state.viewMin = -20; state.viewMax = 20;
+        x0 = -10; k0 = state.step.k0; sig = state.step.sig;
+      } else if (state.scen === "barrier") {
+        L = 64; xMin = -32; dt = 0.008;
+        state.viewMin = -20; state.viewMax = 20;
+        x0 = -10; k0 = state.barrier.k0; sig = state.barrier.sig;
+      } else if (state.scen === "doublewell") {
+        L = 24; xMin = -12; dt = 0.006;
+        state.viewMin = -6.2; state.viewMax = 6.2;
+        x0 = -state.doublewell.d; k0 = 0; sig = state.doublewell.sig;
+      } else {
+        // q-bounce: z in [-6, 26]
+        L = 32; xMin = -6; dt = 0.006;
+        state.viewMin = -1.5; state.viewMax = 15.5;
+        x0 = state.qbounce.z0; k0 = 0; sig = state.qbounce.sig;
+      }
+
+      state.L = L;
+      state.dx = L / N;
+      state.dt = dt;
+
+      const dk = (2 * Math.PI) / L;
+      for (let j = 0; j < N; j++) {
+        const x = xMin + j * state.dx;
+        xGrid[j] = x;
+        const kj = (j < N / 2 ? j : j - N) * dk;
+        kGrid[j] = kj;
+
+        let V = 0;
+        if (state.scen === "step") {
+          V = x >= 0 ? state.step.v0 : 0;
+        } else if (state.scen === "barrier") {
+          V = (x >= 0 && x <= state.barrier.a) ? state.barrier.v0 : 0;
+        } else if (state.scen === "doublewell") {
+          const u = x / state.doublewell.d;
+          V = Math.min(80, state.doublewell.v0 * Math.pow(u * u - 1, 2));
+        } else {
+          V = x < 0 ? 65 : Math.min(65, state.qbounce.g * x);
+        }
+        vGrid[j] = V;
+
+        const halfPhase = -0.5 * V * dt;
+        halfStepRe[j] = Math.cos(halfPhase);
+        halfStepIm[j] = Math.sin(halfPhase);
+
+        const kinPhase = -0.5 * kj * kj * dt;
+        kinStepRe[j] = Math.cos(kinPhase);
+        kinStepIm[j] = Math.sin(kinPhase);
+
+        // Smooth absorbing boundary only for open scattering modes
+        if (state.scen === "step" || state.scen === "barrier") {
+          const ax = Math.abs(x);
+          if (ax > 25.5) {
+            const s = (ax - 25.5) / 6.5;
+            absorbW[j] = Math.exp(-0.085 * s * s * s);
+          } else {
+            absorbW[j] = 1.0;
+          }
+        } else {
+          absorbW[j] = 1.0;
+        }
+
+        // Normalized initial Gaussian wavepacket
+        const env = Math.exp(-((x - x0) * (x - x0)) / (2 * sig * sig));
+        psiRe[j] = env * Math.cos(k0 * x);
+        psiIm[j] = env * Math.sin(k0 * x);
+      }
+
+      // Exact discrete normalization
+      let norm2 = 0;
+      for (let j = 0; j < N; j++) {
+        norm2 += (psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j]) * state.dx;
+      }
+      const invNorm = 1 / Math.sqrt(norm2);
+      for (let j = 0; j < N; j++) {
+        psiRe[j] *= invNorm;
+        psiIm[j] *= invNorm;
+      }
+
+      // Compute initial expectation energy <H>
+      for (let j = 0; j < N; j++) { tmpRe[j] = psiRe[j]; tmpIm[j] = psiIm[j]; }
+      fft(tmpRe, tmpIm, false);
+      let ePot = 0, eKin = 0;
+      const kScale = state.dx / N;
+      for (let j = 0; j < N; j++) {
+        const p2x = psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j];
+        ePot += vGrid[j] * p2x * state.dx;
+        const p2k = tmpRe[j] * tmpRe[j] + tmpIm[j] * tmpIm[j];
+        eKin += 0.5 * kGrid[j] * kGrid[j] * p2k * kScale;
+        specDensity[j] = p2k;
+      }
+      state.E0 = ePot + eKin;
+      recordMetricsAndHistory();
+    }
+
+    function stepStrang() {
+      // 1. Half potential step
+      for (let j = 0; j < N; j++) {
+        const r = psiRe[j], m = psiIm[j];
+        const hr = halfStepRe[j], hi = halfStepIm[j];
+        psiRe[j] = r * hr - m * hi;
+        psiIm[j] = r * hi + m * hr;
+      }
+      // 2. Full kinetic step in k-space
+      fft(psiRe, psiIm, false);
+      for (let j = 0; j < N; j++) {
+        const r = psiRe[j], m = psiIm[j];
+        const kr = kinStepRe[j], ki = kinStepIm[j];
+        psiRe[j] = r * kr - m * ki;
+        psiIm[j] = r * ki + m * kr;
+      }
+      fft(psiRe, psiIm, true);
+      // 3. Half potential step + optional boundary absorption
+      const dx = state.dx;
+      const trackAbs = (state.scen === "step" || state.scen === "barrier");
+      for (let j = 0; j < N; j++) {
+        const r = psiRe[j], m = psiIm[j];
+        const hr = halfStepRe[j], hi = halfStepIm[j];
+        let nr = r * hr - m * hi;
+        let nm = r * hi + m * hr;
+        if (trackAbs) {
+          const w = absorbW[j];
+          if (w < 1.0) {
+            const pOld = (nr * nr + nm * nm) * dx;
+            const lost = pOld * (1 - w * w);
+            if (xGrid[j] < 0) state.absLeft += lost;
+            else state.absRight += lost;
+            nr *= w;
+            nm *= w;
+          }
+        }
+        psiRe[j] = nr;
+        psiIm[j] = nm;
+      }
+      state.t += state.dt;
+    }
+
+    function updateSpectrumCache() {
+      for (let j = 0; j < N; j++) { tmpRe[j] = psiRe[j]; tmpIm[j] = psiIm[j]; }
+      fft(tmpRe, tmpIm, false);
+      for (let j = 0; j < N; j++) {
+        specDensity[j] = tmpRe[j] * tmpRe[j] + tmpIm[j] * tmpIm[j];
+      }
+    }
+
+    function computeObservables() {
+      let pLeft = 0, pRight = 0, pTotal = 0, meanX = 0, meanX2 = 0;
+      const dx = state.dx;
+      const xSplit = state.scen === "barrier" ? state.barrier.a : 0;
+      for (let j = 0; j < N; j++) {
+        const p2 = (psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j]) * dx;
+        pTotal += p2;
+        if (xGrid[j] < xSplit) pLeft += p2; else pRight += p2;
+        meanX += xGrid[j] * p2;
+        meanX2 += xGrid[j] * xGrid[j] * p2;
+      }
+      const inv = pTotal > 1e-12 ? 1 / pTotal : 1;
+      meanX *= inv;
+      meanX2 *= inv;
+      const sigmaT = Math.sqrt(Math.max(0, meanX2 - meanX * meanX));
+      const rTot = pLeft + state.absLeft;
+      const tTot = pRight + state.absRight;
+      const rtSum = Math.max(1e-9, rTot + tTot);
+      return {
+        pLeft, pRight, pTotal, meanX, sigmaT,
+        R: (rTot / rtSum) * 100,
+        T: (tTot / rtSum) * 100,
+      };
+    }
+
+    function planeWaveT() {
+      const E = state.E0;
+      if (state.scen === "step") {
+        const V0 = state.step.v0;
+        if (E <= V0) return 0;
+        const k1 = Math.sqrt(2 * E), k2 = Math.sqrt(2 * (E - V0));
+        return ((4 * k1 * k2) / ((k1 + k2) * (k1 + k2))) * 100;
+      }
+      if (state.scen === "barrier") {
+        const V0 = state.barrier.v0, a = state.barrier.a;
+        if (V0 <= 1e-6) return 100;
+        if (Math.abs(E - V0) < 1e-4) return (1 / (1 + 0.5 * V0 * a * a)) * 100;
+        if (E < V0) {
+          const kap = Math.sqrt(2 * (V0 - E));
+          const sh = Math.sinh(kap * a);
+          return (1 / (1 + ((V0 * V0) / (4 * E * (V0 - E))) * sh * sh)) * 100;
+        }
+        const k2 = Math.sqrt(2 * (E - V0));
+        const sn = Math.sin(k2 * a);
+        return (1 / (1 + ((V0 * V0) / (4 * E * (E - V0))) * sn * sn)) * 100;
+      }
+      return 0;
+    }
+
+    function recordMetricsAndHistory() {
+      const obs = computeObservables();
+      if (state.scen === "doublewell") {
+        state.history.push({ t: state.t, pL: obs.pLeft, pR: obs.pRight });
+        if (state.history.length > 700) state.history.shift();
+      } else if (state.scen === "qbounce") {
+        const g = state.qbounce.g, z0 = state.qbounce.z0;
+        const tHalf = Math.sqrt((2 * z0) / g);
+        const tB = 2 * tHalf;
+        const tau = state.t % tB;
+        const zCl = tau <= tHalf ? z0 - 0.5 * g * tau * tau : z0 - 0.5 * g * (tB - tau) * (tB - tau);
+        state.history.push({ t: state.t, zQ: obs.meanX, zCl });
+        if (state.history.length > 700) state.history.shift();
+      }
+
+      document.getElementById("val-m1").textContent = state.E0.toFixed(2);
+      if (state.scen === "step" || state.scen === "barrier") {
+        document.getElementById("lbl-m2").textContent = "Reflexion R";
+        document.getElementById("val-m2").textContent = obs.R.toFixed(1) + " %";
+        document.getElementById("lbl-m3").textContent = "Transmission T";
+        document.getElementById("val-m3").textContent = obs.T.toFixed(1) + " %";
+        document.getElementById("lbl-m4").innerHTML = "T<sub>ebene</sub>(⟨E⟩)";
+        document.getElementById("val-m4").textContent = planeWaveT().toFixed(1) + " %";
+      } else if (state.scen === "doublewell") {
+        document.getElementById("lbl-m2").textContent = "Links P(x < 0)";
+        document.getElementById("val-m2").textContent = (obs.pLeft * 100).toFixed(1) + " %";
+        document.getElementById("lbl-m3").textContent = "Rechts P(x ≥ 0)";
+        document.getElementById("val-m3").textContent = (obs.pRight * 100).toFixed(1) + " %";
+        document.getElementById("lbl-m4").textContent = "Schwerpunkt ⟨x⟩";
+        document.getElementById("val-m4").textContent = (obs.meanX >= 0 ? "+" : "") + obs.meanX.toFixed(2);
+      } else {
+        document.getElementById("lbl-m2").textContent = "Höhe ⟨z⟩(t)";
+        document.getElementById("val-m2").textContent = obs.meanX.toFixed(2);
+        document.getElementById("lbl-m3").textContent = "Paketbreite Δz";
+        document.getElementById("val-m3").textContent = obs.sigmaT.toFixed(2);
+        document.getElementById("lbl-m4").textContent = "Laufzeit t";
+        document.getElementById("val-m4").textContent = state.t.toFixed(2);
+      }
+    }
+
+    function syncCanvasSize(canvas, aspectW, aspectH, minH = 0) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.round(rect.width));
+      const h = Math.max(minH, Math.round(w * (aspectH / aspectW)));
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.height = h + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function drawRichText(ctx, str, x, y, align = "left") {
+      const parts = [];
+      let i = 0;
+      while (i < str.length) {
+        const idx = str.indexOf("_{", i);
+        if (idx === -1) { parts.push({ t: str.slice(i), sub: false }); break; }
+        if (idx > i) parts.push({ t: str.slice(i, idx), sub: false });
+        const end = str.indexOf("}", idx + 2);
+        if (end === -1) { parts.push({ t: str.slice(idx), sub: false }); break; }
+        parts.push({ t: str.slice(idx + 2, end), sub: true });
+        i = end + 1;
+      }
+      const baseFont = ctx.font;
+      const m = baseFont.match(/^(.*?)(\d+(?:\.\d+)?)px(.*)$/);
+      const sz = m ? parseFloat(m[2]) : 11;
+      const subFont = m ? `${m[1]}${Math.max(7.5, sz * 0.72).toFixed(1)}px${m[3]}` : "8px system-ui, sans-serif";
+      let totalW = 0;
+      const widths = parts.map(p => { ctx.font = p.sub ? subFont : baseFont; const w = ctx.measureText(p.t).width; totalW += w; return w; });
+      let cx = x;
+      if (align === "center") cx = x - totalW * 0.5;
+      else if (align === "right") cx = x - totalW;
+      ctx.save();
+      ctx.textAlign = "left";
+      parts.forEach((p, k) => { ctx.font = p.sub ? subFont : baseFont; ctx.fillText(p.t, cx, y + (p.sub ? sz * 0.24 : 0)); cx += widths[k]; });
+      ctx.restore();
+    }
+
+    function drawMain() {
+      const { w, h, ctx } = syncCanvasSize(mainCanvas, 760, 320, 220);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 42, padR = 16, padT = 18, padB = 28;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const vMinX = state.viewMin, vMaxX = state.viewMax;
+      const eMaxView = state.scen === "doublewell" ? 7.5 : (state.scen === "qbounce" ? 20 : 16);
+      const toX = x => padL + ((x - vMinX) / (vMaxX - vMinX)) * pw;
+      const toY = E => padT + ph - (E / eMaxView) * ph;
+
+      // Subtle background grid
+      ctx.strokeStyle = "rgba(26, 54, 93, 0.08)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g++) {
+        const gy = padT + (ph * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + pw, gy); ctx.stroke();
+      }
+
+      // Potential V(x) shaded + curve
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      let started = false;
+      for (let j = 0; j < N; j++) {
+        const x = xGrid[j];
+        if (x < vMinX || x > vMaxX) continue;
+        const Vclamp = Math.min(eMaxView * 1.05, vGrid[j]);
+        if (!started) { ctx.lineTo(toX(x), toY(Vclamp)); started = true; }
+        else ctx.lineTo(toX(x), toY(Vclamp));
+      }
+      ctx.lineTo(padL + pw, toY(0));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(100, 116, 139, 0.14)";
+      ctx.fill();
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      started = false;
+      for (let j = 0; j < N; j++) {
+        const x = xGrid[j];
+        if (x < vMinX || x > vMaxX) continue;
+        const py = toY(Math.min(eMaxView * 1.02, vGrid[j]));
+        if (!started) { ctx.moveTo(toX(x), py); started = true; }
+        else ctx.lineTo(toX(x), py);
+      }
+      ctx.stroke();
+
+      // Mean energy dashed line
+      const yE = Math.max(padT + 4, toY(Math.min(eMaxView, state.E0)));
+      ctx.strokeStyle = "rgba(180, 83, 9, 0.72)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, yE); ctx.lineTo(padL + pw, yE); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#b45309";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(`⟨E⟩ = ${state.E0.toFixed(2)}`, padL + pw - 6, Math.max(padT + 12, yE - 5));
+
+      // Wavefunction scaling: anchor baseline cleanly at yBase
+      const yBase = state.scen === "qbounce" ? toY(0) : Math.max(padT + ph * 0.42, toY(Math.min(eMaxView * 0.45, state.E0 * 0.65)));
+      let maxP2 = 0.25;
+      for (let j = 0; j < N; j++) {
+        const p2 = psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j];
+        if (p2 > maxP2) maxP2 = p2;
+      }
+      const probScale = (yBase - padT) * 0.78 / Math.max(0.45, maxP2 * 0.9);
+      const wfScale = (yBase - padT) * 0.34 / Math.sqrt(Math.max(0.45, maxP2));
+
+      // Clip inside plot area
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, pw, ph);
+      ctx.clip();
+
+      if (state.showProb) {
+        ctx.beginPath();
+        ctx.moveTo(padL, yBase);
+        for (let j = 0; j < N; j++) {
+          const x = xGrid[j];
+          if (x < vMinX || x > vMaxX) continue;
+          const p2 = psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j];
+          ctx.lineTo(toX(x), Math.max(padT + 2, yBase - p2 * probScale));
+        }
+        ctx.lineTo(padL + pw, yBase);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(43, 108, 176, 0.20)";
+        ctx.fill();
+
+        ctx.strokeStyle = "#1a365d";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        started = false;
+        for (let j = 0; j < N; j++) {
+          const x = xGrid[j];
+          if (x < vMinX || x > vMaxX) continue;
+          const p2 = psiRe[j] * psiRe[j] + psiIm[j] * psiIm[j];
+          const py = Math.max(padT + 2, yBase - p2 * probScale);
+          if (!started) { ctx.moveTo(toX(x), py); started = true; }
+          else ctx.lineTo(toX(x), py);
+        }
+        ctx.stroke();
+      }
+
+      if (state.showIm) {
+        ctx.strokeStyle = "rgba(107, 70, 193, 0.85)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        started = false;
+        for (let j = 0; j < N; j++) {
+          const x = xGrid[j];
+          if (x < vMinX || x > vMaxX) continue;
+          const py = yBase - psiIm[j] * wfScale;
+          if (!started) { ctx.moveTo(toX(x), py); started = true; }
+          else ctx.lineTo(toX(x), py);
+        }
+        ctx.stroke();
+      }
+
+      if (state.showRe) {
+        ctx.strokeStyle = "#2f855a";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        started = false;
+        for (let j = 0; j < N; j++) {
+          const x = xGrid[j];
+          if (x < vMinX || x > vMaxX) continue;
+          const py = yBase - psiRe[j] * wfScale;
+          if (!started) { ctx.moveTo(toX(x), py); started = true; }
+          else ctx.lineTo(toX(x), py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Frame & axis ticks
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+
+      ctx.fillStyle = "#526277";
+      ctx.font = "10.5px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      const tickStep = state.scen === "doublewell" ? 2 : (state.scen === "qbounce" ? 2 : 5);
+      for (let gx = Math.ceil(vMinX / tickStep) * tickStep; gx <= vMaxX - tickStep * 0.3; gx += tickStep) {
+        const tx = toX(gx);
+        ctx.fillText(String(gx), tx, h - 9);
+      }
+      ctx.textAlign = "right";
+      ctx.fillText(state.scen === "qbounce" ? "Höhe z" : "Ort x", padL + pw, h - 9);
+      ctx.fillText("V(x)", padL - 6, padT + 10);
+      ctx.fillText("0", padL - 6, toY(0));
+    }
+
+    function drawSub() {
+      const { w, h, ctx } = syncCanvasSize(subCanvas, 760, 190, 165);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 44, padR = 16, padT = 18, padB = 26;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, padT, pw, ph);
+
+      if (state.scen === "step" || state.scen === "barrier") {
+        // Plot |psi~(k)|^2 over k in [-7.5, +7.5]
+        updateSpectrumCache();
+        const kView = 7.5;
+        const toKX = k => padL + ((k + kView) / (2 * kView)) * pw;
+        let maxK = 1e-6;
+        for (let j = 0; j < N; j++) if (specDensity[j] > maxK) maxK = specDensity[j];
+
+        // Zero k axis
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+        ctx.beginPath(); ctx.moveTo(toKX(0), padT); ctx.lineTo(toKX(0), padT + ph); ctx.stroke();
+
+        // +/- k0 markers
+        const k0 = state.scen === "step" ? state.step.k0 : state.barrier.k0;
+        for (const km of [-k0, k0]) {
+          if (Math.abs(km) <= kView) {
+            ctx.strokeStyle = "rgba(180, 83, 9, 0.55)";
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(toKX(km), padT); ctx.lineTo(toKX(km), padT + ph); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+
+        // Unwrap FFT order: j from N/2 .. N-1 (negative k), then 0 .. N/2-1 (positive k)
+        ctx.beginPath();
+        ctx.moveTo(padL, padT + ph);
+        for (let m = 0; m < N; m++) {
+          const j = (m + N / 2) % N;
+          const k = kGrid[j];
+          if (k < -kView || k > kView) continue;
+          const py = padT + ph - (specDensity[j] / maxK) * (ph * 0.88);
+          ctx.lineTo(toKX(k), py);
+        }
+        ctx.lineTo(padL + pw, padT + ph);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(43, 108, 176, 0.22)";
+        ctx.fill();
+
+        ctx.strokeStyle = "#2b6cb0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let st = false;
+        for (let m = 0; m < N; m++) {
+          const j = (m + N / 2) % N;
+          const k = kGrid[j];
+          if (k < -kView || k > kView) continue;
+          const py = padT + ph - (specDensity[j] / maxK) * (ph * 0.88);
+          if (!st) { ctx.moveTo(toKX(k), py); st = true; } else ctx.lineTo(toKX(k), py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#526277";
+        ctx.font = "10.5px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        for (const kt of [-6, -4, -2, 0, 2, 4, 6]) {
+          ctx.fillText(String(kt), toKX(kt), h - 8);
+        }
+        ctx.textAlign = "right";
+        ctx.fillText("Wellenzahl k", padL + pw - 6, padT + 14);
+      } else if (state.scen === "doublewell") {
+        // Time trace P_links(t) & P_rechts(t)
+        const hist = state.history;
+        const tMin = hist.length > 1 ? hist[0].t : 0;
+        const tMax = Math.max(tMin + 4, hist.length > 1 ? hist[hist.length - 1].t : 4);
+        const toTX = t => padL + ((t - tMin) / (tMax - tMin)) * pw;
+        const toPY = p => padT + ph - p * (ph * 0.92);
+
+        // 50% line
+        ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(padL, toPY(0.5)); ctx.lineTo(padL + pw, toPY(0.5)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (hist.length > 1) {
+          ctx.strokeStyle = "#2b6cb0"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          hist.forEach((pt, i) => i === 0 ? ctx.moveTo(toTX(pt.t), toPY(pt.pL)) : ctx.lineTo(toTX(pt.t), toPY(pt.pL)));
+          ctx.stroke();
+
+          ctx.strokeStyle = "#2f855a"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          hist.forEach((pt, i) => i === 0 ? ctx.moveTo(toTX(pt.t), toPY(pt.pR)) : ctx.lineTo(toTX(pt.t), toPY(pt.pR)));
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#526277"; ctx.font = "10.5px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText("100%", padL - 5, toPY(1) + 4);
+        ctx.fillText("50%", padL - 5, toPY(0.5) + 4);
+        ctx.fillText("0%", padL - 5, toPY(0));
+        ctx.fillText(`Zeit t = ${state.t.toFixed(1)}`, padL + pw, h - 8);
+      } else {
+        // q-Bounce <z>(t) vs classical bounce parabola
+        const hist = state.history;
+        const tMin = hist.length > 1 ? hist[0].t : 0;
+        const tMax = Math.max(tMin + 5, hist.length > 1 ? hist[hist.length - 1].t : 5);
+        const zLim = Math.max(8, state.qbounce.z0 * 1.25);
+        const toTX = t => padL + ((t - tMin) / (tMax - tMin)) * pw;
+        const toZY = z => padT + ph - (Math.max(0, Math.min(zLim, z)) / zLim) * (ph * 0.92);
+
+        if (hist.length > 1) {
+          ctx.strokeStyle = "#d97706"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          hist.forEach((pt, i) => i === 0 ? ctx.moveTo(toTX(pt.t), toZY(pt.zCl)) : ctx.lineTo(toTX(pt.t), toZY(pt.zCl)));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = "#1a365d"; ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          hist.forEach((pt, i) => i === 0 ? ctx.moveTo(toTX(pt.t), toZY(pt.zQ)) : ctx.lineTo(toTX(pt.t), toZY(pt.zQ)));
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#526277"; ctx.font = "10.5px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(zLim.toFixed(0), padL - 5, padT + 10);
+        ctx.fillText("0", padL - 5, padT + ph);
+        ctx.fillText(`Zeit t = ${state.t.toFixed(1)}`, padL + pw, h - 8);
+      }
+    }
+
+    function applyScenarioUI(scen) {
+      state.scen = scen;
+      document.querySelectorAll("#scen-row button").forEach(b => b.classList.toggle("active", b.dataset.scen === scen));
+      ["step", "barrier", "doublewell", "qbounce"].forEach(s => {
+        document.getElementById("ctrl-" + s).style.display = s === scen ? "flex" : "none";
+      });
+
+      const subLeg = document.getElementById("sub-legend");
+      const note = document.getElementById("info-note");
+      if (scen === "step") {
+        document.getElementById("main-title").textContent = "Ortsraum: Potentialstufe & laufendes Wellenpaket";
+        document.getElementById("sub-title").textContent = "Impulsraum |ψ̃(k, t)|² (Aufspaltung in k < 0 und k > 0)";
+        subLeg.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ̃(k, t)|²</span><span class="legend-item"><span class="swatch" style="background:#b45309"></span>±k₀</span>`;
+        note.innerHTML = `<strong>Potentialstufe (Blatt 10, SplitStepFourierGaussOnPotentialStep):</strong> Ein Wellenpaket besitzt endliche Impulsbreite Δk ∝ 1/σ. An der Stufe bei x = 0 entstehen ein reflektierter Peak bei −k₀ und ein verlangsamter transmittierter Peak bei +k₂.`;
+      } else if (scen === "barrier") {
+        document.getElementById("main-title").textContent = "Ortsraum: Tunneln an der Rechteckbarriere";
+        document.getElementById("sub-title").textContent = "Impulsraum |ψ̃(k, t)|² (Reflexion vs. Transmission)";
+        subLeg.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>|ψ̃(k, t)|²</span><span class="legend-item"><span class="swatch" style="background:#b45309"></span>±k₀</span>`;
+        note.innerHTML = `<strong>Dynamischer Tunneleffekt:</strong> Ist die mittlere Energie ⟨E⟩ kleiner als V₀, klingen die Komponenten innerhalb der Barriere [0, a] exponentiell ab – der hochenergetische Schwanz und der Tunnelanteil treten rechts als transmittiertes Paket aus.`;
+      } else if (scen === "doublewell") {
+        document.getElementById("main-title").textContent = "Ortsraum: Symmetrische Doppelmulde & Tunnel-Schwingung";
+        document.getElementById("sub-title").textContent = "Aufenthaltswahrscheinlichkeit links vs. rechts";
+        subLeg.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#2b6cb0"></span>Links P(x &lt; 0)</span><span class="legend-item"><span class="swatch" style="background:#2f855a"></span>Rechts P(x ≥ 0)</span>`;
+        note.innerHTML = `<strong>Doppelmulde (Blatt 10, LatticeDiag_Potentials):</strong> Das in der linken Mulde gestartete Paket überlagert den symmetrischen Grundzustand und den antisymmetrischen ersten Zustand. Durch die Tunnelaufspaltung ΔE schwappt die Dichte periodisch zwischen beiden Mulden (NH₃-Prinzip).`;
+      } else {
+        document.getElementById("main-title").textContent = "Ortsraum: Quanten-Springball im Gravitationsfeld (q-Bounce)";
+        document.getElementById("sub-title").textContent = "Quanten-Erwartungswert ⟨z⟩(t) vs. klassische Sprungparabel";
+        subLeg.innerHTML = `<span class="legend-item"><span class="swatch" style="background:#1a365d"></span>Quanten ⟨z⟩(t)</span><span class="legend-item"><span class="swatch" style="background:#d97706"></span>Klassisch z_kl(t)</span>`;
+        note.innerHTML = `<strong>q-Bounce mit kalten Neutronen (Blatt 10, LatticeDiag_TimeEvoWavepacket):</strong> Das Paket fällt im linearen Potential V(z) = mgz auf einen harten Spiegel bei z = 0. Bei jeder Reflexion interferieren ein- und auslaufende Anteile; Dispersion dämpft die klassische Oszillation von ⟨z⟩(t).`;
+      }
+      syncSliderLabels();
+      initSimulation();
+    }
+
+    document.querySelectorAll("#scen-row button").forEach(b => {
+      b.addEventListener("click", () => applyScenarioUI(b.dataset.scen));
+    });
+
+    function bindInput(id, obj, key) {
+      document.getElementById(id).addEventListener("input", e => {
+        obj[key] = parseFloat(e.target.value);
+        syncSliderLabels();
+        initSimulation();
+      });
+    }
+    bindInput("sl-step-v0", state.step, "v0");
+    bindInput("sl-step-k0", state.step, "k0");
+    bindInput("sl-step-sig", state.step, "sig");
+    bindInput("sl-bar-v0", state.barrier, "v0");
+    bindInput("sl-bar-a", state.barrier, "a");
+    bindInput("sl-bar-k0", state.barrier, "k0");
+    bindInput("sl-bar-sig", state.barrier, "sig");
+    bindInput("sl-dw-v0", state.doublewell, "v0");
+    bindInput("sl-dw-d", state.doublewell, "d");
+    bindInput("sl-dw-sig", state.doublewell, "sig");
+    bindInput("sl-qb-g", state.qbounce, "g");
+    bindInput("sl-qb-z0", state.qbounce, "z0");
+    bindInput("sl-qb-sig", state.qbounce, "sig");
+
+    document.getElementById("sl-speed").addEventListener("input", e => {
+      state.speed = parseFloat(e.target.value);
+      syncSliderLabels();
+    });
+
+    function setPlaying(p) {
+      state.playing = p;
+      btnPlay.textContent = p ? "Pause" : "Abspielen";
+      btnPlay.classList.toggle("primary", p);
+    }
+    btnPlay.addEventListener("click", () => setPlaying(!state.playing));
+    document.getElementById("btn-step").addEventListener("click", () => {
+      setPlaying(false);
+      for (let i = 0; i < 6; i++) stepStrang();
+      recordMetricsAndHistory();
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => initSimulation());
+
+    ["prob", "re", "im"].forEach(k => {
+      const prop = "show" + k[0].toUpperCase() + k.slice(1);
+      document.getElementById("tog-" + k).addEventListener("click", e => {
+        state[prop] = !state[prop];
+        e.currentTarget.classList.toggle("active", state[prop]);
+      });
+    });
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dtFrame = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+      if (state.playing) {
+        const substeps = Math.max(1, Math.round(dtFrame * 60 * 5 * state.speed));
+        for (let s = 0; s < substeps; s++) stepStrang();
+        recordMetricsAndHistory();
+      }
+      drawMain();
+      drawSub();
+      requestAnimationFrame(tick);
+    }
+
+    applyScenarioUI("step");
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

@@ -178,14 +178,25 @@
             <div class="control-group">
               <div class="control-label"><span>Schnellauswahl (Presets)</span></div>
               <div class="btn-row" id="presetRowA">
-                <button class="btn" type="button" data-l="0" data-m="0" data-a="0.35">s (0,0)</button>
-                <button class="btn" type="button" data-l="1" data-m="0" data-a="0.45">p<sub>z</sub> (1,0)</button>
-                <button class="btn" type="button" data-l="1" data-m="1" data-a="0.55">p<sub>+1</sub> (1,1)</button>
-                <button class="btn" type="button" data-l="2" data-m="0" data-a="0.40">d<sub>z²</sub> (2,0)</button>
-                <button class="btn" type="button" data-l="2" data-m="1" data-a="0.45">d<sub>xz</sub> (2,1)</button>
-                <button class="btn" type="button" data-l="3" data-m="2" data-a="0.40">f (3,2)</button>
-                <button class="btn" type="button" data-l="22" data-m="0" data-a="0.10">Y<sub>22</sub><sup>0</sup></button>
-                <button class="btn" type="button" data-l="22" data-m="11" data-a="0.25">Y<sub>22</sub><sup>11</sup></button>
+                <button class="btn" type="button" data-l="0" data-m="0" data-a="0.35" data-basis="complex">s (0,0)</button>
+                <button class="btn" type="button" data-l="1" data-m="0" data-a="0.45" data-basis="complex">p<sub>z</sub> (1,0)</button>
+                <button class="btn" type="button" data-l="1" data-m="1" data-a="0.55" data-basis="complex">p<sub>+1</sub> (1,1)</button>
+                <button class="btn emerald" type="button" data-l="1" data-m="1" data-a="0.55" data-basis="real">F<sub>x</sub> (p<sub>x</sub>)</button>
+                <button class="btn emerald" type="button" data-l="1" data-m="-1" data-a="0.55" data-basis="real">F<sub>y</sub> (p<sub>y</sub>)</button>
+                <button class="btn emerald" type="button" data-l="1" data-m="0" data-a="0.55" data-basis="real">F<sub>z</sub> (p<sub>z</sub>)</button>
+                <button class="btn" type="button" data-l="2" data-m="0" data-a="0.40" data-basis="complex">d<sub>z²</sub> (2,0)</button>
+                <button class="btn" type="button" data-l="2" data-m="1" data-a="0.45" data-basis="complex">d<sub>xz</sub> (2,1)</button>
+                <button class="btn" type="button" data-l="3" data-m="2" data-a="0.40" data-basis="complex">f (3,2)</button>
+                <button class="btn" type="button" data-l="22" data-m="0" data-a="0.10" data-basis="complex">Y<sub>22</sub><sup>0</sup></button>
+                <button class="btn" type="button" data-l="22" data-m="11" data-a="0.25" data-basis="complex">Y<sub>22</sub><sup>11</sup></button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>Basis (Blatt 10, Aufg. 10.2b)</span></div>
+              <div class="btn-row" id="basisBtnsA">
+                <button class="btn active" type="button" data-basis="complex">Komplex Y<sub>l</sub><sup>m</sup></button>
+                <button class="btn" type="button" data-basis="real">Reell (F<sub>x</sub>, F<sub>y</sub>, …)</button>
               </div>
             </div>
 
@@ -217,6 +228,7 @@
                 <button class="btn active" type="button" data-qty="re">Re Y</button>
                 <button class="btn" type="button" data-qty="im">Im Y</button>
                 <button class="btn" type="button" data-qty="abs">|Y|</button>
+                <button class="btn" type="button" data-qty="prob_phase">|Y|² (Phase)</button>
               </div>
             </div>
 
@@ -325,6 +337,10 @@
               <div class="btn-row" id="presetRowB" style="margin-top:0.25rem;">
                 <button class="btn" type="button" data-l="22" data-m="11" data-a="0.25">Y<sub>22</sub><sup>11</sup> (xy-Schnitt)</button>
                 <button class="btn" type="button" data-l="22" data-m="0" data-a="0.10">Y<sub>22</sub><sup>0</sup> (xz-Schnitt)</button>
+              </div>
+              <div class="btn-row" id="basisBtnsB" style="margin-top:0.25rem;">
+                <button class="btn active" type="button" data-basis="complex">Komplex Y<sub>l</sub><sup>m</sup></button>
+                <button class="btn" type="button" data-basis="real">Reell (F<sub>x</sub>, F<sub>y</sub>, …)</button>
               </div>
             </div>
 
@@ -476,9 +492,16 @@
         return pll;
       }
 
-      function sphericalHarmonic(l, m, theta, phi, tau) {
+      function sphericalHarmonic(l, m, theta, phi, tau, basis) {
         var absM = Math.abs(m);
         var p = normAssocLegendre(l, absM, Math.cos(theta));
+        if (basis === 'real') {
+          var valReal;
+          if (m === 0) valReal = p;
+          else if (m > 0) valReal = Math.SQRT2 * ((m & 1) ? -1.0 : 1.0) * p * Math.cos(m * phi);
+          else valReal = Math.SQRT2 * p * Math.sin(absM * phi);
+          return { re: valReal, im: 0.0, abs: Math.abs(valReal), prob: valReal * valReal, amp: valReal };
+        }
         var sign = (m < 0 && (absM & 1) === 1) ? -1.0 : 1.0;
         var amp = sign * p;
         var phase = m * phi - (tau || 0.0);
@@ -491,6 +514,21 @@
       // ==================== FARBSKALEN ====================
       function clamp01(t) {
         return t < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);
+      }
+
+      function cmapHSV(t) {
+        var h = ((t % 1.0) + 1.0) % 1.0 * 6.0;
+        var c = 0.88;
+        var x = c * (1.0 - Math.abs((h % 2.0) - 1.0));
+        var m = 0.06;
+        var r = 0, g = 0, b = 0;
+        if (h < 1) { r = c; g = x; }
+        else if (h < 2) { r = x; g = c; }
+        else if (h < 3) { g = c; b = x; }
+        else if (h < 4) { g = x; b = c; }
+        else if (h < 5) { r = x; b = c; }
+        else { r = c; b = x; }
+        return [r + m, g + m, b + m];
       }
 
       // Google / MATLAB Turbo colormap polynomial approximation
@@ -540,6 +578,7 @@
       ];
 
       function evalColormap(name, t) {
+        if (name === 'hsv') return cmapHSV(t);
         if (name === 'rdbu') return interpStops(RDBU_STOPS, t);
         if (name === 'viridis') return interpStops(VIRIDIS_STOPS, t);
         if (name === 'script') return interpStops(SCRIPT_STOPS, t);
@@ -790,8 +829,9 @@
       function buildHarmonicMesh(opts) {
         var l = opts.l;
         var m = opts.m;
-        var qty = opts.qty;      // 're' | 'im' | 'abs'
+        var qty = opts.qty;      // 're' | 'im' | 'abs' | 'prob_phase'
         var rep = opts.rep;      // 'deformed' | 'color' | 'prob' | 'polar'
+        var basis = opts.basis || 'complex';
         var a = opts.a;
         var cmap = opts.cmap;
         var tau = opts.tau;
@@ -805,6 +845,8 @@
         var normals = new Float32Array(vCount * 3);
         var colors = new Float32Array(vCount * 3);
         var vals = new Float32Array(vCount);
+        var probs = new Float32Array(vCount);
+        var phases = new Float32Array(vCount);
 
         var absM = Math.abs(m);
         var sign = (m < 0 && (absM & 1) === 1) ? -1.0 : 1.0;
@@ -824,6 +866,7 @@
         var sinPhi = new Float32Array(cols);
         var cosPhase = new Float32Array(cols);
         var sinPhase = new Float32Array(cols);
+        var realPhiFac = new Float32Array(cols);
         for (var j = 0; j < cols; j++) {
           var ph = (2.0 * Math.PI * j) / nP;
           cosPhi[j] = Math.cos(ph);
@@ -831,28 +874,47 @@
           var ang = m * ph - tau;
           cosPhase[j] = Math.cos(ang);
           sinPhase[j] = Math.sin(ang);
+          if (m === 0) realPhiFac[j] = 1.0;
+          else if (m > 0) realPhiFac[j] = Math.SQRT2 * ((m & 1) ? -1.0 : 1.0) * Math.cos(m * ph);
+          else realPhiFac[j] = Math.SQRT2 * Math.sin(absM * ph);
         }
 
         var maxAbsF = 1e-6;
         var maxProb = 1e-6;
         for (var i = 0; i < rows; i++) {
           var amp = sign * pTheta[i];
-          var ab = Math.abs(pTheta[i]);
-          var pr = ab * ab;
-          if (ab > maxAbsF) maxAbsF = ab;
-          if (pr > maxProb) maxProb = pr;
           for (var j = 0; j < cols; j++) {
-            var v;
-            if (qty === 're') v = amp * cosPhase[j];
-            else if (qty === 'im') v = amp * sinPhase[j];
-            else v = ab;
-            vals[i * cols + j] = v;
+            var idx = i * cols + j;
+            var reV, imV, prV, v;
+            if (basis === 'real') {
+              reV = pTheta[i] * realPhiFac[j];
+              imV = 0.0;
+              prV = reV * reV;
+            } else {
+              reV = amp * cosPhase[j];
+              imV = amp * sinPhase[j];
+              prV = amp * amp;
+            }
+            var abV = Math.hypot(reV, imV);
+            if (abV > maxAbsF) maxAbsF = abV;
+            if (prV > maxProb) maxProb = prV;
+            probs[idx] = prV;
+            phases[idx] = Math.atan2(imV, reV);
+            if (qty === 're') v = reV;
+            else if (qty === 'im') v = imV;
+            else if (qty === 'abs') v = abV;
+            else v = prV;
+            vals[idx] = v;
           }
         }
 
-        // Farbbereich bestimmen
-        var minC, maxC;
-        if (rep === 'prob') {
+        var usePhaseColor = (qty === 'prob_phase' && rep !== 'prob');
+        var minC, maxC, useCmap = cmap;
+        if (usePhaseColor) {
+          minC = -Math.PI;
+          maxC = Math.PI;
+          useCmap = 'hsv';
+        } else if (rep === 'prob') {
           minC = 0.0;
           maxC = maxProb;
         } else if (qty === 'abs') {
@@ -863,20 +925,23 @@
           maxC = maxAbsF;
         }
 
-        var polarScale = 1.25 / maxAbsF;
+        var polarScale = (qty === 'prob_phase') ? (1.25 / maxProb) : (1.25 / maxAbsF);
         var spanC = (maxC - minC) || 1.0;
 
         for (var i = 0; i < rows; i++) {
           var sT = sinTheta[i];
           var cT = cosTheta[i];
-          var prVal = pTheta[i] * pTheta[i];
           for (var j = 0; j < cols; j++) {
             var idx = i * cols + j;
             var f = vals[idx];
             var r;
-            if (rep === 'deformed') r = Math.max(0.05, 1.0 + a * f);
-            else if (rep === 'polar') r = Math.abs(f) * polarScale;
-            else r = 1.0;
+            if (rep === 'deformed') {
+              r = (qty === 'prob_phase') ? Math.max(0.05, 1.0 + a * (probs[idx] / maxProb)) : Math.max(0.05, 1.0 + a * f);
+            } else if (rep === 'polar') {
+              r = (qty === 'prob_phase') ? (probs[idx] * polarScale) : (Math.abs(f) * polarScale);
+            } else {
+              r = 1.0;
+            }
 
             var x = r * sT * cosPhi[j];
             var y = r * sT * sinPhi[j];
@@ -885,9 +950,9 @@
             positions[idx * 3 + 1] = y;
             positions[idx * 3 + 2] = z;
 
-            var cScalar = (rep === 'prob') ? prVal : f;
+            var cScalar = usePhaseColor ? phases[idx] : ((rep === 'prob') ? probs[idx] : f);
             var tCol = (cScalar - minC) / spanC;
-            var rgb = evalColormap(cmap, tCol);
+            var rgb = evalColormap(useCmap, tCol);
             colors[idx * 3] = rgb[0];
             colors[idx * 3 + 1] = rgb[1];
             colors[idx * 3 + 2] = rgb[2];
@@ -954,7 +1019,9 @@
           colors: colors,
           indices: indices,
           minC: minC,
-          maxC: maxC
+          maxC: maxC,
+          useCmap: useCmap,
+          isPhase: usePhaseColor
         };
       }
 
@@ -1000,9 +1067,9 @@
         return { u: u, v: v, n: n };
       }
 
-      function computeCutProfile(l, m, a, tau, tiltDeg, rotZDeg, offsetD, steps) {
-        var basis = getCutPlaneBasis(tiltDeg, rotZDeg);
-        var u = basis.u, v = basis.v, n = basis.n;
+      function computeCutProfile(l, m, a, tau, tiltDeg, rotZDeg, offsetD, steps, basis) {
+        var basisVec = getCutPlaneBasis(tiltDeg, rotZDeg);
+        var u = basisVec.u, v = basisVec.v, n = basisVec.n;
         var rho = Math.sqrt(Math.max(0.0, 1.0 - offsetD * offsetD));
         var pts = [];
         var maxAbs = 1e-6;
@@ -1014,7 +1081,7 @@
           var pz = offsetD * n[2] + rho * (cs * u[2] + ss * v[2]);
           var theta = Math.acos(Math.max(-1.0, Math.min(1.0, pz)));
           var phi = Math.atan2(py, px);
-          var sh = sphericalHarmonic(l, m, theta, phi, tau);
+          var sh = sphericalHarmonic(l, m, theta, phi, tau, basis);
           if (sh.abs > maxAbs) maxAbs = sh.abs;
           pts.push({
             s: s,
@@ -1024,7 +1091,7 @@
             abs: sh.abs
           });
         }
-        return { basis: basis, rho: rho, d: offsetD, pts: pts, maxAbs: maxAbs, a: a };
+        return { basis: basisVec, rho: rho, d: offsetD, pts: pts, maxAbs: maxAbs, a: a };
       }
 
       // ==================== 3D-ACHSEN & KURVEN FÜR WEBGL ====================
@@ -1063,6 +1130,7 @@
 
         var ticks = (minVal < -1e-6) ? [maxVal, 0, minVal] : [maxVal, 0.5 * (maxVal + minVal), minVal];
         var span = (maxVal - minVal) || 1.0;
+        var isPhase = cmap === 'hsv';
         for (var i = 0; i < ticks.length; i++) {
           var tv = ticks[i];
           var ty = y + (1.0 - (tv - minVal) / span) * h;
@@ -1070,7 +1138,9 @@
           ctx.moveTo(x + w, ty);
           ctx.lineTo(x + w + 4, ty);
           ctx.stroke();
-          var lbl = Math.abs(tv) < 1e-4 ? '0.0' : tv.toFixed(Math.abs(tv) < 0.1 ? 2 : 1);
+          var lbl;
+          if (isPhase) lbl = Math.abs(tv) < 1e-4 ? '0' : (tv > 0 ? '+π' : '−π');
+          else lbl = Math.abs(tv) < 1e-4 ? '0.0' : tv.toFixed(Math.abs(tv) < 0.1 ? 2 : 1);
           ctx.fillText(lbl, x + w + 6, ty);
         }
       }
@@ -1266,7 +1336,8 @@
         tab: 'explorer',
         l: 3,
         m: 1,
-        qty: 're',         // 're' | 'im' | 'abs'
+        basis: 'complex',  // 'complex' | 'real'
+        qty: 're',         // 're' | 'im' | 'abs' | 'prob_phase'
         rep: 'deformed',   // 'deformed' | 'color' | 'prob' | 'polar' | 'quad'
         a: 0.40,
         cmap: 'turbo',
@@ -1308,10 +1379,21 @@
 
       function getSubscript(n) { return String(n); }
 
-      function qtyLabelHTML(qty, l, m) {
-        var q = qty === 're' ? 'Re ' : (qty === 'im' ? 'Im ' : '|') ;
+      function harmonicSymHTML(l, m, basis) {
+        if (basis === 'real' && l === 1) {
+          if (m === 1) return 'F<sub>x</sub> (p<sub>x</sub>)';
+          if (m === -1) return 'F<sub>y</sub> (p<sub>y</sub>)';
+          return 'F<sub>z</sub> (p<sub>z</sub>)';
+        }
+        return 'Y<sub>' + l + '</sub><sup>' + m + '</sup>' + (basis === 'real' ? ' (reell)' : '');
+      }
+
+      function qtyLabelHTML(qty, l, m, basis) {
+        var sym = harmonicSymHTML(l, m, basis);
+        if (qty === 'prob_phase') return '|' + sym + '|² (Phase)';
+        var q = qty === 're' ? 'Re ' : (qty === 'im' ? 'Im ' : '|');
         var end = qty === 'abs' ? '|' : '';
-        return q + 'Y<sub>' + l + '</sub><sup>' + m + '</sup>' + end;
+        return q + sym + end;
       }
 
       function qtyLabelPlain(qty, l, m) {
@@ -1347,19 +1429,28 @@
 
         // Titel aktualisieren
         var titleA = document.getElementById('titleA');
-        var qh = qtyLabelHTML(state.qty, state.l, state.m);
-        if (state.rep === 'deformed') titleA.innerHTML = 'Deformierte Kugel: r = 1 + a · ' + qh;
-        else if (state.rep === 'color') titleA.innerHTML = 'Einheitskugel, Farbe = ' + qh;
-        else if (state.rep === 'prob') titleA.innerHTML = 'Einheitskugel, Farbe = |Y<sub>' + state.l + '</sub><sup>' + state.m + '</sup>|²';
-        else if (state.rep === 'polar') titleA.innerHTML = 'Polarplot: r ∝ |' + qh + '|';
+        var sym = harmonicSymHTML(state.l, state.m, state.basis);
+        var qh = qtyLabelHTML(state.qty, state.l, state.m, state.basis);
+        if (state.rep === 'deformed') {
+          titleA.innerHTML = state.qty === 'prob_phase'
+            ? 'Deformierte Kugel: r = 1 + a · |' + sym + '|² (Phase)'
+            : 'Deformierte Kugel: r = 1 + a · ' + qh;
+        }
+        else if (state.rep === 'color') titleA.innerHTML = 'Einheitskugel, Farbe = ' + (state.qty === 'prob_phase' ? 'arg(' + sym + ')' : qh);
+        else if (state.rep === 'prob') titleA.innerHTML = 'Einheitskugel, Farbe = |' + sym + '|²';
+        else if (state.rep === 'polar') {
+          titleA.innerHTML = state.qty === 'prob_phase'
+            ? 'Polarplot: r ∝ |' + sym + '|², Farbe = Phase'
+            : 'Polarplot: r ∝ |' + qh + '|';
+        }
         else titleA.innerHTML = 'Alle vier Darstellungen · ' + qh;
 
-        document.getElementById('titleB').innerHTML = 'Deformierte Kugel: r = 1 + a · Re Y<sub>' + state.l + '</sub><sup>' + state.m + '</sup>';
+        document.getElementById('titleB').innerHTML = 'Deformierte Kugel: r = 1 + a · Re ' + sym;
 
         // Live-Metriken
         var ll1 = state.l * (state.l + 1);
         document.getElementById('metLA').textContent = '√' + ll1 + ' ħ (' + Math.sqrt(ll1).toFixed(2) + ' ħ)';
-        document.getElementById('metLzA').textContent = mTxt + ' ħ';
+        document.getElementById('metLzA').textContent = state.basis === 'real' ? 'reelle Linearkomb.' : (mTxt + ' ħ');
         var azN = Math.abs(state.m);
         var polN = state.l - azN;
         document.getElementById('metNodesA').textContent = 'l = ' + state.l + ' (' + polN + ' polar, ' + azN + ' az.)';
@@ -1371,7 +1462,11 @@
         document.querySelectorAll('#presetRowA .btn').forEach(function (b) {
           var bl = parseInt(b.dataset.l, 10);
           var bm = parseInt(b.dataset.m, 10);
-          b.classList.toggle('active', bl === state.l && bm === state.m);
+          var bb = b.dataset.basis || 'complex';
+          b.classList.toggle('active', bl === state.l && bm === state.m && bb === state.basis);
+        });
+        document.querySelectorAll('#basisBtnsA .btn, #basisBtnsB .btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.basis === state.basis);
         });
         document.querySelectorAll('#qtyBtns .btn').forEach(function (b) {
           b.classList.toggle('active', b.dataset.qty === state.qty);
@@ -1396,6 +1491,7 @@
           var data = buildHarmonicMesh({
             l: state.l,
             m: state.m,
+            basis: state.basis,
             qty: state.qty,
             rep: repName,
             a: state.a,
@@ -1408,6 +1504,7 @@
           metaQuadA[rIdx] = {
             minC: data.minC,
             maxC: data.maxC,
+            useCmap: data.useCmap,
             rep: repName
           };
         }
@@ -1421,6 +1518,7 @@
         var data = buildHarmonicMesh({
           l: state.l,
           m: state.m,
+          basis: state.basis,
           qty: 're',
           rep: 'deformed',
           a: state.a,
@@ -1440,7 +1538,7 @@
         }
         cachedCutProfile = computeCutProfile(
           state.l, state.m, state.a, state.tau,
-          state.tiltDeg, state.rotZDeg, state.offsetD, 260
+          state.tiltDeg, state.rotZDeg, state.offsetD, 260, state.basis
         );
         dirtyB = false;
       }
@@ -1503,16 +1601,13 @@
 
           drawAxisLabels(ctx, cam.mvp, 0, 0, sz.wCss - cbW, sz.hCss, 1.52, 14);
           var meta = metaQuadA[rIdx];
-          drawColorbar(ctx, sz.wCss - cbW + 6, 26, 14, sz.hCss - 52, state.cmap, meta.minC, meta.maxC, 11);
+          drawColorbar(ctx, sz.wCss - cbW + 6, 26, 14, sz.hCss - 52, meta.useCmap || state.cmap, meta.minC, meta.maxC, 11);
         } else {
           var halfW = Math.floor(sz.w / 2), halfH = Math.floor(sz.h / 2);
           var halfWCss = sz.wCss * 0.5, halfHCss = sz.hCss * 0.5;
-          var quadTitles = [
-            'Deformiert: r = 1 + a·F',
-            'Farbe auf Einheitskugel',
-            '|Y|² auf Einheitskugel',
-            'Polarplot: r ∝ |F|'
-          ];
+          var quadTitles = state.qty === 'prob_phase'
+            ? ['Deformiert: |Y|² (Phase)', 'Phase arg(Y) auf Kugel', '|Y|² auf Einheitskugel', 'Polarplot: r ∝ |Y|² (Phase)']
+            : ['Deformiert: r = 1 + a·F', 'Farbe auf Einheitskugel', '|Y|² auf Einheitskugel', 'Polarplot: r ∝ |F|'];
           var cbWQuad = Math.min(54, halfWCss * 0.19);
           var subAspect = ((halfWCss - cbWQuad) / halfHCss) || 1;
           var camQ = computeCamera(subAspect);
@@ -1539,7 +1634,7 @@
             ctx.textBaseline = 'top';
             ctx.fillText(quadTitles[q], vxCss + (halfWCss - cbWQuad) * 0.5, vyCss + 6);
             var mQ = metaQuadA[q];
-            drawColorbar(ctx, vxCss + halfWCss - cbWQuad + 2, vyCss + 24, 10, halfHCss - 36, state.cmap, mQ.minC, mQ.maxC, 9.5);
+            drawColorbar(ctx, vxCss + halfWCss - cbWQuad + 2, vyCss + 24, 10, halfHCss - 36, mQ.useCmap || state.cmap, mQ.minC, mQ.maxC, 9.5);
           }
 
           // Trennlinien für 2x2
@@ -1747,7 +1842,17 @@
 
       document.querySelectorAll('#presetRowA .btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          state.basis = btn.dataset.basis || 'complex';
           setLM(parseInt(btn.dataset.l, 10), parseInt(btn.dataset.m, 10), parseFloat(btn.dataset.a));
+        });
+      });
+      document.querySelectorAll('#basisBtnsA .btn, #basisBtnsB .btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.basis = btn.dataset.basis;
+          dirtyA = true;
+          dirtyB = true;
+          syncAllControls();
+          renderCurrent();
         });
       });
       document.querySelectorAll('#presetRowB .btn').forEach(function (btn) {

@@ -56,7 +56,8 @@
           <div class="control-label"><span>Zustands-Modus</span></div>
           <div class="btn-row">
             <button class="btn active" type="button" id="mode-eigen">Eigenzustand |n⟩</button>
-            <button class="btn" type="button" id="mode-coh">Kohärenter Zustand |α⟩</button>
+            <button class="btn" type="button" id="mode-coh">Kohärent / Atmend |α, σ⟩</button>
+            <button class="btn" type="button" id="mode-sup">Superposition |D⟩ / |Q⟩</button>
           </div>
         </div>
 
@@ -83,6 +84,27 @@
             <span class="control-val" id="val-shift">2.20 a<sub>ho</sub></span>
           </div>
           <input id="sl-shift" type="range" min="0" max="3.60" step="0.05" value="2.20">
+
+          <div class="control-label" style="margin-top:0.25rem;">
+            <span>Anfangsbreite σ / a<sub>ho</sub></span>
+            <span class="control-val" id="val-sigma">1.00 a<sub>ho</sub></span>
+          </div>
+          <input id="sl-sigma" type="range" min="0.45" max="2.20" step="0.05" value="1.00">
+          <div class="btn-row">
+            <button class="btn emerald active" type="button" id="btn-sigma-one">σ = a<sub>ho</sub> (kohärent)</button>
+            <button class="btn" type="button" id="btn-sigma-narrow">Schmal (0.6 a<sub>ho</sub>)</button>
+            <button class="btn" type="button" id="btn-sigma-wide">Breit (1.6 a<sub>ho</sub>)</button>
+          </div>
+        </div>
+
+        <div class="control-group" id="ctrl-sup" style="display:none;">
+          <div class="control-label"><span>Superpositions-Presets (Blatt 08 &amp; 10)</span></div>
+          <div class="btn-row" id="sup-presets">
+            <button class="btn active" type="button" data-sup="D">|D⟩ = (|0⟩ + |1⟩)/√2</button>
+            <button class="btn" type="button" data-sup="Q">|Q⟩ = (|0⟩ + |2⟩)/√2</button>
+            <button class="btn" type="button" data-sup="03">(|0⟩ + |3⟩)/√2</button>
+            <button class="btn" type="button" data-sup="012">(|0⟩ + |1⟩ + |2⟩)/√3</button>
+          </div>
         </div>
 
         <div class="control-group">
@@ -146,9 +168,11 @@
     const subCanvas = document.getElementById("subCanvas");
 
     const state = {
-      mode: "eigen", // "eigen" | "coh"
+      mode: "eigen", // "eigen" | "coh" | "sup"
       n: 0,
       shift: 2.2,
+      sigma: 1.0,
+      supPreset: "D",
       tFrac: 0,
       speed: 0.6,
       playing: true,
@@ -158,8 +182,16 @@
       showIm: false,
     };
 
+    const SUP_DEFS = {
+      D:   { label: "|D⟩ = (|0⟩ + |1⟩)/√2", terms: [{ n: 0, c: Math.SQRT1_2 }, { n: 1, c: Math.SQRT1_2 }], desc: "Dipol-Oszillation mit Periode T" },
+      Q:   { label: "|Q⟩ = (|0⟩ + |2⟩)/√2", terms: [{ n: 0, c: Math.SQRT1_2 }, { n: 2, c: Math.SQRT1_2 }], desc: "Symmetrisches Atmen mit Periode T/2 (⟨x⟩ = 0)" },
+      "03": { label: "(|0⟩ + |3⟩)/√2", terms: [{ n: 0, c: Math.SQRT1_2 }, { n: 3, c: Math.SQRT1_2 }], desc: "Fractional-Symmetrie mit Periode T/3" },
+      "012": { label: "(|0⟩ + |1⟩ + |2⟩)/√3", terms: [{ n: 0, c: 1 / Math.sqrt(3) }, { n: 1, c: 1 / Math.sqrt(3) }, { n: 2, c: 1 / Math.sqrt(3) }], desc: "3-Zustands-Wellenpaket mit Periode T" },
+    };
+
     const slN = document.getElementById("sl-n");
     const slShift = document.getElementById("sl-shift");
+    const slSigma = document.getElementById("sl-sigma");
     const slT = document.getElementById("sl-t");
     const slSpeed = document.getElementById("sl-speed");
     const btnPlay = document.getElementById("btn-play");
@@ -167,6 +199,64 @@
     // Precompute factorials up to 25
     const fact = [1];
     for (let i = 1; i <= 25; i++) fact.push(fact[i - 1] * i);
+
+    let cachedCohKey = "";
+    let cachedCohFock = new Float64Array(16);
+
+    function getCohFockProbs() {
+      const key = `${state.shift.toFixed(3)}_${state.sigma.toFixed(3)}`;
+      if (key === cachedCohKey) return cachedCohFock;
+      cachedCohKey = key;
+      const x0 = state.shift, s = state.sigma;
+      const nBar = 0.5 * x0 * x0;
+      if (Math.abs(s - 1.0) < 1e-4) {
+        for (let k = 0; k <= 15; k++) {
+          cachedCohFock[k] = Math.exp(-nBar) * (Math.pow(nBar, k) / fact[k]);
+        }
+        return cachedCohFock;
+      }
+      // 400-point midpoint overlap integral c_n = int_{-10}^{10} phi_n(x) psi(x,0) dx
+      const M = 400, xA = -10, xB = 10, dx = (xB - xA) / M;
+      const norm0 = Math.pow(Math.PI * s * s, -0.25);
+      for (let k = 0; k <= 15; k++) cachedCohFock[k] = 0;
+      for (let i = 0; i < M; i++) {
+        const x = xA + (i + 0.5) * dx;
+        const psi0 = norm0 * Math.exp(-((x - x0) * (x - x0)) / (2 * s * s));
+        for (let k = 0; k <= 15; k++) {
+          cachedCohFock[k] += hoEigenVal(k, x) * psi0 * dx;
+        }
+      }
+      for (let k = 0; k <= 15; k++) cachedCohFock[k] = cachedCohFock[k] * cachedCohFock[k];
+      return cachedCohFock;
+    }
+
+    function squeezedParams(wt) {
+      const s = state.sigma;
+      const s2 = s * s, s4 = s2 * s2;
+      const c = Math.cos(wt), sn = Math.sin(wt);
+      const sEff = Math.sqrt(s2 * c * c + (sn * sn) / s2);
+      const denom = s4 * c * c + sn * sn;
+      const imB = ((s4 - 1) * sn * c) / denom;
+      let thetaD = Math.atan2(sn / s2, c);
+      if (wt > Math.PI && thetaD < 0) thetaD += 2 * Math.PI;
+      if (Math.abs(wt - 2 * Math.PI) < 1e-6) thetaD = 2 * Math.PI;
+      return { sEff, imB, thetaD };
+    }
+
+    function supExpectations(wt) {
+      const def = SUP_DEFS[state.supPreset];
+      const amps = new Float64Array(5);
+      for (const term of def.terms) amps[term.n] = term.c;
+      let xMean = 0, pMean = 0, E = 0;
+      for (const term of def.terms) E += term.c * term.c * (term.n + 0.5);
+      for (let m = 0; m < 4; m++) {
+        const xm = Math.sqrt((m + 1) * 0.5);
+        const prod = 2 * amps[m] * amps[m + 1] * xm;
+        xMean += prod * Math.cos(wt);
+        pMean += -prod * Math.sin(wt);
+      }
+      return { E, xMean, pMean };
+    }
 
     function hoEigenVal(n, xi) {
       // Normalized phi_n(xi) in units a_ho = 1
@@ -200,8 +290,13 @@
     function updateMetrics() {
       document.getElementById("val-n").textContent = "n = " + state.n;
       document.getElementById("val-shift").innerHTML = state.shift.toFixed(2) + " a<sub>ho</sub>";
+      document.getElementById("val-sigma").innerHTML = state.sigma.toFixed(2) + " a<sub>ho</sub>";
       document.getElementById("val-t").textContent = state.tFrac.toFixed(2) + " T";
       document.getElementById("val-speed").textContent = state.speed.toFixed(1) + "×";
+
+      document.getElementById("btn-sigma-one").classList.toggle("active", Math.abs(state.sigma - 1.0) < 0.02);
+      document.getElementById("btn-sigma-narrow").classList.toggle("active", Math.abs(state.sigma - 0.6) < 0.02);
+      document.getElementById("btn-sigma-wide").classList.toggle("active", Math.abs(state.sigma - 1.6) < 0.02);
 
       const wt = 2 * Math.PI * state.tFrac;
       if (state.mode === "eigen") {
@@ -216,17 +311,33 @@
         document.getElementById("ho-mode-tag").textContent = `Eigenzustand |n = ${state.n}⟩ (stationär)`;
         document.getElementById("sub-title").textContent = "Klassische vs. quantenmechanische Verteilung & Energie";
         document.getElementById("sub-tag").innerHTML = `E<sub>${state.n}</sub> = ${(state.n + 0.5).toFixed(1)} ℏω`;
-      } else {
-        const nBar = 0.5 * state.shift * state.shift;
+      } else if (state.mode === "coh") {
+        const s = state.sigma;
+        const isCoh = Math.abs(s - 1.0) < 0.02;
+        const E = 0.5 * state.shift * state.shift + 0.25 * (s * s + 1 / (s * s));
+        const { sEff } = squeezedParams(wt);
         const xMean = state.shift * Math.cos(wt);
-        document.getElementById("m-e").textContent = (nBar + 0.5).toFixed(2);
-        document.getElementById("m-xu").textContent = "±" + state.shift.toFixed(2);
-        document.getElementById("lbl-extra").textContent = "Mittlere Besetzung ⟨n⟩";
-        document.getElementById("m-extra").textContent = nBar.toFixed(2);
+        document.getElementById("m-e").textContent = E.toFixed(2);
+        document.getElementById("m-xu").textContent = "±" + Math.sqrt(2 * E).toFixed(2);
+        document.getElementById("lbl-extra").innerHTML = "Breite σ(t) / a<sub>ho</sub>";
+        document.getElementById("m-extra").textContent = sEff.toFixed(2) + (isCoh ? " (konst.)" : "");
         document.getElementById("m-x").innerHTML = (xMean >= 0 ? "+" : "") + xMean.toFixed(2) + " a<sub>ho</sub>";
-        document.getElementById("ho-mode-tag").textContent = `Kohärenter Zustand |α = ${(state.shift / Math.SQRT2).toFixed(2)}⟩`;
-        document.getElementById("sub-title").textContent = "Poisson-Fock-Verteilung P(n) & Phasenraum (⟨x⟩, ⟨p⟩)";
-        document.getElementById("sub-tag").textContent = "Formstabil & nicht zerfließend";
+        document.getElementById("ho-mode-tag").innerHTML = isCoh
+          ? `Kohärenter Zustand |α = ${(state.shift / Math.SQRT2).toFixed(2)}⟩ (formstabil)`
+          : `Atmender (gequetschter) Zustand (σ₀ = ${s.toFixed(2)} a<sub>ho</sub>)`;
+        document.getElementById("sub-title").textContent = "Fock-Besetzung P(n) & Phasenraum (⟨x⟩, ⟨p⟩)";
+        document.getElementById("sub-tag").textContent = isCoh ? "Formstabil & nicht zerfließend" : "Periodische Breitenatmung (2ω)";
+      } else {
+        const def = SUP_DEFS[state.supPreset];
+        const { E, xMean } = supExpectations(wt);
+        document.getElementById("m-e").textContent = E.toFixed(2);
+        document.getElementById("m-xu").textContent = "±" + Math.sqrt(2 * E).toFixed(2);
+        document.getElementById("lbl-extra").textContent = "Aktive Terme";
+        document.getElementById("m-extra").textContent = def.terms.map(t => `|${t.n}⟩`).join(" + ");
+        document.getElementById("m-x").innerHTML = (xMean >= 0 ? "+" : "") + xMean.toFixed(2) + " a<sub>ho</sub>";
+        document.getElementById("ho-mode-tag").textContent = `Superposition ${def.label}`;
+        document.getElementById("sub-title").textContent = "Fock-Verteilung P(n) & Phasenraum (⟨x⟩, ⟨p⟩)";
+        document.getElementById("sub-tag").textContent = def.desc;
       }
     }
 
@@ -235,22 +346,33 @@
       btnPlay.textContent = p ? "Pause" : "Abspielen";
     }
 
-    document.getElementById("mode-eigen").addEventListener("click", () => {
-      state.mode = "eigen";
-      document.getElementById("mode-eigen").classList.add("active");
-      document.getElementById("mode-coh").classList.remove("active");
-      document.getElementById("ctrl-eigen").style.display = "flex";
-      document.getElementById("ctrl-coh").style.display = "none";
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("mode-eigen").classList.toggle("active", mode === "eigen");
+      document.getElementById("mode-coh").classList.toggle("active", mode === "coh");
+      document.getElementById("mode-sup").classList.toggle("active", mode === "sup");
+      document.getElementById("ctrl-eigen").style.display = mode === "eigen" ? "flex" : "none";
+      document.getElementById("ctrl-coh").style.display = mode === "coh" ? "flex" : "none";
+      document.getElementById("ctrl-sup").style.display = mode === "sup" ? "flex" : "none";
       updateMetrics();
+    }
+
+    document.getElementById("mode-eigen").addEventListener("click", () => setMode("eigen"));
+    document.getElementById("mode-coh").addEventListener("click", () => setMode("coh"));
+    document.getElementById("mode-sup").addEventListener("click", () => setMode("sup"));
+
+    document.querySelectorAll("#sup-presets button").forEach(b => {
+      b.addEventListener("click", () => {
+        state.supPreset = b.dataset.sup;
+        document.querySelectorAll("#sup-presets button").forEach(btn => btn.classList.toggle("active", btn === b));
+        updateMetrics();
+      });
     });
-    document.getElementById("mode-coh").addEventListener("click", () => {
-      state.mode = "coh";
-      document.getElementById("mode-coh").classList.add("active");
-      document.getElementById("mode-eigen").classList.remove("active");
-      document.getElementById("ctrl-coh").style.display = "flex";
-      document.getElementById("ctrl-eigen").style.display = "none";
-      updateMetrics();
-    });
+
+    slSigma.addEventListener("input", () => { state.sigma = parseFloat(slSigma.value); updateMetrics(); });
+    document.getElementById("btn-sigma-one").addEventListener("click", () => { state.sigma = 1.0; slSigma.value = "1.00"; updateMetrics(); });
+    document.getElementById("btn-sigma-narrow").addEventListener("click", () => { state.sigma = 0.6; slSigma.value = "0.60"; updateMetrics(); });
+    document.getElementById("btn-sigma-wide").addEventListener("click", () => { state.sigma = 1.6; slSigma.value = "1.60"; updateMetrics(); });
 
     slN.addEventListener("input", () => {
       state.n = parseInt(slN.value, 10);
@@ -368,7 +490,12 @@
       ctx.stroke();
 
       const wt = 2 * Math.PI * state.tFrac;
-      const Elevel = state.mode === "eigen" ? state.n + 0.5 : 0.5 * state.shift * state.shift + 0.5;
+      let Elevel = state.n + 0.5;
+      if (state.mode === "coh") {
+        Elevel = 0.5 * state.shift * state.shift + 0.25 * (state.sigma * state.sigma + 1 / (state.sigma * state.sigma));
+      } else if (state.mode === "sup") {
+        Elevel = supExpectations(wt).E;
+      }
       const yBase = toY(Elevel);
 
       // Energy level baseline
@@ -379,7 +506,7 @@
       ctx.setLineDash([]);
 
       // Turning points
-      const xu = state.mode === "eigen" ? Math.sqrt(2 * state.n + 1) : state.shift;
+      const xu = Math.sqrt(2 * Elevel);
       for (const sx of [-xu, xu]) {
         const px = toX(sx);
         ctx.strokeStyle = "rgba(180, 83, 9, 0.7)";
@@ -413,6 +540,8 @@
       // Wavefunction evaluation
       const N = 320;
       const ptsProb = [], ptsRe = [], ptsIm = [];
+      const sq = state.mode === "coh" ? squeezedParams(wt) : null;
+      const defSup = state.mode === "sup" ? SUP_DEFS[state.supPreset] : null;
       for (let i = 0; i <= N; i++) {
         const x = -xMaxView + (i / N) * (2 * xMaxView);
         let re = 0, im = 0, prob = 0;
@@ -422,15 +551,24 @@
           re = spatial * Math.cos(ph);
           im = spatial * Math.sin(ph);
           prob = spatial * spatial;
-        } else {
-          // Exact coherent state Psi_alpha(x, t)
+        } else if (state.mode === "coh") {
           const xc = state.shift * Math.cos(wt);
-          const pc = -state.shift * Math.sin(wt); // p / (hbar/a_ho)
-          const env = Math.pow(1 / Math.PI, 0.25) * Math.exp(-0.5 * (x - xc) * (x - xc));
-          const ph = pc * x - 0.5 * wt + 0.25 * state.shift * state.shift * Math.sin(2 * wt);
+          const pc = -state.shift * Math.sin(wt);
+          const dx = x - xc;
+          const { sEff, imB, thetaD } = sq;
+          const env = Math.pow(Math.PI * sEff * sEff, -0.25) * Math.exp(-(dx * dx) / (2 * sEff * sEff));
+          const ph = pc * dx - 0.5 * imB * dx * dx - 0.25 * state.shift * state.shift * Math.sin(2 * wt) - 0.5 * thetaD;
           re = env * Math.cos(ph);
           im = env * Math.sin(ph);
           prob = env * env;
+        } else {
+          for (const term of defSup.terms) {
+            const spatial = hoEigenVal(term.n, x);
+            const ph = -(term.n + 0.5) * wt;
+            re += term.c * spatial * Math.cos(ph);
+            im += term.c * spatial * Math.sin(ph);
+          }
+          prob = re * re + im * im;
         }
         ptsProb.push([toX(x), Math.max(padT, yBase - prob * probScale)]);
         ptsRe.push([toX(x), yBase - re * wfScale]);
@@ -482,13 +620,19 @@
       // Calculate P(n)
       const probs = [];
       let pMax = 0.25;
+      const cohProbs = state.mode === "coh" ? getCohFockProbs() : null;
+      const supTerms = state.mode === "sup" ? SUP_DEFS[state.supPreset].terms : null;
       for (let k = 0; k <= nMax; k++) {
         let p = 0;
         if (state.mode === "eigen") {
           p = k === state.n ? 1 : 0;
           pMax = 1.0;
+        } else if (state.mode === "coh") {
+          p = cohProbs[k];
+          if (p > pMax) pMax = p;
         } else {
-          p = Math.exp(-nBar) * (Math.pow(nBar, k) / fact[k]);
+          const match = supTerms.find(t => t.n === k);
+          p = match ? match.c * match.c : 0;
           if (p > pMax) pMax = p;
         }
         probs.push(p);
@@ -498,10 +642,10 @@
       for (let k = 0; k <= nMax; k++) {
         const px = padL + k * colW + 2;
         const barH = (probs[k] / (pMax * 1.1)) * bh;
-        ctx.fillStyle = state.mode === "eigen" ? (k === state.n ? "#2b6cb0" : "#e2e8f0") : "#2f855a";
+        ctx.fillStyle = state.mode === "eigen" ? (k === state.n ? "#2b6cb0" : "#e2e8f0") : (state.mode === "sup" ? "#6b46c1" : "#2f855a");
         if (barH > 0.5) ctx.fillRect(px, padT + bh - barH, Math.max(2, colW - 4), barH);
         const step = narrow ? 4 : 2;
-        if (k % step === 0 || k === state.n) {
+        if (k % step === 0 || (state.mode === "eigen" && k === state.n)) {
           ctx.fillStyle = "#526277"; ctx.font = "9.5px ui-monospace, monospace"; ctx.textAlign = "center";
           ctx.fillText(String(k), px + (colW - 4) / 2, h - 8);
         }
@@ -520,15 +664,24 @@
       ctx.stroke();
 
       const wt = 2 * Math.PI * state.tFrac;
-      const rAmp = state.mode === "eigen" ? 0 : (state.shift / 3.6) * R;
+      let px = cx, py = cy, rAmp = 0;
+      if (state.mode === "coh") {
+        rAmp = (state.shift / 3.6) * R;
+        px = cx + rAmp * Math.cos(wt);
+        py = cy + rAmp * Math.sin(wt);
+      } else if (state.mode === "sup") {
+        const supE = supExpectations(wt);
+        const rMaxAmp = 1.6;
+        const sc = R / rMaxAmp;
+        px = cx + supE.xMean * sc;
+        py = cy - supE.pMean * sc;
+        rAmp = Math.hypot(supE.xMean, supE.pMean) * sc;
+      }
       if (rAmp > 1) {
         ctx.strokeStyle = "rgba(180, 83, 9, 0.6)"; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.arc(cx, cy, rAmp, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
-
-      const px = cx + rAmp * Math.cos(wt);
-      const py = cy + rAmp * Math.sin(wt);
       ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = "#d97706"; ctx.fill();
       ctx.fillStyle = "#526277"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";

@@ -62,7 +62,7 @@
         <a class="back-link" href="index.html">← Zurück zur Übersicht</a>
         <div class="title-group">
           <h1>Wasserstoff-Orbitale, Radialdichte &amp; Drehimpuls-Kegel</h1>
-          <p class="subtitle">Exakte Eigenfunktionen ψₙₗₘ(r, θ, φ) = Rₙₗ(r) · Yₗᵐ(θ, φ), Knotenflächen und Richtungsquantelung</p>
+          <p class="subtitle">Exakte Eigenfunktionen ψₙₗₘ(r, θ, φ) = Rₙₗ(r) · Yₗᵐ(θ, φ) bis n = 15, Knotenflächen und Richtungsquantelung</p>
         </div>
       </div>
       <span class="chapter-badge">Kap. 5.2–5.5</span>
@@ -135,16 +135,18 @@
             <button class="btn" type="button" data-preset="2,0,0">2s (1 Knoten)</button>
             <button class="btn" type="button" data-preset="2,1,0">2p₀</button>
             <button class="btn" type="button" data-preset="3,2,0">3d₀</button>
-            <button class="btn emerald" type="button" data-preset="5,4,4">5g Rydberg (n=5, l=4, m=4)</button>
+            <button class="btn" type="button" data-preset="5,4,4">5g (5,4,4)</button>
+            <button class="btn emerald" type="button" data-preset="7,6,6">Blatt 10 (7,6,6)</button>
+            <button class="btn emerald" type="button" data-preset="12,11,11">Bohr-Ring (12,11,11)</button>
           </div>
         </div>
 
         <div class="control-group">
           <div class="control-label">
-            <span>Hauptquantenzahl n (1 … 5)</span>
+            <span>Hauptquantenzahl n (1 … 15)</span>
             <span class="control-val" id="val-n">n = 1</span>
           </div>
-          <input id="sl-n" type="range" min="1" max="5" step="1" value="1">
+          <input id="sl-n" type="range" min="1" max="15" step="1" value="1">
 
           <div class="control-label">
             <span>Drehimpuls l (0 … n − 1)</span>
@@ -164,6 +166,7 @@
           <div class="btn-row">
             <button class="btn active" type="button" id="btn-xz">xz-Ebene (θ)</button>
             <button class="btn" type="button" id="btn-xy">xy-Ebene (φ)</button>
+            <button class="btn" type="button" id="btn-dual">xz + xy Dual</button>
           </div>
           <div class="btn-row">
             <button class="btn active" type="button" id="btn-dens">|ψ|² Helligkeit</button>
@@ -237,7 +240,7 @@
     const radialCanvas = document.getElementById("radialCanvas");
     const coneCanvas = document.getElementById("coneCanvas");
 
-    const letters = ["s", "p", "d", "f", "g"];
+    const letters = ["s", "p", "d", "f", "g", "h", "i", "k", "l", "m", "n", "o", "q", "r", "t"];
     const slN = document.getElementById("sl-n");
     const slL = document.getElementById("sl-l");
     const slM = document.getElementById("sl-m");
@@ -249,7 +252,7 @@
       n: 1,
       l: 0,
       m: 0,
-      plane: "xz",       // "xz" | "xy"
+      plane: "xz",       // "xz" | "xy" | "dual"
       colorMode: "dens", // "dens" | "phase"
       showBohr: true,
       showNodes: true,
@@ -267,9 +270,9 @@
       dirtySlice: true,
     };
 
-    // Factorials up to 20
-    const fact = [1];
-    for (let i = 1; i <= 20; i++) fact.push(fact[i - 1] * i);
+    // Log-factorials up to 60 for numerically stable evaluation up to n = 15
+    const logFact = [0];
+    for (let i = 1; i <= 60; i++) logFact.push(logFact[i - 1] + Math.log(i));
 
     // Generalized Laguerre polynomial L_k^alpha(x)
     function assocLaguerre(k, alpha, x) {
@@ -285,46 +288,46 @@
       return l1;
     }
 
-    // Exact normalized radial wavefunction R_{n,l}(r) in units a0 = 1, Z = 1
+    // Exact normalized radial wavefunction R_{n,l}(r) in units a0 = 1, Z = 1 (log-space prefactor)
     function radialR(n, l, r) {
       const rho = (2 * r) / n;
       const k = n - l - 1;
-      const pre = Math.sqrt(Math.pow(2 / n, 3) * (fact[k] / (2 * n * fact[n + l])));
-      const rhoPow = l === 0 ? 1 : Math.pow(rho, l);
-      return pre * Math.exp(-0.5 * rho) * rhoPow * assocLaguerre(k, 2 * l + 1, rho);
+      const logPre = 1.5 * Math.log(2 / n) + 0.5 * (logFact[k] - Math.log(2 * n) - logFact[n + l]);
+      if (rho <= 1e-12) {
+        return l === 0 ? Math.exp(logPre) * (k + 1) : 0;
+      }
+      return Math.exp(logPre + l * Math.log(rho) - 0.5 * rho) * assocLaguerre(k, 2 * l + 1, rho);
     }
 
-    // Associated Legendre polynomial P_l^{mAbs}(x), x = cos(theta) in [-1, 1], mAbs >= 0
-    function assocLegendre(l, mAbs, x) {
+    // Numerically stable normalized associated Legendre N_{l,|m|} P_l^{|m|}(x) / sqrt(2 pi)
+    function normAssocLegendre(l, absM, x) {
       const xc = Math.max(-1, Math.min(1, x));
-      let pmm = 1.0;
-      if (mAbs > 0) {
-        const somx2 = Math.sqrt(Math.max(0, 1 - xc * xc));
-        let factOdd = 1.0;
-        for (let i = 1; i <= mAbs; i++) {
-          pmm *= -factOdd * somx2;
-          factOdd += 2.0;
+      const sinT = Math.sqrt(Math.max(0.0, 1.0 - xc * xc));
+      let pmm = 1.0 / Math.sqrt(4.0 * Math.PI);
+      if (absM > 0) {
+        for (let k = 1; k <= absM; k++) {
+          pmm *= -Math.sqrt((2.0 * k + 1.0) / (2.0 * k)) * sinT;
         }
       }
-      if (l === mAbs) return pmm;
-      let pmmp1 = xc * (2 * mAbs + 1) * pmm;
-      if (l === mAbs + 1) return pmmp1;
-      let pll = 0;
-      for (let ll = mAbs + 2; ll <= l; ll++) {
-        pll = ((2 * ll - 1) * xc * pmmp1 - (ll + mAbs - 1) * pmm) / (ll - mAbs);
+      if (l === absM) return pmm;
+      let pmmp1 = xc * Math.sqrt(2.0 * absM + 3.0) * pmm;
+      if (l === absM + 1) return pmmp1;
+      let pll = 0.0;
+      for (let ll = absM + 2; ll <= l; ll++) {
+        const a = Math.sqrt((4.0 * ll * ll - 1.0) / (ll * ll - absM * absM));
+        const b = Math.sqrt(((2.0 * ll + 1.0) * ((ll - 1) * (ll - 1) - absM * absM)) / ((2.0 * ll - 3.0) * (ll * ll - absM * absM)));
+        pll = a * xc * pmmp1 - b * pmm;
         pmm = pmmp1;
         pmmp1 = pll;
       }
       return pll;
     }
 
-    // Real spherical harmonic magnitude N_{l,m} P_l^{|m|}(cos theta) / sqrt(2 pi)
-    // Complex value: Y_{l,m}(theta, phi) = yTheta * exp(i * m * phi)
+    // Signed angular factor Y_{l,m}(theta, phi) = yTheta * exp(i * m * phi)
     function sphericalYMag(l, m, cosTheta) {
       const ma = Math.abs(m);
-      const norm = Math.sqrt(((2 * l + 1) * fact[l - ma]) / (4 * Math.PI * fact[l + ma]));
       const sign = (m < 0 && (ma % 2 === 1)) ? -1 : 1;
-      return sign * norm * assocLegendre(l, ma, cosTheta);
+      return sign * normAssocLegendre(l, ma, cosTheta);
     }
 
     // Full complex orbital amplitude psi_{n,l,m}(x, y, z) -> { re, im, prob, amp }
@@ -349,8 +352,8 @@
       radialNodes = [];
       const nr = state.n - state.l - 1;
       if (nr > 0) {
-        const rSearchMax = 4.5 * state.n * state.n + 6;
-        const steps = 600;
+        const rSearchMax = 3.2 * state.n * state.n + 10;
+        const steps = 1200;
         let prevR = 0.05;
         let prevV = assocLaguerre(nr, 2 * state.l + 1, (2 * prevR) / state.n);
         for (let i = 1; i <= steps; i++) {
@@ -375,17 +378,17 @@
       const ma = Math.abs(state.m);
       const np = state.l - ma;
       if (np > 0) {
-        const steps = 400;
+        const steps = 600;
         let prevT = 0.002;
-        let prevV = assocLegendre(state.l, ma, Math.cos(prevT));
+        let prevV = normAssocLegendre(state.l, ma, Math.cos(prevT));
         for (let i = 1; i < steps; i++) {
           const curT = 0.002 + ((Math.PI - 0.004) * i) / steps;
-          const curV = assocLegendre(state.l, ma, Math.cos(curT));
+          const curV = normAssocLegendre(state.l, ma, Math.cos(curT));
           if (prevV * curV <= 0) {
             let lo = prevT, hi = curT, vLo = prevV;
             for (let b = 0; b < 24; b++) {
               const mid = 0.5 * (lo + hi);
-              const vMid = assocLegendre(state.l, ma, Math.cos(mid));
+              const vMid = normAssocLegendre(state.l, ma, Math.cos(mid));
               if (vLo * vMid <= 0) hi = mid;
               else { lo = mid; vLo = vMid; }
             }
@@ -398,24 +401,30 @@
     }
 
     function getRMaxView() {
-      const base = [6.0, 14.0, 26.0, 41.0, 58.0][state.n - 1];
+      const base = Math.max(6.0, 1.65 * state.n * state.n + 6.0);
       return base / state.zoom;
     }
 
-    // Offscreen ImageData cache for crisp, smooth 60fps orbital rendering
-    const bufSize = 270;
-    const offCanvas = document.createElement("canvas");
-    offCanvas.width = bufSize;
-    offCanvas.height = bufSize;
-    const offCtx = offCanvas.getContext("2d");
-    const imgData = offCtx.createImageData(bufSize, bufSize);
+    // Two offscreen ImageData caches for crisp single or xz+xy dual rendering
+    const bufSize = 230;
+    function makeBuffer() {
+      const cv = document.createElement("canvas");
+      cv.width = bufSize;
+      cv.height = bufSize;
+      const cx = cv.getContext("2d");
+      return {
+        canvas: cv,
+        ctx: cx,
+        imgData: cx.createImageData(bufSize, bufSize),
+        ampSigned: new Float32Array(bufSize * bufSize),
+        basePhase: new Float32Array(bufSize * bufSize),
+        maxProb: 1e-24,
+      };
+    }
+    const bufXZ = makeBuffer();
+    const bufXY = makeBuffer();
 
-    // Precompute spatial slice (R * Y_mag and base angle m*phi) so phase animation only rotates hue cleanly!
-    const sliceAmpSigned = new Float32Array(bufSize * bufSize);
-    const sliceBasePhase = new Float32Array(bufSize * bufSize);
-    let sliceMaxProb = 1e-12;
-
-    function recomputeSliceGrid() {
+    function computeSingleSlice(buf, planeType) {
       const rView = getRMaxView();
       let maxP = 1e-24;
       for (let py = 0; py < bufSize; py++) {
@@ -423,21 +432,25 @@
         for (let px = 0; px < bufSize; px++) {
           const coordA = rView * (2 * (px + 0.5) / bufSize - 1); // +right
           const x = coordA;
-          const y = state.plane === "xy" ? coordB : 0;
-          const z = state.plane === "xz" ? coordB : 0;
+          const y = planeType === "xy" ? coordB : 0;
+          const z = planeType === "xz" ? coordB : 0;
           const r = Math.hypot(x, y, z);
           const cosT = r < 1e-12 ? 1.0 : z / r;
           const phi = (x === 0 && y === 0) ? 0.0 : Math.atan2(y, x);
           const val = radialR(state.n, state.l, r) * sphericalYMag(state.l, state.m, cosT);
           const idx = py * bufSize + px;
-          sliceAmpSigned[idx] = val;
-          // Negative real sign adds pi to phase
-          sliceBasePhase[idx] = state.m * phi + (val < 0 ? Math.PI : 0);
+          buf.ampSigned[idx] = val;
+          buf.basePhase[idx] = state.m * phi + (val < 0 ? Math.PI : 0);
           const p = val * val;
           if (p > maxP) maxP = p;
         }
       }
-      sliceMaxProb = maxP;
+      buf.maxProb = maxP;
+    }
+
+    function recomputeSliceGrid() {
+      if (state.plane === "xz" || state.plane === "dual") computeSingleSlice(bufXZ, "xz");
+      if (state.plane === "xy" || state.plane === "dual") computeSingleSlice(bufXY, "xy");
       state.dirtySlice = false;
     }
 
@@ -460,20 +473,17 @@
       ];
     }
 
-    function renderSliceToOffscreen() {
-      if (state.dirtySlice) recomputeSliceGrid();
-      const data = imgData.data;
-      const invMax = 1 / Math.max(sliceMaxProb, 1e-24);
+    function renderBufferToOffscreen(buf, normDenom) {
+      const data = buf.imgData.data;
+      const invMax = 1 / Math.max(normDenom, 1e-24);
       const tPhase = state.phaseTime;
 
       for (let i = 0; i < bufSize * bufSize; i++) {
-        const a = sliceAmpSigned[i];
-        const pNorm = (a * a) * invMax;
-        // Perceptual tone curve for high dynamic range orbitals
+        const a = buf.ampSigned[i];
+        const pNorm = Math.min(1, (a * a) * invMax);
         const bright = Math.pow(pNorm, 0.40);
         const o = i * 4;
         if (state.colorMode === "dens") {
-          // Light scientific Blues colormap: #fcfdff -> #388cd2 -> #142a58
           if (bright < 0.5) {
             const t = bright * 2;
             data[o]     = Math.round(252 + t * (56 - 252));
@@ -487,8 +497,7 @@
           }
           data[o + 3] = 255;
         } else {
-          // Complex phase hue blended cleanly into paper white (#fcfdff)
-          const ang = (sliceBasePhase[i] - tPhase) / (2 * Math.PI);
+          const ang = (buf.basePhase[i] - tPhase) / (2 * Math.PI);
           const hue = (ang + 0.55) % 1;
           const [hr, hg, hb] = hslToRgb(hue, 0.86, 0.45);
           data[o]     = Math.round(252 + bright * (hr - 252));
@@ -497,7 +506,18 @@
           data[o + 3] = 255;
         }
       }
-      offCtx.putImageData(imgData, 0, 0);
+      buf.ctx.putImageData(buf.imgData, 0, 0);
+    }
+
+    function renderSliceToOffscreen() {
+      if (state.dirtySlice) recomputeSliceGrid();
+      if (state.plane === "xz") renderBufferToOffscreen(bufXZ, bufXZ.maxProb);
+      else if (state.plane === "xy") renderBufferToOffscreen(bufXY, bufXY.maxProb);
+      else {
+        const sharedMax = Math.max(bufXZ.maxProb, bufXY.maxProb);
+        renderBufferToOffscreen(bufXZ, sharedMax);
+        renderBufferToOffscreen(bufXY, sharedMax);
+      }
     }
 
     function setupCanvas(canvas, cssW, cssH, minH = 0) {
@@ -541,20 +561,9 @@
       ctx.restore();
     }
 
-    function drawOrbitalPanel() {
-      renderSliceToOffscreen();
-      const { ctx, w, h } = setupCanvas(orbitalCanvas, 520, 500, 270);
-      ctx.fillStyle = "#fcfdff";
-      ctx.fillRect(0, 0, w, h);
-
-      // Fit square slice cleanly inside canvas
-      const pad = 28;
-      const side = Math.min(w, h) - 2 * pad;
-      const ox = (w - side) * 0.5;
-      const oy = (h - side) * 0.5;
+    function drawSingleSliceFrame(ctx, buf, planeType, ox, oy, side, rView, showAxisTicks) {
       const cx = ox + side * 0.5;
       const cy = oy + side * 0.5;
-      const rView = getRMaxView();
       const pxPerA0 = (side * 0.5) / rView;
 
       ctx.save();
@@ -562,7 +571,7 @@
       ctx.rect(ox, oy, side, side);
       ctx.clip();
       ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(offCanvas, ox, oy, side, side);
+      ctx.drawImage(buf.canvas, ox, oy, side, side);
 
       // Coordinate axes
       ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
@@ -585,7 +594,7 @@
             ctx.stroke();
           }
         }
-        if (state.plane === "xz") {
+        if (planeType === "xz") {
           for (const thetaNode of polarNodesCos) {
             const dx = Math.sin(thetaNode) * side * 0.75;
             const dz = Math.cos(thetaNode) * side * 0.75;
@@ -595,14 +604,12 @@
             ctx.stroke();
           }
           if (Math.abs(state.m) > 0) {
-            // Nodal axis along z (theta = 0, pi)
             ctx.beginPath();
             ctx.moveTo(cx, oy);
             ctx.lineTo(cx, oy + side);
             ctx.stroke();
           }
         } else {
-          // xy plane: theta = pi/2
           if ((state.l - Math.abs(state.m)) % 2 === 1) {
             ctx.fillStyle = "rgba(201, 42, 42, 0.06)";
             ctx.fillRect(ox, oy, side, side);
@@ -624,19 +631,19 @@
           ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = "#b45309";
-          ctx.font = "700 11px ui-monospace, monospace";
+          ctx.font = "700 10.5px ui-monospace, monospace";
           const lblY = Math.max(oy + 14, cy - rBohrPx - 5);
-          drawRichText(ctx, `r_{${state.n}} = ${rBohr} a₀`, cx + 6, lblY, "left");
+          drawRichText(ctx, `r_{${state.n}} = ${rBohr} a₀`, cx + 4, lblY, "left");
         }
       }
 
       // Nucleus dot
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 2.8, 0, Math.PI * 2);
       ctx.fillStyle = "#1a365d";
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1.0;
       ctx.stroke();
       ctx.restore();
 
@@ -646,16 +653,52 @@
       ctx.strokeRect(ox, oy, side, side);
 
       ctx.fillStyle = "#526277";
-      ctx.font = "11px ui-monospace, monospace";
+      ctx.font = "10.5px ui-monospace, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("x / a₀", ox + side - 24, cy - 6);
-      ctx.fillText(state.plane === "xz" ? "z / a₀" : "y / a₀", cx + 22, oy + 14);
-      ctx.textAlign = "left";
-      ctx.fillText(`−${rView.toFixed(1)} a₀`, ox, oy + side + 15);
-      ctx.textAlign = "right";
-      ctx.fillText(`+${rView.toFixed(1)} a₀`, ox + side, oy + side + 15);
-      ctx.textAlign = "center";
-      ctx.fillText("0", cx, oy + side + 15);
+      ctx.fillText("x / a₀", ox + side - 22, cy - 6);
+      ctx.fillText(planeType === "xz" ? "z / a₀" : "y / a₀", cx + 20, oy + 13);
+      if (state.plane === "dual") {
+        ctx.fillStyle = "#1a365d";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(planeType === "xz" ? "xz-Schnitt (Polar)" : "xy-Schnitt (Äquator)", ox + 4, oy - 7);
+      }
+      if (showAxisTicks) {
+        ctx.fillStyle = "#526277";
+        ctx.font = "10.5px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`−${rView.toFixed(0)} a₀`, ox, oy + side + 14);
+        ctx.textAlign = "right";
+        ctx.fillText(`+${rView.toFixed(0)} a₀`, ox + side, oy + side + 14);
+        ctx.textAlign = "center";
+        ctx.fillText("0", cx, oy + side + 14);
+      }
+    }
+
+    function drawOrbitalPanel() {
+      renderSliceToOffscreen();
+      const isDual = state.plane === "dual";
+      const { ctx, w, h } = setupCanvas(orbitalCanvas, isDual ? 560 : 520, isDual ? 320 : 500, isDual ? 220 : 270);
+      ctx.fillStyle = "#fcfdff";
+      ctx.fillRect(0, 0, w, h);
+
+      const rView = getRMaxView();
+      if (!isDual) {
+        const pad = 28;
+        const side = Math.min(w, h) - 2 * pad;
+        const ox = (w - side) * 0.5;
+        const oy = (h - side) * 0.5;
+        const buf = state.plane === "xz" ? bufXZ : bufXY;
+        drawSingleSliceFrame(ctx, buf, state.plane, ox, oy, side, rView, true);
+      } else {
+        const gap = 14, padX = 14, padTop = 24, padBot = 24;
+        const side = Math.min((w - 2 * padX - gap) * 0.5, h - padTop - padBot);
+        const totalW = 2 * side + gap;
+        const ox0 = (w - totalW) * 0.5;
+        const oy = padTop + (h - padTop - padBot - side) * 0.5;
+        drawSingleSliceFrame(ctx, bufXZ, "xz", ox0, oy, side, rView, true);
+        drawSingleSliceFrame(ctx, bufXY, "xy", ox0 + side + gap, oy, side, rView, true);
+      }
     }
 
     function drawRadialPanel() {
@@ -666,7 +709,7 @@
       const padL = 38, padR = 16, padT = 18, padB = 26;
       const pw = w - padL - padR;
       const ph = h - padT - padB;
-      const rMax = Math.max(10, Math.min(72, 2.2 * state.n * state.n + 5));
+      const rMax = Math.max(10, 1.9 * state.n * state.n + 6);
 
       const N = 260;
       const pVals = new Float64Array(N + 1);
@@ -760,9 +803,11 @@
       // Bohr radius & <r> markers
       const rBohr = state.n * state.n;
       const rMean = 0.5 * (3 * state.n * state.n - state.l * (state.l + 1));
+      const bx = rBohr <= rMax ? padL + (rBohr / rMax) * pw : null;
+      const mx = rMean <= rMax ? padL + (rMean / rMax) * pw : null;
+      const closeMarkers = bx !== null && mx !== null && Math.abs(bx - mx) < 42;
 
-      if (rBohr <= rMax) {
-        const bx = padL + (rBohr / rMax) * pw;
+      if (bx !== null) {
         ctx.strokeStyle = "#b45309";
         ctx.lineWidth = 1.4;
         ctx.setLineDash([3, 3]);
@@ -770,12 +815,12 @@
         ctx.setLineDash([]);
         ctx.fillStyle = "#b45309";
         ctx.font = "10px ui-monospace, monospace";
-        ctx.textAlign = bx > w - 55 ? "right" : "left";
-        ctx.fillText(`n²a₀`, bx + (bx > w - 55 ? -4 : 4), padT + 12);
+        const putLeft = closeMarkers ? (bx <= mx && bx > padL + 36) : (bx > w - 55);
+        ctx.textAlign = putLeft ? "right" : "left";
+        ctx.fillText(`n²a₀`, bx + (putLeft ? -4 : 4), padT + 12);
       }
 
-      if (rMean <= rMax) {
-        const mx = padL + (rMean / rMax) * pw;
+      if (mx !== null) {
         ctx.strokeStyle = "#2f855a";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 3]);
@@ -783,8 +828,10 @@
         ctx.setLineDash([]);
         ctx.fillStyle = "#2f855a";
         ctx.font = "10px ui-monospace, monospace";
-        ctx.textAlign = mx > w - 60 ? "right" : "left";
-        ctx.fillText(`⟨r⟩`, mx + (mx > w - 60 ? -4 : 4), padT + 25);
+        const putLeft = closeMarkers ? (mx < bx && mx > padL + 32) : (mx > w - 60);
+        const yOff = closeMarkers && !putLeft && bx > w - 55 ? padT + 26 : padT + (closeMarkers ? 12 : 25);
+        ctx.textAlign = putLeft ? "right" : "left";
+        ctx.fillText(`⟨r⟩`, mx + (putLeft ? -4 : 4), yOff);
       }
 
       // Axes & ticks
@@ -1013,8 +1060,8 @@
 
       // Physics note
       const note = document.getElementById("physics-note");
-      if (state.n === 5 && state.l === 4 && Math.abs(state.m) === 4) {
-        note.innerHTML = `<strong>Zirkularer Rydberg-Zustand 5g (m=${mStr}):</strong> Maximaler Drehimpuls (l = n − 1, keine radialen Knoten) lokalisiert die Wolke als engen Ring genau bei r = n²a₀ = 25 a₀ in der Äquatorebene – das Bohrsche Korrespondenzprinzip!`;
+      if (state.n >= 5 && state.l === state.n - 1 && Math.abs(state.m) === state.l) {
+        note.innerHTML = `<strong>Zirkularer Rydberg-Zustand ${state.n}${letter} (m = ${mStr}):</strong> Maximaler Drehimpuls (l = n − 1, keine radialen Knoten) schnürt die Wolke exakt um den Bohr-Kreis r<sub>${state.n}</sub> = ${state.n * state.n} a₀ in der Äquatorebene ein – das Bohrsche Korrespondenzprinzip!`;
       } else if (state.l === 0) {
         note.innerHTML = `<strong>${state.n}s-Orbital:</strong> Kugelsymmetrisch (l = 0, |L| = 0) mit ${nRad} radialen Knotenschale(n). Am Kernort (r = 0) bleibt |ψ|² endlich, die Schalenwahrscheinlichkeit r²|R|² beginnt wegen r² bei Null.`;
       } else if (Math.abs(state.m) > 0) {
@@ -1064,8 +1111,9 @@
         state.l = pl;
         state.m = pm;
         slN.value = String(pn);
-        // Auto switch to xy-plane for circular Rydberg state or back to xz for m=0
-        if (Math.abs(pm) > 0 && state.plane === "xz") {
+        if (pn >= 7) {
+          setPlane("dual");
+        } else if (Math.abs(pm) > 0 && state.plane === "xz") {
           setPlane("xy");
         } else if (pm === 0 && state.plane === "xy") {
           setPlane("xz");
@@ -1078,12 +1126,15 @@
       state.plane = plane;
       document.getElementById("btn-xz").classList.toggle("active", plane === "xz");
       document.getElementById("btn-xy").classList.toggle("active", plane === "xy");
-      document.getElementById("plane-label").textContent = plane === "xz" ? "xz-Ebene" : "xy-Ebene (Äquator)";
+      document.getElementById("btn-dual").classList.toggle("active", plane === "dual");
+      document.getElementById("plane-label").textContent =
+        plane === "dual" ? "xz + xy Dual-Schnitt" : (plane === "xz" ? "xz-Ebene" : "xy-Ebene (Äquator)");
       state.dirtySlice = true;
     }
 
     document.getElementById("btn-xz").addEventListener("click", () => setPlane("xz"));
     document.getElementById("btn-xy").addEventListener("click", () => setPlane("xy"));
+    document.getElementById("btn-dual").addEventListener("click", () => setPlane("dual"));
 
     document.getElementById("btn-dens").addEventListener("click", () => {
       state.colorMode = "dens";

@@ -451,8 +451,8 @@ Die klassische Wahrscheinlichkeitsdichte ist exakt der glatte Scharmittelwert de
   content((-1.55, 2.35), text(size: 8.5pt, fill: rgb("1c499c"))[$|phi.alt_8 (x)|^2$], anchor: "south", padding: 2pt)
 })
 
-#simulation("08_harmonischer_oszillator.html", "Harmonischer Oszillator, Kohärente Zustände & Korrespondenzprinzip")[
-  Erkunde Energieeigenzustände $ket(n)$ ($n = 0 dots 15$) inklusive Tunnelwahrscheinlichkeit in den klassisch verbotenen Bereich und Bohrscher Korrespondenz zu $P_"cl" (x)$ oder beobachte nicht zerfließende kohärente Glauber-Zustände $ket(alpha)$ inklusive Poisson-Verteilung und Phasenraum-Kreisbahn.
+#simulation("08_harmonischer_oszillator.html", "Harmonischer Oszillator, Superpositionen & Kohärente Zustände")[
+  Erkunde Energieeigenzustände $ket(n)$ ($n = 0 dots 15$) inklusive Tunnelwahrscheinlichkeit und Bohrscher Korrespondenz zu $P_"cl" (x)$, variiere die Paketbreite $sigma \/ a_"ho"$ für kohärente vs. atmende Gauß-Zustände oder beobachte die exakten Superpositionen $ket(D)$ und $ket(Q)$ inklusive Fock-Spektrum und Phasenraum.
 ]
 
 #line(length: 100%, stroke: 0.5pt + luma(180))
@@ -468,4 +468,28 @@ Die klassische Wahrscheinlichkeitsdichte ist exakt der glatte Scharmittelwert de
     $ ket(Psi(t)) = (e^(-i omega t \/ 2)) / sqrt(2) (ket(0) + e^(-i omega t) ket(1)). $
     Da $bra(n) op(x) ket(n) = 0$ aus Paritätsgründen verschwindet und das Übergangsmatrixelement $bra(0) op(x) ket(1) = sigma \/ sqrt(2)$ beträgt, schwingt der Ortserwartungswert exakt wie ein klassischer harmonischer Oszillator mit Periode $T = 2 pi \/ omega$:
     $ expval(x)(t) = sigma / sqrt(2) cos(omega t) = sqrt(planck / (2 m omega)) cos(omega t). $
+]
+
+#uebung(title: "Bezug zu Blatt 10 (Aufgabe 10.4): Numerische Methoden – Gitter-Diagonalisierung & Split-Step-Fourier")[
+  Für allgemeine eindimensionale Potentiale ohne geschlossene analytische Lösung wird die Ortskoordinate auf einem äquidistanten Gitter $x_1, dots, x_N$ (Schrittweite $Delta x$) diskretisiert, sodass der Zustand als Vektor $(phi.alt(x_1), dots, phi.alt(x_N))^T$ dargestellt wird:
+
+  - *Gitter-Diagonalisierung (`LatticeDiag.py`, `LatticeDiag_Potentials.py`):* Der Ortsoperator $op(x)$ und die potentielle Energie $op(E)_"pot" = V(op(x))$ sind Diagonalmatrizen. Impuls- und kinetischer Energieoperator werden über zentrale finite Differenzen als Bandmatrizen approximiert:
+    $ op(p)_x &= -i planck frac(partial, partial x) arrow.r frac(planck, i) frac(f(x_(j+1)) - f(x_(j-1)), 2 Delta x), \
+      op(E)_"kin" &= -frac(planck^2, 2 m) frac(partial^2, partial x^2) arrow.r -frac(planck^2, 2 m) frac(f(x_(j+1)) - 2 f(x_j) + f(x_(j-1)), (Delta x)^2), $
+    wobei erste und letzte Matrixzeile zur Vermeidung von Randartefakten auf null gesetzt werden. Die numerische Diagonalisierung von $op(H) = op(E)_"kin" + op(E)_"pot"$ liefert Eigenenergien und Eigenfunktionen für beliebige Potentiale (Kasten, harmonischer Oszillator, Doppelmulde, lineares Gravitationspotential mit hartem Spiegel). Physikalische Ergebnisse müssen stets durch Variation der Gitterparameter ($N_"grid"$, $x_"min"$, $x_"max"$) auf Konvergenz geprüft werden; Eigenfunktionen, die bis an den Gitterrand reichen, sind besonders anfällig für numerische Artefakte.
+
+  - *Zeitentwicklung von Superpositionen und Wellenpaketen (`LatticeDiag_TimeEvo_Sup_HarmOsc.py`, `LatticeDiag_TimeEvoWavepacket.py`):* In der Energieeigenbasis entwickelt sich jeder Eigenzustand über seinen Phasenfaktor $e^(-i E_n t \/ planck)$. Für die Oszillator-Superpositionen
+    $ ket(D(0)) = frac(1, sqrt(2)) (ket(0) + ket(1)), wide ket(Q(0)) = frac(1, sqrt(2)) (ket(0) + ket(2)) $
+    ergeben sich periodische Dipol- bzw. Atem-Oszillationen sowie Revivals und Fractional Revivals in $|Psi(x, t)|^2$, $Re Psi$ und $Im Psi$ (Revival-Zeit $T_"rev" = 2 pi planck \/ (E_1 - E_0)$ für $ket(D)$ und $T_"rev" \/ 2$ für $ket(Q)$; analog für kohärente Zustände $ket(alpha)$). Ein beliebiges Anfangswellenpaket $ket(Psi(0))$ lässt sich über Skalarprodukte $c_n = braket(n, Psi(0))$ in die numerische Eigenbasis zerlegen, zeitlich propagieren ($c_n (t) = c_n (0) e^(-i E_n t \/ planck)$) und zurücktransformieren – im linearen Gravitationspotential mit Spiegel entsteht so das mehrfache Quanten-Springen (*q-Bounce* mit kalten Neutronen).
+
+  - *Split-Step-Fourier-Methode (`SplitStepFourier.py`, `SplitStepFourierFreeGauss.py`, `SplitStepFourierGaussOnPotentialStep.py`):* Zur direkten Integration von $ket(Psi(t + Delta t)) = e^(-i op(H) Delta t \/ planck) ket(Psi(t))$ ohne Matrix-Diagonalisierung spaltet man für kleine Zeitschritte $Delta t$ den Zeitentwicklungsoperator trotz $[op(x), op(p)] != 0$ in Orts- und Impulsraum-Schritte auf (Lie-Trotter-Fehler $O(Delta t)$ global, symmetrische Strang-Zerlegung $O(Delta t^2)$):
+    $ phi.alt(x, t + Delta t) approx cal(F)^(-1) { e^(-i Delta t \/ planck dot planck^2 k^2 \/ (2 m)) thin cal(F) { e^(-i Delta t \/ planck thin V(x)) phi.alt(x, t) } }. $
+    Über `fft` und `ifft` wirkt $op(V)$ rein multiplikativ im Ortsraum und $op(E)_"kin" = planck^2 k^2 \/ (2 m)$ rein multiplikativ im $k$-Raum:
+    1. *Harmonischer Oszillator:* Die Breitenatmung eines Gauß-Pakets verschwindet genau bei der natürlichen Oszillatorbreite $sigma_0 = sqrt(planck \/ (m omega))$ (stationär für $x_0 = 0$; formstabile kohärente Oszillation für $x_0 != 0$); schmalere oder breitere Pakete zeigen zusätzliche Breitenmodulationen.
+    2. *Freie Evolution ($V = 0$):* Für $p_0 = 0$ und $p_0 != 0$ ($k_0 != 0$) bleibt $|tilde(Psi)(k)|$ im Impulsraum konstant, während quadratische Phasenkrümmungen in Orts- und $k$-Raum das Dispersionszerfließen erzeugen (bei $p_0 != 0$ ergänzt um eine lineare Phasenrampe bzw. Schwerpunktbewegung).
+    3. *Streuung an einer Potentialstufe:* Durch Aufsummieren von $T = sum_(x >= 0) |Psi(x)|^2$ und $R = sum_(x < 0) |Psi(x)|^2$ nach dem Stoß lässt sich der Übergang von Transmission zu Reflexion quantitativ als Funktion von Stufenhöhe $V_0$, Paketbreite $sigma$ und Anfangsgeschwindigkeit $v_"gr" = planck k_0 \/ m$ auswerten.
+]
+
+#simulation("12_wellenpaket_labor.html", "1D-Wellenpaket- & Potential-Labor (Split-Step-Fourier)")[
+  Erlebe die numerische Zeitentwicklung laufender Gauß-Wellenpakete in Echtzeit: Streuung an Potentialstufe und Rechteckbarriere inklusive live mitlaufendem Impulsraum $|tilde(psi)(k)|^2$ und $R\/T$-Auswertung, Tunnel-Oszillation in einer Doppelmulde sowie Quanten-Springen im linearen Gravitationsfeld (*q-Bounce*).
 ]
